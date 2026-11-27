@@ -941,6 +941,15 @@ nav li {
   line-height: 1.35;
 }
 
+#openingSkip {
+  margin-left: 8px;
+  font-size: 12px;
+}
+
+#controls.locked, .miscButton:disabled {
+  opacity: 0.55;
+}
+
 #splashTownRule {
   text-align: center;
 }

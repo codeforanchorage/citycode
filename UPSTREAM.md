@@ -26,7 +26,9 @@ Each of these files carries a "Modified for Plat & Ballot" line at the top sayin
 | `src/gameTools.js` | The Apartments tool; each tool's permit request |
 | `src/zoneUtils.js` | The engine asks for a permit before a zone grows |
 | `src/residential.js` | The engine asks for a permit before it builds a house |
-| `src/game.js` | A game belongs to a town; permit results are shown |
+| `src/game.js` | A game belongs to a town; permit results are shown; a new game opens with the town building itself, tools locked |
+| `src/simulation.js` | Can be stepped one phase at a time and asked for demand; the census is given the budget (see below) |
+| `package.json` | Added the `check` script |
 | `src/splashScreen.js` | The game starts in a town, on that town's map |
 | `src/random.ts` | The random source can be seeded |
 | `src/text.js` | Permit messages |
@@ -37,10 +39,13 @@ Each of these files carries a "Modified for Plat & Ballot" line at the top sayin
 
 Files we added are listed in `README.md`.
 
+## Upstream problems we have fixed
+
+- `src/simulation.js` read an undefined variable `budget` when it took a census. In a browser that resolved to the page element with that id, so the game ran, but it failed outside a browser. It now passes the simulation's own budget.
+
 ## Upstream problems we have left alone
 
 - Two tests in `test/bounds.ts` fail. They do not touch anything we changed.
-- `src/simulation.js` reads an undefined variable `budget` when it takes a census. In a browser this resolves to the page element with that id, so the game runs, but the money history is not recorded.
 - `npm run lint` needs tslint, which is not in `package.json`.
 
 To compare with upstream later:

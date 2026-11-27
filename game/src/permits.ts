@@ -303,6 +303,7 @@ export function checkGrowth(map: ZonedMap, x: number, y: number, centreTile: num
     for (let dx = -1; dx <= 1; dx++) {
       const result = checkPermit(town, { x: x + dx, y: y + dy }, request);
       if (!result.ok) {
+        town.noteRefusedGrowth(x, y);
         return result;
       }
     }

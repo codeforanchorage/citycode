@@ -22,6 +22,7 @@ export default {
   entry: {
     terrain: path.resolve(here, 'terrain.js'),
     growth: path.resolve(here, 'growth.js'),
+    opening: path.resolve(here, 'opening.js'),
   },
   resolve: {
     extensions: ['.ts', '.tsx', '.js'],

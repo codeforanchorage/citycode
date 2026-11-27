@@ -9,7 +9,8 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
- * Modified for Plat & Ballot (Brendan Babb, November 2026): a game belongs to a town, whose zoning is attached to the map; permit results are shown to the player.
+ * Modified for Plat & Ballot (Brendan Babb, November 2026): a game belongs to a town, whose zoning is attached to the map; permit results are shown to the player;
+ * a new game opens with the town building itself while the player's tools are locked.
  *
  */
 
@@ -28,6 +29,7 @@ import { InfoBar } from './infoBar.js';
 import { InputStatus } from './inputStatus.js';
 import * as Messages from './messages.ts';
 import { MonsterTV } from './monsterTV.js';
+import { mapChecksum, Opening } from './opening.js';
 import { NagWindow } from './nagWindow.js';
 import { Notification } from './notification.js';
 import { QueryWindow } from './queryWindow.js';
@@ -229,6 +231,12 @@ function Game(gameMap, tileSet, snowTileSet, spriteSheet, difficulty, name, town
   this.congratsWindow = new CongratsWindow(opacityLayerID, 'congratsWindow');
   this.congratsWindow.addEventListener(Messages.CONGRATS_WINDOW_CLOSED, this.genericDialogClosure);
 
+  // A new game opens with the town building itself. The player's tools stay locked until it has finished.
+  this.opening = null;
+  this.toolsLocked = false;
+  if (!savedGame && Towns.getTown(this.townId).opening)
+    this.startOpening();
+
   // Listen for touches, so we can warn tablet users
   this.touchListener = touchListener.bind(this);
   window.addEventListener('touchstart', this.touchListener, false);
@@ -253,6 +261,83 @@ function Game(gameMap, tileSet, snowTileSet, spriteSheet, difficulty, name, town
   this.animate = (debug ? debugAnimate : this.commonAnimate).bind(this);
   this.animate();
 }
+
+
+var lockedDuringOpening = '.toolButton, #budgetRequest, #disasterRequest, #saveRequest, #settingsRequest';
+
+
+// Locks or unlocks the player's tools, and the buttons that could change the course of the town
+Game.prototype.setToolsLocked = function(locked) {
+  this.toolsLocked = locked;
+
+  if (locked)
+    this.inputStatus.clearTool();
+
+  $(lockedDuringOpening).prop('disabled', locked);
+  $('#controls').toggleClass('locked', locked);
+
+  if (!locked)
+    $('#saveRequest').prop('disabled', !Storage.canStore);
+};
+
+
+Game.prototype.startOpening = function() {
+  var town = Towns.getTown(this.townId);
+
+  this.opening = new Opening(this.simulation, this.gameMap, town);
+  this._openingTown = town;
+  this._openingLastYear = this.simulation.getDate().year + town.opening.years;
+  this._openingLastFrame = null;
+  this._openingPhasesOwed = 0;
+  this._openingSkipped = false;
+  this._openingStatus = '';
+
+  this.setToolsLocked(true);
+
+  $('#openingSkip').removeClass('hidden').click(function() {
+    this._openingSkipped = true;
+  }.bind(this));
+};
+
+
+// Called on every tick while the town is building itself. Runs as much of the opening as is due.
+Game.prototype.runOpening = function() {
+  var plan = this._openingTown.opening;
+  var now = Date.now();
+  var phases;
+
+  if (this._openingSkipped) {
+    phases = 2000;
+  } else {
+    // Spread the opening evenly over the time the town file allows for it. If the page was in the background
+    // or paused, carry on from where it stopped rather than jumping ahead.
+    var elapsed = this._openingLastFrame === null ? 0 : Math.min(now - this._openingLastFrame, 100);
+    this._openingPhasesOwed += this.opening.totalPhases() * elapsed / (plan.seconds * 1000);
+    phases = Math.floor(this._openingPhasesOwed);
+    this._openingPhasesOwed -= phases;
+  }
+
+  this._openingLastFrame = now;
+
+  var over = this.opening.run(phases);
+  var year = this.simulation.getDate().year;
+  var status = over ? Text.toolMessages.openingOver(year) :
+    Text.toolMessages.openingRunning(this.name, year, this._openingLastYear, this.opening.news);
+
+  if (status !== this._openingStatus) {
+    this._openingStatus = status;
+    $('#permitStatusText').text(status);
+  }
+
+  if (over) {
+    if (Config.debug)
+      console.log('Opening over. Map checksum: ' + mapChecksum(this.gameMap));
+
+    this.opening = null;
+    $('#openingSkip').addClass('hidden').off('click');
+    this.setToolsLocked(false);
+  }
+};
 
 
 Game.prototype.save = function() {
@@ -295,7 +380,10 @@ var genericDialogClosure = function() {
 
 
 Game.prototype.onDateChange = function(date) {
-  if (date.month === 10 && Random.getChance(10))
+  // Snow is only for show, so it does not draw on the seeded random numbers that the town's growth uses
+  var unseeded = function() { return Math.floor(Math.random() * 65536); };
+
+  if (date.month === 10 && Random.getChance(10, unseeded))
     this.gameCanvas.changeTileSet(this.snowTileSet);
   else if (date.month === 1)
     this.gameCanvas.changeTileSet(this.tileSet);
@@ -455,6 +543,9 @@ Game.prototype.handleMandatoryBudget = function() {
 
 
 Game.prototype.handleTool = function(data) {
+  if (this.toolsLocked)
+    return;
+
   var x = data.x;
   var y = data.y;
 
@@ -491,9 +582,9 @@ Game.prototype.handleTool = function(data) {
     var message = Text.toolMessages.permitDenied + ' ' + tool.permit.reason;
     if (tool.permit.cardThatWouldChangeIt !== null)
       message += ' ' + Text.toolMessages.permitCard(tool.permit.cardThatWouldChangeIt.name);
-    $('#permitStatus').text(message);
+    $('#permitStatusText').text(message);
   } else if (tool.result === tool.TOOLRESULT_OK && tool.permit !== null) {
-    $('#permitStatus').text(Text.toolMessages.permitApproved);
+    $('#permitStatusText').text(Text.toolMessages.permitApproved);
   }
 };
 
@@ -603,7 +694,8 @@ Game.prototype.processFrontEndMessage = function(message) {
       this._notificationBar.goodNews(message);
     }
 
-    if (cMessage !== (this.name + ' is now a ')) {
+    // No interruptions while the town is building itself
+    if (cMessage !== (this.name + ' is now a ') && this.opening === null) {
       this.dialogOpen = true;
       this._openWindow = 'congratsWindow';
       this.congratsWindow.open(cMessage);
@@ -684,8 +776,11 @@ var tick = function() {
   }
 
   if (!this.simulation.isPaused() && !$('#tooSmall').is(':visible')) {
-    // Run the sim
-    this.simulation.simTick();
+    // Run the sim: at the opening's own pace while the town builds itself, and at the game's after that
+    if (this.opening !== null)
+      this.runOpening();
+    else
+      this.simulation.simTick();
   }
 
   // Run this even when paused: you can still build when paused
@@ -701,7 +796,9 @@ var commonAnimate = function() {
     return;
   }
 
-  if (!this.isPaused)
+  // Sprites stay still during the opening: they draw random numbers, and how many they draw depends on how
+  // fast the screen is painted, which would make the town build differently each time
+  if (!this.isPaused && this.opening === null)
     this.simulation.spriteManager.moveObjects(this.simulation._constructSimData());
 
   var sprites = this.calculateSpritesForPaint(this.gameCanvas);

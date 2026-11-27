@@ -18,6 +18,7 @@
 import { Budget } from '../src/budget.js';
 import { BuildingTool } from '../src/buildingTool.js';
 import { GameMap } from '../src/gameMap.js';
+import { PermitRequests } from '../src/permitRequests.js';
 import { checkPermit, zoneOfCentreTile } from '../src/permits.ts';
 import { Random } from '../src/random.ts';
 import { RoadTool } from '../src/roadTool.js';
@@ -48,14 +49,9 @@ var makeTools = function(map) {
     wire: new WireTool(map)
   };
 
-  // The same requests as gameTools.js
-  tools.apartments.permitRequest = {use: 'residential', density: 2};
-  tools.coal.permitRequest = {use: 'utility', label: 'a coal power plant'};
-  tools.commercial.permitRequest = {use: 'commercial', density: 1};
-  tools.industrial.permitRequest = {use: 'industrial', density: 1};
-  tools.residential.permitRequest = {use: 'residential', density: 1};
-  tools.road.permitRequest = {use: 'road'};
-  tools.wire.permitRequest = {use: 'wire'};
+  Object.keys(tools).forEach(function(name) {
+    tools[name].permitRequest = PermitRequests[name];
+  });
   return tools;
 };
 
@@ -194,13 +190,9 @@ var run = function(zoned) {
   var simulation = new Simulation(map, Simulation.LEVEL_EASY, Simulation.SPEED_FAST);
   simulation.disasterManager.disastersEnabled = false;
 
-  // simulation.js reads a global called "budget" when it takes a census. In a browser that happens to be
-  // the page element with that id. Here there is no page, so supply the real budget.
-  globalThis.budget = simulation.budget;
-
   // 16 phases make one unit of city time, and 48 units make a year
   for (var i = 0; i < years * 48 * 16; i++)
-    simulation._simulate(simulation._constructSimData());
+    simulation.stepPhase();
 
   var result = survey(map, zoning);
   result.refusals = refusals;

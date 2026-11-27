@@ -76,6 +76,10 @@ export class TownZoning {
   public readonly width: number;
   public readonly height: number;
   private readonly cards: { [id: string]: CardData };
+  // How many lots the engine has wanted to build up, and been refused
+  public refusedGrowthLots = 0;
+
+  private readonly refusedGrowth: { [lot: string]: boolean } = {};
   private readonly keys: string[];
   private readonly grid: number[];
 
@@ -113,6 +117,15 @@ export class TownZoning {
 
   public card(id: string): CardData | null {
     return this.cards.hasOwnProperty(id) ? this.cards[id] : null;
+  }
+
+  // Records that the town's own growth was refused a permit on the lot centred on (x, y)
+  public noteRefusedGrowth(x: number, y: number): void {
+    const lot = x + "," + y;
+    if (!this.refusedGrowth[lot]) {
+      this.refusedGrowth[lot] = true;
+      this.refusedGrowthLots++;
+    }
   }
 
   private indexOfDistrict(key: string): number {

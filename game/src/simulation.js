@@ -9,6 +9,8 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
+ * Modified for Plat & Ballot (Brendan Babb, November 2026): added stepPhase, getCityTime and getDemand, so that a town's opening can run the simulation at its own pace; the census is now given the budget.
+ *
  */
 
 import { BlockMap } from './blockMap.ts';
@@ -181,6 +183,29 @@ Simulation.prototype.simTick = function() {
 };
 
 
+// Runs one phase of the simulation at once, whatever the speed setting. Sixteen phases make one unit of
+// city time, and 48 units make a year.
+Simulation.prototype.stepPhase = function() {
+  this._simulate(this._constructSimData());
+  this._updateTime();
+};
+
+
+Simulation.prototype.getCityTime = function() {
+  return this._cityTime;
+};
+
+
+// How much the town wants more homes, shops and industry. Positive means demand.
+Simulation.prototype.getDemand = function() {
+  return {
+    residential: this._valves.resValve,
+    commercial: this._valves.comValve,
+    industrial: this._valves.indValve
+  };
+};
+
+
 Simulation.prototype._simFrame = function() {
   if (this.budget.awaitingValues)
     return;
@@ -340,10 +365,10 @@ var simulate = function(simData) {
 
     case 9:
       if (this._cityTime % CENSUS_FREQUENCY_10 === 0)
-        this._census.take10Census(budget);
+        this._census.take10Census(this.budget);
 
       if (this._cityTime % CENSUS_FREQUENCY_120 === 0)
-        this._census.take120Census(budget);
+        this._census.take120Census(this.budget);
 
       if (this._cityTime % TAX_FREQUENCY === 0)  {
         this.budget.collectTax(this._gameLevel, this._census);

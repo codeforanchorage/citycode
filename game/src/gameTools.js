@@ -19,6 +19,7 @@ import { EventEmitter } from './eventEmitter.js';
 import { QUERY_WINDOW_NEEDED } from './messages.ts';
 import { MiscUtils } from './miscUtils.js';
 import { ParkTool } from './parkTool.js';
+import { PermitRequests } from './permitRequests.js';
 import { RailTool } from './railTool.js';
 import { RoadTool } from './roadTool.js';
 import { QueryTool } from './queryTool.js';
@@ -46,28 +47,9 @@ function GameTools(map) {
     wire: new WireTool(map),
   });
 
-  // What each tool asks the permit office for. The query tool builds nothing, so asks for nothing.
-  var permitRequests = {
-    airport: {use: 'port', label: 'an airport'},
-    apartments: {use: 'residential', density: 2},
-    bulldozer: {use: 'bulldoze'},
-    coal: {use: 'utility', label: 'a coal power plant'},
-    commercial: {use: 'commercial', density: 1},
-    fire: {use: 'civic', label: 'a fire station'},
-    industrial: {use: 'industrial', density: 1},
-    nuclear: {use: 'utility', label: 'a nuclear power plant'},
-    park: {use: 'park'},
-    police: {use: 'civic', label: 'a police station'},
-    port: {use: 'port', label: 'a seaport'},
-    rail: {use: 'rail'},
-    residential: {use: 'residential', density: 1},
-    road: {use: 'road'},
-    stadium: {use: 'commercial', density: 3, label: 'a stadium'},
-    wire: {use: 'wire'}
-  };
-
-  Object.keys(permitRequests).forEach(function(name) {
-    tools[name].permitRequest = permitRequests[name];
+  // Give each tool the permit it must ask for. The query tool builds nothing, so asks for nothing.
+  Object.keys(PermitRequests).forEach(function(name) {
+    tools[name].permitRequest = PermitRequests[name];
   });
 
   tools.query.addEventListener(QUERY_WINDOW_NEEDED, MiscUtils.reflectEvent.bind(tools, QUERY_WINDOW_NEEDED));

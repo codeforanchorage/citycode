@@ -65,6 +65,12 @@ var toolMessages = {
   needsDoze: 'Area must be bulldozed first',
   permitApproved: 'PERMIT APPROVED.',
   permitDenied: 'PERMIT DENIED.',
+  openingOver: function(year) {
+    return 'YOUR TURN. It is ' + year + '. Pick a tool and click the map. Every build needs a permit.';
+  },
+  openingRunning: function(townName, year, lastYear, news) {
+    return 'WATCH IT BUILD. ' + townName + ', ' + year + '. Your turn comes in ' + lastYear + '. ' + news;
+  },
   permitCard: function(cardName) {
     return 'A rule change could allow it: the card "' + cardName + '".';
   }

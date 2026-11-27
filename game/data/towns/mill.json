@@ -4,6 +4,23 @@
   "archetype": "The Grid",
   "rule": "One house per lot outside downtown.",
   "seed": 41,
+  "opening": {
+    "years": 20,
+    "seconds": 60,
+    "centre": [50, 43],
+    "grid": { "originX": 6, "originY": 1, "spacing": 7 },
+    "trunkRoads": [
+      [[69, 8], [90, 8], [90, 43], [6, 43]]
+    ],
+    "powerPlants": [[71, 3], [78, 3], [85, 3], [92, 3]],
+    "powerLines": [
+      [[69, 4], [52, 4], [52, 36]]
+    ],
+    "firstLots": 2,
+    "vacantLots": 2,
+    "lotsPerStation": 30,
+    "parkTilesPerYear": 12
+  },
   "districts": {
     "H": {
       "name": "House lots",
@@ -55,7 +72,7 @@
       { "district": "S", "rect": [74, 40, 119, 46] },
       { "district": "S", "rect": [44, 82, 95, 88] },
       { "district": "D", "rect": [40, 37, 59, 49] },
-      { "district": "I", "rect": [66, 0, 85, 15] },
+      { "district": "I", "rect": [63, 0, 103, 15] },
       { "district": "P", "circle": [78, 63, 8] },
       { "district": "P", "circle": [27, 56, 9] }
     ]

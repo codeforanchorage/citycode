@@ -24,6 +24,7 @@
   "districts": {
     "H": {
       "name": "House lots",
+      "colour": "#ffe95c",
       "zonedFor": "houses only",
       "allows": ["residential", "road", "rail", "wire", "park", "civic"],
       "maxDensity": 1,
@@ -33,6 +34,7 @@
     },
     "S": {
       "name": "Shop streets",
+      "colour": "#e8601c",
       "zonedFor": "houses and small shops",
       "allows": ["residential", "commercial", "road", "rail", "wire", "park", "civic"],
       "maxDensity": 1,
@@ -41,6 +43,7 @@
     },
     "D": {
       "name": "Downtown",
+      "colour": "#b0306e",
       "zonedFor": "homes, shops and offices of any height",
       "allows": ["residential", "commercial", "road", "rail", "wire", "park", "civic"],
       "maxDensity": 3,
@@ -49,6 +52,7 @@
     },
     "I": {
       "name": "Mill district",
+      "colour": "#7a5cc7",
       "zonedFor": "mills and industry",
       "allows": ["industrial", "utility", "port", "road", "rail", "wire", "civic"],
       "maxDensity": 3,
@@ -57,6 +61,7 @@
     },
     "P": {
       "name": "Lake parks",
+      "colour": "#2f9c95",
       "zonedFor": "parkland only",
       "allows": ["park", "road", "wire"],
       "maxDensity": 0,

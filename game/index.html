@@ -126,6 +126,14 @@
             <button id="parkButton" data-size="1" data-tool="park" data-colour="darkgreen" class="toolButton unselected">Park $10</button>
           </div>
         </div>
+        <div id="permitPanel" class="controlShadow mintcream z1 initialHidden rightedge open">
+          <h2 class="chunk alignCenter">Permits</h2>
+          <p>Yours: <span id="permitsApproved">0</span> approved, <span id="permitsDenied">0</span> denied</p>
+          <ul id="permitReasons"></ul>
+          <p id="permitsGrowth"></p>
+          <button id="zonesToggle" class="miscButton" aria-pressed="false">Show zones</button>
+          <ul id="zonesKey" class="hidden"></ul>
+        </div>
         <div id="monstertv" class="alignCenter z1 hidden rightedge padding10 controlShadow open">
           <div id="monsterTVContainer">
             <div id="tvContainer">

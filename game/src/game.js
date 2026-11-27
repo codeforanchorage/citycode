@@ -10,7 +10,8 @@
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
  * Modified for Plat & Ballot (Brendan Babb, November 2026): a game belongs to a town, whose zoning is attached to the map; permit results are shown to the player;
- * a new game opens with the town building itself while the player's tools are locked.
+ * a new game opens with the town building itself while the player's tools are locked; the Zones view and
+ * the permit panel.
  *
  */
 
@@ -32,6 +33,7 @@ import { MonsterTV } from './monsterTV.js';
 import { mapChecksum, Opening } from './opening.js';
 import { NagWindow } from './nagWindow.js';
 import { Notification } from './notification.js';
+import { PermitPanel } from './permitPanel.js';
 import { QueryWindow } from './queryWindow.js';
 import { Random } from './random.ts';
 import { RCI } from './rci.js';
@@ -44,6 +46,7 @@ import { Storage } from './storage.js';
 import { Text } from './text.js';
 import { TouchWarnWindow } from './touchWarnWindow.js';
 import { Towns } from './towns.js';
+import { ZonesView } from './zonesView.js';
 
 var disasterTimeout = 20 * 1000;
 
@@ -231,6 +234,17 @@ function Game(gameMap, tileSet, snowTileSet, spriteSheet, difficulty, name, town
   this.congratsWindow = new CongratsWindow(opacityLayerID, 'congratsWindow');
   this.congratsWindow.addEventListener(Messages.CONGRATS_WINDOW_CLOSED, this.genericDialogClosure);
 
+  // The Zones view tints the map by district, and the permit panel counts the player's permits
+  this.zonesView = new ZonesView(this.gameCanvas, GameCanvas.DEFAULT_ID, this.gameMap.zoning, tileSet.tileWidth);
+  this.permitPanel = new PermitPanel(this.zonesView, this.gameMap.zoning);
+  if (savedGame)
+    this.permitPanel.load(savedGame);
+
+  // Each press of the mouse on the map is one request, however many tiles it is dragged across. This is not
+  // bound with jQuery, because inputStatus removes every jQuery mousedown handler when the mouse leaves the map.
+  document.querySelector(this.inputStatus.canvasID).addEventListener(
+    'mousedown', this.permitPanel.newPress.bind(this.permitPanel), true);
+
   // A new game opens with the town building itself. The player's tools stay locked until it has finished.
   this.opening = null;
   this.toolsLocked = false;
@@ -343,6 +357,7 @@ Game.prototype.runOpening = function() {
 Game.prototype.save = function() {
   var saveData = {name: this.name, everClicked: this.everClicked, townId: this.townId};
   BaseTool.save(saveData);
+  this.permitPanel.save(saveData);
   this.simulation.save(saveData);
 
   Storage.saveGame(saveData);
@@ -577,7 +592,10 @@ Game.prototype.handleTool = function(data) {
       $('#toolOutput').html('Tools');
   }
 
-  // Tell the player what the permit office said
+  // Tell the player what the permit office said, and keep count
+  if (tool.permit !== null && tool.result !== tool.TOOLRESULT_NO_MONEY)
+    this.permitPanel.record(tool.permit);
+
   if (tool.result === tool.TOOLRESULT_PERMIT_DENIED) {
     var message = Text.toolMessages.permitDenied + ' ' + tool.permit.reason;
     if (tool.permit.cardThatWouldChangeIt !== null)
@@ -783,6 +801,8 @@ var tick = function() {
       this.simulation.simTick();
   }
 
+  this.permitPanel.setGrowthRefused(this.gameMap.zoning.refusedGrowthLots);
+
   // Run this even when paused: you can still build when paused
   this.mouse = this.calculateMouseForPaint();
 
@@ -803,6 +823,7 @@ var commonAnimate = function() {
 
   var sprites = this.calculateSpritesForPaint(this.gameCanvas);
   this.gameCanvas.paint(this.mouse, sprites, this.isPaused);
+  this.zonesView.paint();
 
   sprites = this.calculateSpritesForPaint(this.monsterTV.canvas);
   this.monsterTV.paint(sprites, this.isPaused);

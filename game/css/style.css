@@ -950,6 +950,61 @@ nav li {
   opacity: 0.55;
 }
 
+#permitPanel {
+  position: absolute;
+  top: 300px;
+  width: 285px;
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+#permitPanel h2 {
+  font-size: 16px;
+  margin: 0 0 4px 0;
+}
+
+#permitPanel p {
+  margin: 4px 0;
+}
+
+#permitPanel ul {
+  list-style: none;
+  margin: 4px 0;
+  padding: 0;
+}
+
+#permitReasons li {
+  padding-left: 12px;
+}
+
+#zonesToggle {
+  background-color: darkslategray;
+  color: white;
+  margin-top: 4px;
+}
+
+#zonesKey li {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 5px;
+}
+
+.zoneSwatch {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin: 2px 8px 0 0;
+  border: 1px solid black;
+}
+
+#zonesCanvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
 #splashTownRule {
   text-align: center;
 }

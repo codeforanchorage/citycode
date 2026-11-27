@@ -61,7 +61,7 @@ describe("checkPermit in Mill Lakes", () => {
   it("should approve houses on a house lot", () => {
     const result = checkPermit(mill, HOUSE_LOT, { use: "residential", density: 1 });
 
-    expect(result).toEqual({ ok: true, reason: null, rule: null, cardThatWouldChangeIt: null });
+    expect(result).toEqual({ ok: true, reason: null, rule: null, cardThatWouldChangeIt: null, category: null });
   });
 
   it("should refuse apartments on a house lot, name the rule, and name the card that would change it", () => {
@@ -71,6 +71,7 @@ describe("checkPermit in Mill Lakes", () => {
     expect(result.rule).toBe("maxDensity");
     expect(result.reason).toBe("This lot is zoned for houses only. You asked for apartments.");
     expect(result.cardThatWouldChangeIt).toEqual({ id: "end-one-house-per-lot", name: "End one-house-per-lot zoning" });
+    expect(result.category).toBe("Zoned for houses only");
   });
 
   it("should refuse shops on a house lot, and name no card, because none would change that", () => {
@@ -160,6 +161,7 @@ describe("checkPermit's other rules", () => {
     const result = checkPermit(town, { x: 1, y: 1 }, { use: "residential", density: 2, replaces: true });
     expect(result.ok).toBe(false);
     expect(result.rule).toBe("replaceExisting");
+    expect(result.category).toBe("Preservation: Test");
     expect(result.reason).toBe("This lot is in a preservation district. What stands here may not be replaced.");
   });
 
@@ -176,6 +178,7 @@ describe("checkPermit's other rules", () => {
     const result = checkPermit(town, { x: 1, y: 1 }, { use: "road" });
     expect(result.ok).toBe(false);
     expect(result.rule).toBe("newBuilding");
+    expect(result.category).toBe("No new building: Test");
     expect(result.reason).toBe("This lot is outside the growth line.");
 
     expect(checkPermit(town, { x: 1, y: 1 }, { use: "bulldoze" }).ok).toBe(true);

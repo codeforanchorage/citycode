@@ -26,7 +26,7 @@ Each of these files carries a "Modified for Plat & Ballot" line at the top sayin
 | `src/gameTools.js` | The Apartments tool; each tool's permit request |
 | `src/zoneUtils.js` | The engine asks for a permit before a zone grows |
 | `src/residential.js` | The engine asks for a permit before it builds a house |
-| `src/game.js` | A game belongs to a town; permit results are shown; a new game opens with the town building itself, tools locked |
+| `src/game.js` | A game belongs to a town; permit results are shown; a new game opens with the town building itself, tools locked; the Zones view and the permit panel |
 | `src/simulation.js` | Can be stepped one phase at a time and asked for demand; the census is given the budget (see below) |
 | `package.json` | Added the `check` script |
 | `src/splashScreen.js` | The game starts in a town, on that town's map |
@@ -45,6 +45,7 @@ Files we added are listed in `README.md`.
 
 ## Upstream problems we have left alone
 
+- `src/inputStatus.js` removes every jQuery `mousedown` handler from the map when the mouse leaves it, not only its own. Our own listener is bound without jQuery for that reason.
 - Two tests in `test/bounds.ts` fail. They do not touch anything we changed.
 - `npm run lint` needs tslint, which is not in `package.json`.
 

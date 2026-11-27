@@ -30,6 +30,10 @@ export interface DistrictRules {
   // If false, nothing new may be built here at all (outside a growth line, a military reserve)
   newBuilding: boolean;
 
+  // The colour that tints this district in the Zones view, as a CSS colour. Colours tell districts apart and
+  // nothing more: none of them means good or bad
+  colour?: string;
+
   // Optional plain sentences used when the last two rules refuse a permit
   noBuildingReason?: string;
   noReplacingReason?: string;
@@ -99,6 +103,25 @@ export class TownZoning {
 
     for (const shape of town.districtMap.shapes) {
       this.paint(shape);
+    }
+  }
+
+  // The district keys, in the order the town file lists them
+  public districtKeys(): string[] {
+    return this.keys.slice();
+  }
+
+  // The lots where the town's own growth has been refused, for saving with a game
+  public getRefusedGrowth(): string[] {
+    return Object.keys(this.refusedGrowth);
+  }
+
+  public setRefusedGrowth(lots: string[]): void {
+    for (const lot of lots) {
+      if (!this.refusedGrowth[lot]) {
+        this.refusedGrowth[lot] = true;
+        this.refusedGrowthLots++;
+      }
     }
   }
 

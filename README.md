@@ -14,12 +14,16 @@ Working now, in one town (Mill Lakes):
 
 - A new game opens with the town building itself for 20 game years, in about a minute, while the tools are locked. A year counter and a line of news show what is happening. A town planner lays streets and zones lots as demand appears, and the engine fills them in. Then the tools unlock.
 - The same town with the same rules always builds the same way, tile for tile.
+- A Zones view tints the map by district, with a key that says what each district is zoned for.
+- A permit panel counts the player's permits: approved, denied, and the denials by reason. It also counts the lots where the town's own builders were refused. The counts are saved with the game.
 - Every lot belongs to a district with rules. The districts are data, in `game/data/towns/mill.json`.
 - Every build goes through one permit check. A refusal names the rule in a plain sentence, for example: `PERMIT DENIED. This lot is zoned for houses only. You asked for apartments.` It also names the ordinance card that would change the rule, if there is one.
 - The town's own growth obeys the same check, so house lots stay houses.
 - An Apartments tool, so that a player can ask for more than the zoning allows.
 
-Not built yet: the Zones view, the permit counter, playable ordinance cards, the other five towns, and the comparison view. `CLAUDE.md` is the full brief.
+Not built yet: playable ordinance cards, the other five towns, and the comparison view. `CLAUDE.md` is the full brief.
+
+![The Zones view: the map tinted by district, with the key and the permit counts in a panel on the right.](docs/zones.jpg)
 
 ## Run it
 
@@ -54,6 +58,8 @@ Other commands, all run from `game/`:
 | `game/src/planner.js` | The town planner: lays streets and zones lots during the opening, through the same tools and permits as the player |
 | `game/src/opening.js` | Runs the opening: steps the simulation and the planner together, at any speed, with the same result |
 | `game/src/permitRequests.js` | What each tool asks the permit office for |
+| `game/src/zonesView.js` | The Zones view: a tinted layer over the map |
+| `game/src/permitPanel.js` | The permit counts, and the switch and key for the Zones view |
 | `game/src/seededRandom.ts` | Seeded random numbers, so a town's terrain is the same every time |
 | `game/test/permits.ts` | Tests for the permit rules |
 | `game/tools/` | Command-line checks that run the engine without a browser |
@@ -63,7 +69,7 @@ Other commands, all run from `game/`:
 
 ## Add a town
 
-Add a file to `game/data/towns/`. It needs an `id`, a `name`, a terrain `seed`, a set of `districts`, a `districtMap` and an `opening`. Each district says which uses it allows, how dense building may get, whether existing buildings may be replaced, and whether anything new may be built at all. The district map is a default district plus rectangles and circles painted over it. The opening gives the number of years, the town centre, the street grid, the trunk roads, the power plant sites and the power lines; the planner works out the rest. `mill.json` is the example to copy.
+Add a file to `game/data/towns/`. It needs an `id`, a `name`, a terrain `seed`, a set of `districts`, a `districtMap` and an `opening`. Each district has a name, a colour for the Zones view, and its rules: which uses it allows, how dense building may get, whether existing buildings may be replaced, and whether anything new may be built at all. The district map is a default district plus rectangles and circles painted over it. The opening gives the number of years, the town centre, the street grid, the trunk roads, the power plant sites and the power lines; the planner works out the rest. `mill.json` is the example to copy.
 
 Adding `?debug=1` to the game's address makes it log a checksum of the map when the opening ends. `node tools/out/opening.cjs` prints the same number for the same town.
 

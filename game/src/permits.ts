@@ -10,7 +10,7 @@
 // ask here, so the town never builds what the player would be refused.
 
 import * as TileValues from "./tileValues";
-import { TownZoning } from "./zoning";
+import { DistrictRules, TownZoning } from "./zoning";
 
 export interface Lot {
   x: number;
@@ -42,9 +42,12 @@ export interface PermitResult {
 
   // The ordinance card that would change that rule, if there is one
   cardThatWouldChangeIt: { id: string, name: string } | null;
+
+  // A few words for the kind of refusal, used to count refusals by reason: "Zoned for houses only"
+  category: string | null;
 }
 
-const APPROVED: PermitResult = { ok: true, reason: null, rule: null, cardThatWouldChangeIt: null };
+const APPROVED: PermitResult = { ok: true, reason: null, rule: null, cardThatWouldChangeIt: null, category: null };
 
 // What the player asked for, in the words of a refusal: "You asked for ..."
 const ASKED_FOR_DENSITY: { [use: string]: string[] } = {
@@ -77,9 +80,24 @@ function askedFor(request: PermitRequest): string {
   return ASKED_FOR[request.use] !== undefined ? ASKED_FOR[request.use] : request.use;
 }
 
-function denied(town: TownZoning, rule: string, reason: string, cards?: { [rule: string]: string }): PermitResult {
+function denied(town: TownZoning, rule: string, reason: string, district: DistrictRules): PermitResult {
+  const cards = district.cards;
   const card = cards !== undefined && cards[rule] !== undefined ? town.card(cards[rule]) : null;
-  return { ok: false, reason, rule, cardThatWouldChangeIt: card === null ? null : { id: card.id, name: card.name } };
+
+  let category = "Zoned for " + district.zonedFor;
+  if (rule === "newBuilding") {
+    category = "No new building: " + district.name;
+  } else if (rule === "replaceExisting") {
+    category = "Preservation: " + district.name;
+  }
+
+  return {
+    cardThatWouldChangeIt: card === null ? null : { id: card.id, name: card.name },
+    category,
+    ok: false,
+    reason,
+    rule,
+  };
 }
 
 // May this be built on this lot? Every refusal names the rule in one plain sentence.
@@ -96,7 +114,7 @@ export function checkPermit(town: TownZoning, lot: Lot, request: PermitRequest):
   // Clearing a lot builds nothing, so only preservation can stop it
   if (request.use === "bulldoze") {
     if (request.replaces === true && !district.replaceExisting) {
-      return denied(town, "replaceExisting", preserved, district.cards);
+      return denied(town, "replaceExisting", preserved, district);
     }
 
     return APPROVED;
@@ -105,19 +123,19 @@ export function checkPermit(town: TownZoning, lot: Lot, request: PermitRequest):
   if (!district.newBuilding) {
     const reason = district.noBuildingReason !== undefined ? district.noBuildingReason :
       "Nothing new may be built on this lot.";
-    return denied(town, "newBuilding", reason, district.cards);
+    return denied(town, "newBuilding", reason, district);
   }
 
   if (request.replaces === true && !district.replaceExisting) {
-    return denied(town, "replaceExisting", preserved, district.cards);
+    return denied(town, "replaceExisting", preserved, district);
   }
 
   if (district.allows.indexOf(request.use) === -1) {
-    return denied(town, "allows", zoned, district.cards);
+    return denied(town, "allows", zoned, district);
   }
 
   if (request.density !== undefined && request.density > district.maxDensity) {
-    return denied(town, "maxDensity", zoned, district.cards);
+    return denied(town, "maxDensity", zoned, district);
   }
 
   return APPROVED;

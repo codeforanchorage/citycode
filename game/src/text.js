@@ -9,6 +9,8 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
+ * Modified for Plat & Ballot (Brendan Babb, November 2026): added the permit messages.
+ *
  */
 
 import { Evaluation } from './evaluation.js';
@@ -60,7 +62,12 @@ var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
 // Tool strings
 var toolMessages = {
   noMoney: 'Insufficient funds to build that',
-  needsDoze: 'Area must be bulldozed first'
+  needsDoze: 'Area must be bulldozed first',
+  permitApproved: 'PERMIT APPROVED.',
+  permitDenied: 'PERMIT DENIED.',
+  permitCard: function(cardName) {
+    return 'A rule change could allow it: the card "' + cardName + '".';
+  }
 };
 
 // Message strings

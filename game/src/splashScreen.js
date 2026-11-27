@@ -9,16 +9,17 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
+ * Modified for Plat & Ballot (Brendan Babb, November 2026): the game starts in a town, on that town's own map, rather than on a random map of the player's choosing.
+ *
  */
 
 import $ from "jquery";
 
-import { Config } from './config.js';
 import { Game } from './game.js';
-import { MapGenerator } from './mapGenerator.js';
 import { Simulation } from './simulation.js';
 import { SplashCanvas } from './splashCanvas.js';
 import { Storage } from './storage.js';
+import { Towns } from './towns.js';
 
 /*
  *
@@ -52,12 +53,15 @@ function SplashScreen(tileSet, snowTileSet, spriteSheet) {
   this.tileSet = tileSet;
   this.snowTileSet = snowTileSet;
   this.spriteSheet = spriteSheet;
-  this.map = MapGenerator();
+  this.townId = Towns.DEFAULT_TOWN;
+  this.map = Towns.generateMap(this.townId);
 
-  // Set up listeners on buttons. When play is clicked, we will move on to get the player's desired
-  // difficulty level and city name before launching the game properly
-  $('#splashGenerate').click(regenerateMap.bind(this));
-  $('#splashPlay').click(acquireNameAndDifficulty.bind(this));
+  var town = Towns.getTown(this.townId);
+  $('#splashTownName').text(town.name);
+  $('#splashTownRule').text(town.archetype + '. ' + town.rule);
+
+  // Set up listeners on buttons. When play is clicked, the game is launched in this town
+  $('#splashPlay').click(play.bind(this));
   $('#splashLoad').click(handleLoad.bind(this));
 
   // Conditionally enable load/save buttons
@@ -74,15 +78,6 @@ function SplashScreen(tileSet, snowTileSet, spriteSheet) {
 }
 
 
-// Generate a new map at the user's request, and paint it
-var regenerateMap = function(e) {
-  e.preventDefault();
-
-  this.map = MapGenerator();
-  this.splashCanvas.paint(this.map);
-};
-
-
 // Fetches game data from the storage manager, and launches the game. We won't return from here
 var handleLoad = function(e) {
   e.preventDefault();
@@ -94,58 +89,30 @@ var handleLoad = function(e) {
 
   // Remove installed event listeners
   $('#splashLoad').off('click');
-  $('#splashGenerate').off('click');
   $('#splashPlay').off('click');
 
   // Hide the splashscreen UI
   $('#splash').toggle();
 
-  // Launch
-  var g = new Game(savedGame, this.tileSet, this.snowTileSet, this.spriteSheet, Simulation.LEVEL_EASY, name);
+  // Launch. The saved game remembers which town it was played in
+  var g = new Game(savedGame, this.tileSet, this.snowTileSet, this.spriteSheet, Simulation.LEVEL_EASY);
 };
 
 
-// After a map has been selected, call this function to display a form asking the user for
-// a city name and difficulty level.
-var acquireNameAndDifficulty = function(e) {
+// Launches a new game in the town shown on the splash screen
+var play = function(e) {
   e.preventDefault();
 
   // Remove the initial event listeners
   $('#splashLoad').off('click');
-  $('#splashGenerate').off('click');
   $('#splashPlay').off('click');
 
-  // Get rid of the initial splash screen
+  // Get rid of the splash screen
   $('#splash').toggle();
 
-  // As a convenience, the city name is not mandatory in debug mode
-  if (Config.debug)
-    $('#nameForm').removeAttr('required');
-
-  // When the form is submitted, we'll be ready to launch the game
-  $('#playForm').submit(play.bind(this));
-
-  // Display the name and difficulty form
-  $('#start').toggle();
-  $('#nameForm').focus();
-};
-
-
-// This function should be called after the name/difficulty form has been submitted. The game will now be launched
-// with the map selected earlier.
-var play = function(e) {
-  e.preventDefault();
-
-  // As usual, uninstall event listeners, and hide the UI
-  $('#playForm').off('submit');
-  $('#start').toggle();
-
-  // What values did the player specify?
-  var difficulty = $('.difficulty:checked').val() - 0;
-  var name = $('#nameForm').val();
-
-  // Launch a new game
-  var g = new Game(this.map, this.tileSet, this.snowTileSet, this.spriteSheet, difficulty, name);
+  var town = Towns.getTown(this.townId);
+  var g = new Game(this.map, this.tileSet, this.snowTileSet, this.spriteSheet, Simulation.LEVEL_EASY, town.name,
+                   this.townId);
 };
 
 

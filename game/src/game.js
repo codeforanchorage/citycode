@@ -9,6 +9,8 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
+ * Modified for Plat & Ballot (Brendan Babb, November 2026): a game belongs to a town, whose zoning is attached to the map; permit results are shown to the player.
+ *
  */
 
 import $ from "jquery";
@@ -39,11 +41,12 @@ import { Simulation } from './simulation.js';
 import { Storage } from './storage.js';
 import { Text } from './text.js';
 import { TouchWarnWindow } from './touchWarnWindow.js';
+import { Towns } from './towns.js';
 
 var disasterTimeout = 20 * 1000;
 
 
-function Game(gameMap, tileSet, snowTileSet, spriteSheet, difficulty, name) {
+function Game(gameMap, tileSet, snowTileSet, spriteSheet, difficulty, name, townId) {
   difficulty = difficulty || 0;
   var savedGame;
 
@@ -54,6 +57,11 @@ function Game(gameMap, tileSet, snowTileSet, spriteSheet, difficulty, name) {
     this.gameMap = new GameMap(120, 100);
     savedGame = gameMap;
   }
+
+  // Every game is played in a town. The town's zoning travels with the map, so that the tools and the
+  // simulation can both ask for permits.
+  this.townId = Towns.getTown(savedGame ? savedGame.townId : townId).id;
+  this.gameMap.zoning = Towns.getZoning(this.townId, this.gameMap);
 
   this.tileSet = tileSet;
   this.snowTileSet = snowTileSet;
@@ -248,7 +256,7 @@ function Game(gameMap, tileSet, snowTileSet, spriteSheet, difficulty, name) {
 
 
 Game.prototype.save = function() {
-  var saveData = {name: this.name, everClicked: this.everClicked};
+  var saveData = {name: this.name, everClicked: this.everClicked, townId: this.townId};
   BaseTool.save(saveData);
   this.simulation.save(saveData);
 
@@ -476,6 +484,16 @@ Game.prototype.handleTool = function(data) {
 
     default:
       $('#toolOutput').html('Tools');
+  }
+
+  // Tell the player what the permit office said
+  if (tool.result === tool.TOOLRESULT_PERMIT_DENIED) {
+    var message = Text.toolMessages.permitDenied + ' ' + tool.permit.reason;
+    if (tool.permit.cardThatWouldChangeIt !== null)
+      message += ' ' + Text.toolMessages.permitCard(tool.permit.cardThatWouldChangeIt.name);
+    $('#permitStatus').text(message);
+  } else if (tool.result === tool.TOOLRESULT_OK && tool.permit !== null) {
+    $('#permitStatus').text(Text.toolMessages.permitApproved);
   }
 };
 

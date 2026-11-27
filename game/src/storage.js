@@ -9,6 +9,8 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
+ * Modified for Plat & Ballot (Brendan Babb, November 2026): saved games are kept under our own key, apart from those of micropolisJS.
+ *
  */
 
 import { MiscUtils } from './miscUtils.js';
@@ -69,7 +71,7 @@ var Storage = {
 
 
 Object.defineProperty(Storage, 'CURRENT_VERSION', MiscUtils.makeConstantDescriptor(3));
-Object.defineProperty(Storage, 'KEY', MiscUtils.makeConstantDescriptor('micropolisJSGame'));
+Object.defineProperty(Storage, 'KEY', MiscUtils.makeConstantDescriptor('platAndBallotGame'));
 Object.defineProperty(Storage, 'canStore', MiscUtils.makeConstantDescriptor(window.localStorage !== undefined));
 
 

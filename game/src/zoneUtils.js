@@ -9,9 +9,12 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
+ * Modified for Plat & Ballot (Brendan Babb, November 2026): putZone asks for a permit before a zone grows.
+ *
  */
 
 import { MiscUtils } from './miscUtils.js';
+import { checkGrowth } from './permits.ts';
 import { BULLBIT, POWERBIT } from "./tileFlags.ts";
 import * as TileValues from "./tileValues.ts";
 
@@ -206,6 +209,10 @@ var putZone = function(map, x, y, centreTile, isPowered) {
         return;
     }
   }
+  // The town's own growth obeys the same zoning as the player. Growth that would be refused does not happen.
+  if (!checkGrowth(map, x, y, centreTile).ok)
+    return;
+
   map.putZone(x, y, centreTile, 3);
   map.addTileFlags(x, y, BULLBIT);
   if (isPowered)

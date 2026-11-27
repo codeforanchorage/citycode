@@ -9,6 +9,8 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
+ * Modified for Plat & Ballot (Brendan Babb, November 2026): the rules at the end of this file were added.
+ *
  */
 
 @import url(https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,300italic,400italic);
@@ -917,4 +919,43 @@ nav li {
   position: absolute;
   left: 5px;
   bottom: 5px;
+}
+
+/* Plat & Ballot additions (Brendan Babb, November 2026) */
+
+/* Room for one more row of tools (Apartments) */
+#controls {
+  height: 245px;
+}
+
+/* What the permit office last said */
+#permitStatus {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 520px;
+  max-width: calc(100% - 500px);
+  border: 1px solid black;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+#splashTownRule {
+  text-align: center;
+}
+
+#apartmentsButton {
+  background-color: seagreen;
+  color: white;
+}
+
+#title {
+  display: inline-block;
+}
+
+#toyNotice {
+  font-family: 'Open Sans', sans-serif;
+  font-size: 13px;
+  margin-left: 12px;
 }

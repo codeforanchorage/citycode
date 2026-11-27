@@ -1,0 +1,332 @@
+/* Plat & Ballot. An addition to micropolisJS by Brendan Babb, November 2026.
+ *
+ * This code is released under the GNU GPL v3, with some additional terms.
+ * Please see the files LICENSE and COPYING for details.
+ *
+ */
+
+import * as fs from "fs";
+import * as path from "path";
+
+import {
+  checkGrowth, checkHouse, checkPermit, checkTool, isBuildingTile, isOnlyRedrawn, zoneOfCentreTile, ZonedMap,
+} from "../src/permits";
+import * as TileValues from "../src/tileValues";
+import { CardData, TownData, TownZoning } from "../src/zoning";
+
+function readJSON(...parts: string[]) {
+  return JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", ...parts), "utf8"));
+}
+
+const millData: TownData = readJSON("towns", "mill.json");
+const card: CardData = readJSON("cards", "end-one-house-per-lot.json");
+const mill = new TownZoning(millData, { [card.id]: card });
+
+// One lot in each of Mill Lakes' districts
+const HOUSE_LOT = { x: 10, y: 10 };
+const SHOP_STREET = { x: 10, y: 43 };
+const DOWNTOWN = { x: 50, y: 43 };
+const MILLS = { x: 70, y: 5 };
+const LAKE_PARK = { x: 78, y: 63 };
+
+// A tiny town for the rules that Mill Lakes does not use
+function makeTown(rules: object): TownZoning {
+  const district = {
+    allows: ["residential", "road"],
+    maxDensity: 3,
+    name: "Test",
+    newBuilding: true,
+    replaceExisting: true,
+    zonedFor: "tests",
+    ...rules,
+  };
+
+  return new TownZoning({
+    archetype: "Test", districtMap: { default: "T", shapes: [] }, districts: { T: district }, id: "test",
+    name: "Testville", rule: "", seed: 1,
+  });
+}
+
+// A map of open land with the given tiles placed on it
+function makeMap(town: TownZoning, tiles: { [key: string]: number } = {}): ZonedMap {
+  return {
+    getTileValue: (x: number, y: number) => tiles[x + "," + y] === undefined ? TileValues.DIRT : tiles[x + "," + y],
+    testBounds: (x: number, y: number) => x >= 0 && y >= 0 && x < town.width && y < town.height,
+    zoning: town,
+  };
+}
+
+describe("checkPermit in Mill Lakes", () => {
+
+  it("should approve houses on a house lot", () => {
+    const result = checkPermit(mill, HOUSE_LOT, { use: "residential", density: 1 });
+
+    expect(result).toEqual({ ok: true, reason: null, rule: null, cardThatWouldChangeIt: null });
+  });
+
+  it("should refuse apartments on a house lot, name the rule, and name the card that would change it", () => {
+    const result = checkPermit(mill, HOUSE_LOT, { use: "residential", density: 2 });
+
+    expect(result.ok).toBe(false);
+    expect(result.rule).toBe("maxDensity");
+    expect(result.reason).toBe("This lot is zoned for houses only. You asked for apartments.");
+    expect(result.cardThatWouldChangeIt).toEqual({ id: "end-one-house-per-lot", name: "End one-house-per-lot zoning" });
+  });
+
+  it("should refuse shops on a house lot, and name no card, because none would change that", () => {
+    const result = checkPermit(mill, HOUSE_LOT, { use: "commercial", density: 1 });
+
+    expect(result.ok).toBe(false);
+    expect(result.rule).toBe("allows");
+    expect(result.reason).toBe("This lot is zoned for houses only. You asked for shops.");
+    expect(result.cardThatWouldChangeIt).toBeNull();
+  });
+
+  it("should use the request's own label in a refusal", () => {
+    const result = checkPermit(mill, HOUSE_LOT, { use: "utility", label: "a coal power plant" });
+
+    expect(result.reason).toBe("This lot is zoned for houses only. You asked for a coal power plant.");
+  });
+
+  it("should approve roads, wires, parks and civic buildings on a house lot", () => {
+    for (const use of ["road", "wire", "park", "civic"]) {
+      expect(checkPermit(mill, HOUSE_LOT, { use }).ok).toBe(true);
+    }
+  });
+
+  it("should approve small shops on a shop street, but refuse offices", () => {
+    expect(checkPermit(mill, SHOP_STREET, { use: "commercial", density: 1 }).ok).toBe(true);
+
+    const result = checkPermit(mill, SHOP_STREET, { use: "commercial", density: 2 });
+    expect(result.ok).toBe(false);
+    expect(result.reason).toBe("This lot is zoned for houses and small shops. You asked for offices.");
+  });
+
+  it("should approve apartments and towers downtown, but refuse industry", () => {
+    expect(checkPermit(mill, DOWNTOWN, { use: "residential", density: 2 }).ok).toBe(true);
+    expect(checkPermit(mill, DOWNTOWN, { use: "residential", density: 3 }).ok).toBe(true);
+    expect(checkPermit(mill, DOWNTOWN, { use: "commercial", density: 3 }).ok).toBe(true);
+
+    const result = checkPermit(mill, DOWNTOWN, { use: "industrial", density: 1 });
+    expect(result.ok).toBe(false);
+    expect(result.reason).toBe("This lot is zoned for homes, shops and offices of any height. You asked for industry.");
+  });
+
+  it("should approve industry in the mill district, but refuse houses", () => {
+    expect(checkPermit(mill, MILLS, { use: "industrial", density: 3 }).ok).toBe(true);
+    expect(checkPermit(mill, MILLS, { use: "utility" }).ok).toBe(true);
+    expect(checkPermit(mill, MILLS, { use: "residential", density: 1 }).ok).toBe(false);
+  });
+
+  it("should approve only parks, roads and wires in the lake parks", () => {
+    expect(checkPermit(mill, LAKE_PARK, { use: "park" }).ok).toBe(true);
+    expect(checkPermit(mill, LAKE_PARK, { use: "road" }).ok).toBe(true);
+
+    const result = checkPermit(mill, LAKE_PARK, { use: "residential", density: 1 });
+    expect(result.ok).toBe(false);
+    expect(result.reason).toBe("This lot is zoned for parkland only. You asked for houses.");
+  });
+
+  it("should always allow a lot to be cleared", () => {
+    for (const lot of [HOUSE_LOT, SHOP_STREET, DOWNTOWN, MILLS, LAKE_PARK]) {
+      expect(checkPermit(mill, lot, { use: "bulldoze", replaces: true }).ok).toBe(true);
+    }
+  });
+
+  it("should give every refusal a reason that is a sentence", () => {
+    const uses = ["residential", "commercial", "industrial", "road", "rail", "wire", "park", "civic", "utility", "port"];
+
+    for (const lot of [HOUSE_LOT, SHOP_STREET, DOWNTOWN, MILLS, LAKE_PARK]) {
+      for (const use of uses) {
+        for (const density of [1, 2, 3]) {
+          const result = checkPermit(mill, lot, { use, density });
+          if (!result.ok) {
+            expect(result.reason).toMatch(/^This lot .+\.$/);
+            expect(result.rule).not.toBeNull();
+          }
+        }
+      }
+    }
+  });
+});
+
+describe("checkPermit's other rules", () => {
+
+  it("should refuse to replace a building in a preservation district", () => {
+    const town = makeTown({ replaceExisting: false });
+
+    expect(checkPermit(town, { x: 1, y: 1 }, { use: "residential", density: 1 }).ok).toBe(true);
+
+    const result = checkPermit(town, { x: 1, y: 1 }, { use: "residential", density: 2, replaces: true });
+    expect(result.ok).toBe(false);
+    expect(result.rule).toBe("replaceExisting");
+    expect(result.reason).toBe("This lot is in a preservation district. What stands here may not be replaced.");
+  });
+
+  it("should refuse to knock down a building in a preservation district, but allow clearing trees", () => {
+    const town = makeTown({ replaceExisting: false });
+
+    expect(checkPermit(town, { x: 1, y: 1 }, { use: "bulldoze", replaces: true }).ok).toBe(false);
+    expect(checkPermit(town, { x: 1, y: 1 }, { use: "bulldoze", replaces: false }).ok).toBe(true);
+  });
+
+  it("should refuse all new building where none is allowed, in the district's own words", () => {
+    const town = makeTown({ newBuilding: false, noBuildingReason: "This lot is outside the growth line." });
+
+    const result = checkPermit(town, { x: 1, y: 1 }, { use: "road" });
+    expect(result.ok).toBe(false);
+    expect(result.rule).toBe("newBuilding");
+    expect(result.reason).toBe("This lot is outside the growth line.");
+
+    expect(checkPermit(town, { x: 1, y: 1 }, { use: "bulldoze" }).ok).toBe(true);
+  });
+
+  it("should approve anything off the edge of the district map", () => {
+    expect(checkPermit(mill, { x: -1, y: 500 }, { use: "industrial", density: 3 }).ok).toBe(true);
+  });
+});
+
+describe("the district map", () => {
+
+  it("should paint later shapes over earlier ones", () => {
+    // Downtown is painted over the end of a shop street
+    expect(mill.districtKeyAt(39, 43)).toBe("S");
+    expect(mill.districtKeyAt(40, 43)).toBe("D");
+    expect(mill.districtKeyAt(0, 0)).toBe("H");
+  });
+
+  it("should paint circles", () => {
+    expect(mill.districtKeyAt(78, 63)).toBe("P");
+    expect(mill.districtKeyAt(78, 71)).toBe("P");
+    expect(mill.districtKeyAt(78, 72)).toBe("H");
+  });
+
+  it("should reject a shape that names an unknown district", () => {
+    const data: TownData = { ...millData, districtMap: { default: "H", shapes: [{ district: "X", rect: [0, 0, 1, 1] }] } };
+
+    expect(() => new TownZoning(data)).toThrow();
+  });
+});
+
+describe("translating the engine's tiles", () => {
+
+  it("should recognise empty zones and their densest forms", () => {
+    expect(zoneOfCentreTile(TileValues.FREEZ)).toEqual({ use: "residential", density: 0 });
+    expect(zoneOfCentreTile(TileValues.RZB)).toEqual({ use: "residential", density: 2 });
+    expect(zoneOfCentreTile(TileValues.RZB + 9 * 3)).toEqual({ use: "residential", density: 3 });
+    expect(zoneOfCentreTile(TileValues.COMCLR)).toEqual({ use: "commercial", density: 0 });
+    expect(zoneOfCentreTile(TileValues.CZB)).toEqual({ use: "commercial", density: 1 });
+    expect(zoneOfCentreTile(TileValues.CZB + 9 * 4)).toEqual({ use: "commercial", density: 3 });
+    expect(zoneOfCentreTile(TileValues.INDCLR)).toEqual({ use: "industrial", density: 0 });
+    expect(zoneOfCentreTile(TileValues.IZB + 9 * 3)).toEqual({ use: "industrial", density: 3 });
+    expect(zoneOfCentreTile(TileValues.STADIUM)).toBeNull();
+  });
+
+  it("should tell buildings from empty lots", () => {
+    expect(isBuildingTile(TileValues.DIRT)).toBe(false);
+    expect(isBuildingTile(TileValues.WOODS)).toBe(false);
+    expect(isBuildingTile(TileValues.ROADS)).toBe(false);
+    expect(isBuildingTile(TileValues.FREEZ)).toBe(false);
+    expect(isBuildingTile(TileValues.COMCLR)).toBe(false);
+    expect(isBuildingTile(TileValues.INDCLR)).toBe(false);
+    expect(isBuildingTile(TileValues.HOUSE)).toBe(true);
+    expect(isBuildingTile(TileValues.RZB)).toBe(true);
+    expect(isBuildingTile(TileValues.CZB)).toBe(true);
+    expect(isBuildingTile(TileValues.FIRESTATION)).toBe(true);
+  });
+
+  it("should treat a road joined up to its neighbour as redrawn, not built", () => {
+    expect(isOnlyRedrawn(TileValues.ROADS, TileValues.INTERSECTION)).toBe(true);
+    expect(isOnlyRedrawn(TileValues.DIRT, TileValues.ROADS)).toBe(false);
+    expect(isOnlyRedrawn(TileValues.LHPOWER, TileValues.VROADPOWER)).toBe(false);
+  });
+});
+
+describe("the player's tools", () => {
+
+  // The nine tiles of a 3x3 zone centred on a lot
+  function footprint(centre: { x: number, y: number }, centreTile: number) {
+    const changes = [];
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        changes.push({ x: centre.x + dx, y: centre.y + dy, value: centreTile + dx + 3 * dy });
+      }
+    }
+
+    return changes;
+  }
+
+  it("should refuse an apartment zone on house lots and approve it downtown", () => {
+    const request = { use: "residential", density: 2 };
+
+    expect(checkTool(makeMap(mill), request, footprint(HOUSE_LOT, TileValues.RZB)).ok).toBe(false);
+    expect(checkTool(makeMap(mill), request, footprint(DOWNTOWN, TileValues.RZB)).ok).toBe(true);
+  });
+
+  it("should refuse a zone that is only partly inside a district that allows it", () => {
+    // Downtown's left edge is at x = 40, so a zone centred on 40 has one column on a shop street
+    const request = { use: "residential", density: 2 };
+
+    expect(checkTool(makeMap(mill), request, footprint({ x: 40, y: 43 }, TileValues.RZB)).ok).toBe(false);
+    expect(checkTool(makeMap(mill), request, footprint({ x: 41, y: 43 }, TileValues.RZB)).ok).toBe(true);
+  });
+
+  it("should not ask for a permit for a neighbouring road that is only redrawn", () => {
+    // A road is laid in the mill district at (66, 5). Its neighbour at (65, 5), on a house lot, is an
+    // existing road that is redrawn to join it.
+    const town = makeTown({ allows: ["road"] });
+    const data: TownData = { ...town.town, districtMap: { default: "T", shapes: [{ district: "N", rect: [0, 0, 65, 99] }] },
+      districts: { ...town.town.districts, N: { ...town.town.districts.T, allows: [] } } };
+    const zoning = new TownZoning(data);
+    const map = makeMap(zoning, { "65,5": TileValues.ROADS });
+    const changes = [{ x: 66, y: 5, value: TileValues.ROADS }, { x: 65, y: 5, value: TileValues.INTERSECTION }];
+
+    expect(checkTool(map, { use: "road" }, changes).ok).toBe(true);
+    expect(checkTool(map, { use: "road" }, [{ x: 64, y: 5, value: TileValues.ROADS }]).ok).toBe(false);
+  });
+
+  it("should need no permit for a tool that asks for none, or on a map with no zoning", () => {
+    expect(checkTool(makeMap(mill), null, footprint(HOUSE_LOT, TileValues.RZB)).ok).toBe(true);
+
+    const unzoned = { ...makeMap(mill), zoning: null };
+    expect(checkTool(unzoned, { use: "industrial", density: 3 }, footprint(HOUSE_LOT, TileValues.IZB)).ok).toBe(true);
+  });
+});
+
+describe("the town's own growth", () => {
+
+  it("should not turn house lots into apartments", () => {
+    const map = makeMap(mill, { [HOUSE_LOT.x + "," + HOUSE_LOT.y]: TileValues.FREEZ });
+
+    const result = checkGrowth(map, HOUSE_LOT.x, HOUSE_LOT.y, TileValues.RZB);
+    expect(result.ok).toBe(false);
+    expect(result.rule).toBe("maxDensity");
+  });
+
+  it("should let downtown grow from houses to towers", () => {
+    const map = makeMap(mill, { [DOWNTOWN.x + "," + DOWNTOWN.y]: TileValues.FREEZ });
+
+    expect(checkGrowth(map, DOWNTOWN.x, DOWNTOWN.y, TileValues.RZB).ok).toBe(true);
+    expect(checkGrowth(map, DOWNTOWN.x, DOWNTOWN.y, TileValues.RZB + 9 * 3).ok).toBe(true);
+  });
+
+  it("should keep shop street shops small", () => {
+    const map = makeMap(mill, { [SHOP_STREET.x + "," + SHOP_STREET.y]: TileValues.COMCLR });
+
+    expect(checkGrowth(map, SHOP_STREET.x, SHOP_STREET.y, TileValues.CZB).ok).toBe(true);
+    expect(checkGrowth(map, SHOP_STREET.x, SHOP_STREET.y, TileValues.CZB + 9).ok).toBe(false);
+  });
+
+  it("should always let a zone shrink or empty", () => {
+    // An apartment block on a house lot, as if left over from before a rule change
+    const map = makeMap(mill, { [HOUSE_LOT.x + "," + HOUSE_LOT.y]: TileValues.RZB + 9 * 3 });
+
+    expect(checkGrowth(map, HOUSE_LOT.x, HOUSE_LOT.y, TileValues.RZB).ok).toBe(true);
+    expect(checkGrowth(map, HOUSE_LOT.x, HOUSE_LOT.y, TileValues.FREEZ).ok).toBe(true);
+  });
+
+  it("should build houses on house lots but not in the lake parks", () => {
+    expect(checkHouse(makeMap(mill), HOUSE_LOT.x, HOUSE_LOT.y).ok).toBe(true);
+    expect(checkHouse(makeMap(mill), LAKE_PARK.x, LAKE_PARK.y).ok).toBe(false);
+  });
+});

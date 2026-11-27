@@ -9,6 +9,8 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
+ * Modified for Plat & Ballot (Brendan Babb, November 2026): added getChanges, so that the permit check can see what a tool is about to write.
+ *
  */
 
 import { Tile } from "./tile.ts";
@@ -63,6 +65,16 @@ WorldEffects.prototype.setTile = function(x, y, value, flags) {
 
   var key = toKey(x, y);
   this._data[key] = value;
+};
+
+
+// Lists every tile that apply() would write, as {x, y, value}
+WorldEffects.prototype.getChanges = function() {
+  var data = this._data;
+  return Object.keys(data).map(function(key) {
+    var coords = fromKey(key);
+    return {x: coords.x, y: coords.y, value: data[key].getValue()};
+  });
 };
 
 

@@ -9,6 +9,9 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
+ * Modified for Plat & Ballot (Brendan Babb, November 2026): the default source of random numbers can be
+ * replaced with a seeded one, so that a town's terrain replays the same way.
+ *
  */
 
 interface MathGlobal {
@@ -19,6 +22,13 @@ interface MathGlobal {
 type UpperBoundedRNG = (maxValue: number) => number;
 
 type SixteenBitRNG = () => number;
+
+// The source every helper below draws from, unless a caller supplies its own
+let source: MathGlobal = Math;
+
+function setSource(newSource: MathGlobal | null): void {
+  source = newSource === null ? Math : newSource;
+}
 
 function getChance(chance: number, rng: SixteenBitRNG = getRandom16): boolean {
   // tslint:disable-next-line:no-bitwise
@@ -31,7 +41,7 @@ function getERandom(max: number, rng: UpperBoundedRNG = getRandom): number {
   return Math.min(firstCandidate, secondCandidate);
 }
 
-function getRandom(max: number, mathGlobal: MathGlobal = Math): number {
+function getRandom(max: number, mathGlobal: MathGlobal = source): number {
   return mathGlobal.floor(mathGlobal.random() * (max + 1));
 }
 
@@ -55,6 +65,7 @@ const Random = {
   getRandom,
   getRandom16,
   getRandom16Signed,
+  setSource,
 };
 
 export { Random };

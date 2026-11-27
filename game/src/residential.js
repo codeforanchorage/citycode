@@ -9,9 +9,12 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
+ * Modified for Plat & Ballot (Brendan Babb, November 2026): buildHouse asks for a permit before a house is built.
+ *
  */
 
 import { Config } from './config.js';
+import { checkHouse } from './permits.ts';
 import { Random } from './random.ts';
 import { Tile } from './tile.ts';
 import { BLBNCNBIT, ZONEBIT } from "./tileFlags.ts";
@@ -108,7 +111,8 @@ var buildHouse = function(map, x, y, lpValue) {
     }
   }
 
-  if (best > 0 && map.testBounds(x + xDelta[best], y + yDelta[best]))
+  if (best > 0 && map.testBounds(x + xDelta[best], y + yDelta[best]) &&
+      checkHouse(map, x + xDelta[best], y + yDelta[best]).ok)
     map.setTile(x + xDelta[best], y + yDelta[best],
               TileValues.HOUSE + Random.getRandom(2) + lpValue * 3, BLBNCNBIT);
 };

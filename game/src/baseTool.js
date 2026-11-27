@@ -9,9 +9,12 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
+ * Modified for Plat & Ballot (Brendan Babb, November 2026): every tool asks for a permit before it changes the map.
+ *
  */
 
 import { MiscUtils } from './miscUtils.js';
+import { checkTool } from './permits.ts';
 import { TileUtils } from './tileUtils.js';
 import { DIRT, HBRIDGE, LASTTINYEXP, TINYEXP } from "./tileValues.ts";
 import { WorldEffects } from './worldEffects.js';
@@ -20,6 +23,8 @@ var init = function(cost, map, shouldAutoBulldoze, isDraggable) {
   isDraggable = isDraggable || false;
   Object.defineProperty(this, 'toolCost', MiscUtils.makeConstantDescriptor(cost));
   this.result = null;
+  this.permit = null;
+  this.permitRequest = null;
   this.isDraggable = isDraggable;
   this._shouldAutoBulldoze = shouldAutoBulldoze;
   this._map = map;
@@ -60,9 +65,22 @@ var apply = function(budget) {
 
 
 var modifyIfEnoughFunding = function(budget) {
+  this.permit = null;
+
   if (this.result !== this.TOOLRESULT_OK) {
     this.clear();
     return false;
+  }
+
+  // This is the one place where the player's tools change the map, so it is where they ask for a permit.
+  // Tools with no permitRequest (the query tool) change nothing and need none.
+  if (this.permitRequest !== null) {
+    this.permit = checkTool(this._map, this.permitRequest, this._worldEffects.getChanges());
+    if (!this.permit.ok) {
+      this.result = this.TOOLRESULT_PERMIT_DENIED;
+      this.clear();
+      return false;
+    }
   }
 
   if (budget.totalFunds < this._applicationCost) {
@@ -81,6 +99,7 @@ var TOOLRESULT_OK = 0;
 var TOOLRESULT_FAILED = 1;
 var TOOLRESULT_NO_MONEY = 2;
 var TOOLRESULT_NEEDS_BULLDOZE = 3;
+var TOOLRESULT_PERMIT_DENIED = 4;
 
 var BaseToolConstructor = {
   addCost: addCost,
@@ -93,7 +112,8 @@ var BaseToolConstructor = {
   TOOLRESULT_OK: TOOLRESULT_OK,
   TOOLRESULT_FAILED: TOOLRESULT_FAILED,
   TOOLRESULT_NO_MONEY: TOOLRESULT_NO_MONEY,
-  TOOLRESULT_NEEDS_BULLDOZE: TOOLRESULT_NEEDS_BULLDOZE
+  TOOLRESULT_NEEDS_BULLDOZE: TOOLRESULT_NEEDS_BULLDOZE,
+  TOOLRESULT_PERMIT_DENIED: TOOLRESULT_PERMIT_DENIED
 };
 
 

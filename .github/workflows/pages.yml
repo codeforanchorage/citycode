@@ -1,0 +1,61 @@
+# Builds Plat & Ballot and publishes it to GitHub Pages.
+#
+# One-time setup in the repository: Settings > Pages > Build and deployment > Source: "GitHub Actions".
+#
+# The link preview picture is named by the address Pages reports for the site. To name another address, add a
+# repository variable PLAT_SITE_URL, for example https://example.org/city/
+
+name: Publish to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: game
+    steps:
+      - uses: actions/checkout@v7
+      - id: pages
+        uses: actions/configure-pages@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+      - run: npm ci
+      # The unit tests, ours and the engine's
+      - run: npm test
+      # Runs the engine with no browser: growth obeys the zoning, every town builds the same way twice,
+      # each card does what it says, and the comparison files are up to date.
+      - run: npm run check
+      # Writes game/dist/ and checks it: lowercase names, relative addresses, nothing fetched from another site.
+      - run: npm run build
+        env:
+          PLAT_SITE_URL: ${{ vars.PLAT_SITE_URL || steps.pages.outputs.base_url }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: game/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

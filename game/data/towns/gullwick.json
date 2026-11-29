@@ -1,0 +1,236 @@
+{
+  "id": "gullwick",
+  "order": 3,
+  "name": "Gullwick",
+  "archetype": "The Old Port",
+  "constraint": "Built out to the water generations ago. Almost no empty land, and a protected old core.",
+  "rule": "In the old port, nothing that stands may be replaced.",
+  "firstTry": "Try this first: switch on Zones and bulldoze a building in the old port.",
+  "seed": 68,
+  "terrain": [
+    {
+      "paint": "water",
+      "rect": [
+        0,
+        0,
+        119,
+        99
+      ]
+    },
+    {
+      "paint": "land",
+      "circle": [
+        62,
+        50,
+        26
+      ]
+    },
+    {
+      "paint": "land",
+      "circle": [
+        79,
+        67,
+        12
+      ]
+    },
+    {
+      "paint": "land",
+      "rect": [
+        0,
+        0,
+        16,
+        99
+      ]
+    },
+    {
+      "paint": "water",
+      "circle": [
+        84,
+        40,
+        6
+      ]
+    }
+  ],
+  "opening": {
+    "years": 20,
+    "seconds": 60,
+    "centre": [
+      62,
+      50
+    ],
+    "grid": {
+      "originX": 6,
+      "originY": 1,
+      "spacing": 7
+    },
+    "trunkRoads": [
+      [
+        [
+          2,
+          50
+        ],
+        [
+          84,
+          50
+        ]
+      ],
+      [
+        [
+          62,
+          28
+        ],
+        [
+          62,
+          72
+        ]
+      ]
+    ],
+    "powerPlants": [
+      [
+        71,
+        59
+      ],
+      [
+        71,
+        66
+      ]
+    ],
+    "powerLines": [
+      [
+        [
+          69,
+          60
+        ],
+        [
+          66,
+          60
+        ],
+        [
+          66,
+          57
+        ]
+      ]
+    ],
+    "firstLots": 2,
+    "vacantLots": 2,
+    "lotsPerStation": 30,
+    "parkTilesPerYear": 12,
+    "reserved": [
+      [
+        50,
+        38
+      ]
+    ],
+    "projectSite": [
+      51,
+      39
+    ]
+  },
+  "districts": {
+    "R": {
+      "name": "Row-house streets",
+      "colour": "#ffe95c",
+      "zonedFor": "apartments, shops and offices",
+      "allows": [
+        "residential",
+        "commercial",
+        "road",
+        "rail",
+        "wire",
+        "park",
+        "civic"
+      ],
+      "maxDensity": 2,
+      "replaceExisting": true,
+      "newBuilding": true
+    },
+    "P": {
+      "name": "The old port",
+      "colour": "#b0306e",
+      "zonedFor": "homes, shops and offices of any height",
+      "allows": [
+        "residential",
+        "commercial",
+        "road",
+        "rail",
+        "wire",
+        "park",
+        "civic"
+      ],
+      "maxDensity": 3,
+      "replaceExisting": false,
+      "newBuilding": true,
+      "noReplacingReason": "This lot is in the old port preservation district. What stands here may not be replaced.",
+      "cards": {
+        "replaceExisting": "loosen-preservation"
+      }
+    },
+    "I": {
+      "name": "The docks",
+      "colour": "#7a5cc7",
+      "zonedFor": "docks and industry",
+      "allows": [
+        "industrial",
+        "utility",
+        "port",
+        "road",
+        "rail",
+        "wire",
+        "civic"
+      ],
+      "maxDensity": 3,
+      "replaceExisting": true,
+      "newBuilding": true
+    },
+    "M": {
+      "name": "The mainland shore",
+      "colour": "#2f9c95",
+      "zonedFor": "houses only",
+      "allows": [
+        "residential",
+        "road",
+        "rail",
+        "wire",
+        "park",
+        "civic"
+      ],
+      "maxDensity": 1,
+      "replaceExisting": true,
+      "newBuilding": true,
+      "cards": {
+        "maxDensity": "end-one-house-per-lot"
+      }
+    }
+  },
+  "districtMap": {
+    "default": "R",
+    "shapes": [
+      {
+        "district": "M",
+        "rect": [
+          0,
+          0,
+          30,
+          99
+        ]
+      },
+      {
+        "district": "P",
+        "circle": [
+          62,
+          50,
+          9
+        ]
+      },
+      {
+        "district": "I",
+        "rect": [
+          69,
+          57,
+          95,
+          82
+        ]
+      }
+    ]
+  }
+}

@@ -9,6 +9,8 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
+ * Modified for Plat & Ballot (Brendan Babb, November 2026): a town can shape its terrain: water, land and woods painted over what the generator made.
+ *
  */
 
 import { forEachCardinalDirection, getRandomCardinalDirection, getRandomDirection } from './direction.ts';
@@ -24,9 +26,81 @@ var TERRAIN_LAKE_LEVEL = -1;
 var TERRAIN_CURVE_LEVEL = -1;
 var ISLAND_RADIUS = 18;
 
-var MapGenerator = function(w, h) {
+// Is the tile at (x, y) inside the shape? A shape is a rect of [left, top, right, bottom], inclusive, or a
+// circle of [centreX, centreY, radius], as in a town's district map.
+var inShape = function(shape, x, y) {
+  if (shape.rect)
+    return x >= shape.rect[0] && y >= shape.rect[1] && x <= shape.rect[2] && y <= shape.rect[3];
+
+  if (shape.circle) {
+    var dx = x - shape.circle[0];
+    var dy = y - shape.circle[1];
+    return dx * dx + dy * dy <= shape.circle[2] * shape.circle[2];
+  }
+
+  return false;
+};
+
+
+// Calls fn(x, y) for every tile on the map that is inside the shape
+var forEachTileIn = function(map, shape, fn) {
+  for (var x = 0; x < map.width; x++) {
+    for (var y = 0; y < map.height; y++) {
+      if (inShape(shape, x, y))
+        fn(x, y);
+    }
+  }
+};
+
+
+// Paints a town's own water and land over what the generator made. Each shape has a "paint" of "water" or
+// "land". Later shapes cover earlier ones. Call before the water's edges are smoothed.
+var paintWaterAndLand = function(map, shapes) {
+  shapes.forEach(function(shape) {
+    if (shape.paint === 'water')
+      forEachTileIn(map, shape, function(x, y) { map.setTile(x, y, REDGE, 0); });
+    else if (shape.paint === 'land')
+      forEachTileIn(map, shape, function(x, y) { map.setTile(x, y, DIRT, 0); });
+  });
+
+  // Painting moves the shore, so every tile of water is marked for smoothing afresh
+  for (var x = 0; x < map.width; x++) {
+    for (var y = 0; y < map.height; y++) {
+      var tileValue = map.getTileValue(x, y);
+      if (tileValue >= WATER_LOW && tileValue <= WATER_HIGH && tileValue !== CHANNEL)
+        map.setTile(x, y, REDGE, 0);
+    }
+  }
+};
+
+
+// Paints a town's own woods: every tile of open land inside a shape whose "paint" is "woods"
+var paintWoods = function(map, shapes) {
+  var painted = false;
+
+  shapes.forEach(function(shape) {
+    if (shape.paint !== 'woods')
+      return;
+
+    painted = true;
+    forEachTileIn(map, shape, function(x, y) {
+      if (map.getTileValue(x, y) === DIRT)
+        map.setTile(x, y, WOODS, BLBNBIT);
+    });
+  });
+
+  if (painted) {
+    smoothTrees(map);
+    smoothTrees(map);
+  }
+};
+
+
+// shapes is optional: a town's own terrain, painted over what the generator makes
+var MapGenerator = function(w, h, shapes) {
   w = w || 120;
   h = h || 100;
+  shapes = shapes || [];
 
   TERRAIN_CREATE_ISLAND = Random.getRandom(2) - 1;
 
@@ -57,11 +131,16 @@ var MapGenerator = function(w, h) {
   if (TERRAIN_LAKE_LEVEL !== 0)
       makeLakes(map);
 
+  if (shapes.length > 0)
+    paintWaterAndLand(map, shapes);
+
   smoothRiver(map);
 
   // And add trees.
   if (TERRAIN_TREE_LEVEL !== 0)
       doTrees(map);
+
+  paintWoods(map, shapes);
 
   return map;
 };

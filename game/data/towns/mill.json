@@ -1,42 +1,126 @@
 {
   "id": "mill",
+  "order": 4,
   "name": "Mill Lakes",
   "archetype": "The Grid",
+  "constraint": "Block after block of single houses on identical lots, between the lakes.",
   "rule": "One house per lot outside downtown.",
+  "firstTry": "Try this first: put apartments on a house lot.",
   "seed": 41,
   "opening": {
     "years": 20,
     "seconds": 60,
-    "centre": [50, 43],
-    "grid": { "originX": 6, "originY": 1, "spacing": 7 },
-    "trunkRoads": [
-      [[69, 8], [90, 8], [90, 43], [6, 43]]
+    "centre": [
+      50,
+      43
     ],
-    "powerPlants": [[71, 3], [78, 3], [85, 3], [92, 3]],
+    "grid": {
+      "originX": 6,
+      "originY": 1,
+      "spacing": 7
+    },
+    "trunkRoads": [
+      [
+        [
+          69,
+          8
+        ],
+        [
+          90,
+          8
+        ],
+        [
+          90,
+          43
+        ],
+        [
+          6,
+          43
+        ]
+      ]
+    ],
+    "powerPlants": [
+      [
+        71,
+        3
+      ],
+      [
+        78,
+        3
+      ],
+      [
+        85,
+        3
+      ],
+      [
+        92,
+        3
+      ]
+    ],
     "powerLines": [
-      [[69, 4], [52, 4], [52, 36]]
+      [
+        [
+          69,
+          4
+        ],
+        [
+          52,
+          4
+        ],
+        [
+          52,
+          36
+        ]
+      ]
     ],
     "firstLots": 2,
     "vacantLots": 2,
     "lotsPerStation": 30,
-    "parkTilesPerYear": 12
+    "parkTilesPerYear": 12,
+    "reserved": [
+      [
+        50,
+        38
+      ]
+    ],
+    "projectSite": [
+      51,
+      39
+    ]
   },
   "districts": {
     "H": {
       "name": "House lots",
       "colour": "#ffe95c",
       "zonedFor": "houses only",
-      "allows": ["residential", "road", "rail", "wire", "park", "civic"],
+      "allows": [
+        "residential",
+        "road",
+        "rail",
+        "wire",
+        "park",
+        "civic"
+      ],
       "maxDensity": 1,
       "replaceExisting": true,
       "newBuilding": true,
-      "cards": { "maxDensity": "end-one-house-per-lot" }
+      "cards": {
+        "maxDensity": "end-one-house-per-lot"
+      }
     },
     "S": {
       "name": "Shop streets",
       "colour": "#e8601c",
       "zonedFor": "houses and small shops",
-      "allows": ["residential", "commercial", "road", "rail", "wire", "park", "civic"],
+      "allows": [
+        "residential",
+        "commercial",
+        "road",
+        "rail",
+        "wire",
+        "park",
+        "civic"
+      ],
       "maxDensity": 1,
       "replaceExisting": true,
       "newBuilding": true
@@ -45,7 +129,15 @@
       "name": "Downtown",
       "colour": "#b0306e",
       "zonedFor": "homes, shops and offices of any height",
-      "allows": ["residential", "commercial", "road", "rail", "wire", "park", "civic"],
+      "allows": [
+        "residential",
+        "commercial",
+        "road",
+        "rail",
+        "wire",
+        "park",
+        "civic"
+      ],
       "maxDensity": 3,
       "replaceExisting": true,
       "newBuilding": true
@@ -54,7 +146,15 @@
       "name": "Mill district",
       "colour": "#7a5cc7",
       "zonedFor": "mills and industry",
-      "allows": ["industrial", "utility", "port", "road", "rail", "wire", "civic"],
+      "allows": [
+        "industrial",
+        "utility",
+        "port",
+        "road",
+        "rail",
+        "wire",
+        "civic"
+      ],
       "maxDensity": 3,
       "replaceExisting": true,
       "newBuilding": true
@@ -63,7 +163,11 @@
       "name": "Lake parks",
       "colour": "#2f9c95",
       "zonedFor": "parkland only",
-      "allows": ["park", "road", "wire"],
+      "allows": [
+        "park",
+        "road",
+        "wire"
+      ],
       "maxDensity": 0,
       "replaceExisting": true,
       "newBuilding": true
@@ -72,14 +176,76 @@
   "districtMap": {
     "default": "H",
     "shapes": [
-      { "district": "S", "rect": [0, 40, 39, 46] },
-      { "district": "S", "rect": [28, 0, 34, 39] },
-      { "district": "S", "rect": [74, 40, 119, 46] },
-      { "district": "S", "rect": [44, 82, 95, 88] },
-      { "district": "D", "rect": [40, 37, 59, 49] },
-      { "district": "I", "rect": [63, 0, 103, 15] },
-      { "district": "P", "circle": [78, 63, 8] },
-      { "district": "P", "circle": [27, 56, 9] }
+      {
+        "district": "S",
+        "rect": [
+          0,
+          40,
+          39,
+          46
+        ]
+      },
+      {
+        "district": "S",
+        "rect": [
+          28,
+          0,
+          34,
+          39
+        ]
+      },
+      {
+        "district": "S",
+        "rect": [
+          74,
+          40,
+          119,
+          46
+        ]
+      },
+      {
+        "district": "S",
+        "rect": [
+          44,
+          82,
+          95,
+          88
+        ]
+      },
+      {
+        "district": "D",
+        "rect": [
+          40,
+          37,
+          59,
+          49
+        ]
+      },
+      {
+        "district": "I",
+        "rect": [
+          63,
+          0,
+          103,
+          15
+        ]
+      },
+      {
+        "district": "P",
+        "circle": [
+          78,
+          63,
+          8
+        ]
+      },
+      {
+        "district": "P",
+        "circle": [
+          27,
+          56,
+          9
+        ]
+      }
     ]
   }
 }

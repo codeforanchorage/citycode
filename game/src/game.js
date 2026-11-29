@@ -11,7 +11,7 @@
  *
  * Modified for Plat & Ballot (Brendan Babb, November 2026): a game belongs to a town, whose zoning is attached to the map; permit results are shown to the player;
  * a new game opens with the town building itself while the player's tools are locked; the Zones view and
- * the permit panel.
+ * the permit panel; the ordinance cards, their window and their tools; the comparison of towns.
  *
  */
 
@@ -19,6 +19,8 @@ import $ from "jquery";
 
 import { BaseTool } from './baseTool.js';
 import { BudgetWindow } from './budgetWindow.js';
+import { CardsWindow, CARDS_WINDOW_CLOSED } from './cardsWindow.js';
+import { CompareWindow, COMPARE_WINDOW_CLOSED } from './compareWindow.js';
 import { Config } from './config.js';
 import { CongratsWindow } from './congratsWindow.js';
 import { DebugWindow } from './debugWindow.js';
@@ -31,8 +33,9 @@ import { InputStatus } from './inputStatus.js';
 import * as Messages from './messages.ts';
 import { MonsterTV } from './monsterTV.js';
 import { mapChecksum, Opening } from './opening.js';
-import { NagWindow } from './nagWindow.js';
 import { Notification } from './notification.js';
+import { addOrdinanceTools, showOrdinanceTools } from './ordinanceTools.js';
+import { Ordinances } from './ordinances.js';
 import { PermitPanel } from './permitPanel.js';
 import { QueryWindow } from './queryWindow.js';
 import { Random } from './random.ts';
@@ -79,12 +82,24 @@ function Game(gameMap, tileSet, snowTileSet, spriteSheet, difficulty, name, town
   if (savedGame)
     this.load(savedGame);
 
+  // The ordinance cards in play change the town's zoning, so they are set up before anything asks for a permit
+  // A new town is founded with the cards its town file names; a saved game brings its own back.
+  var town = Towns.getTown(this.townId);
+  this.simulation.budget.roadUpkeep = town.roadUpkeep || 1;
+  this.ordinances = new Ordinances(this.gameMap, this.simulation, town, Towns.getCards());
+  if (savedGame)
+    this.ordinances.load(savedGame);
+  else
+    this.ordinances.found();
+  this._ordinancesShown = -1;
+
   this.rci = new RCI('RCIContainer', this.simulation);
 
   // Note: must init canvas before inputStatus
   this.gameCanvas = new GameCanvas('canvasContainer');
   this.gameCanvas.init(this.gameMap, this.tileSet, spriteSheet);
   this.inputStatus = new InputStatus(this.gameMap, tileSet.tileWidth);
+  addOrdinanceTools(this.inputStatus.gameTools, this.ordinances);
 
   this.dialogOpen = false;
   this._openWindow = null;
@@ -95,25 +110,6 @@ function Game(gameMap, tileSet, snowTileSet, spriteSheet, difficulty, name, town
   this.lastBadMessageTime = null;
 
   var self = this;
-  if (!this.everClicked) {
-    this.nagger = window.setTimeout(function() {
-      self.dialogOpen = true;
-      self._openWindow = 'nagWindow';
-      self.nagWindow.open();
-    }, 30 * 60 * 1000);
-
-    $('.nag').each(function() {
-      $(this).click(function(e) {
-        if (self.nagger !== null) {
-          window.clearTimeout(self.nagger);
-        self.nagger = null;
-        self.everClicked = true;
-      }
-
-      return true;
-      });
-    });
-  }
 
   // Initialise monsterTV
   this.monsterTV = new MonsterTV(this.gameMap, tileSet, spriteSheet, this.gameCanvas.animationManager);
@@ -184,10 +180,6 @@ function Game(gameMap, tileSet, snowTileSet, spriteSheet, difficulty, name, town
   this.saveWindow = new SaveWindow(opacityLayerID, 'saveWindow');
   this.saveWindow.addEventListener(Messages.SAVE_WINDOW_CLOSED, this.genericDialogClosure);
 
-  // ... the nag confirmation window
-  this.nagWindow = new NagWindow(opacityLayerID, 'nagWindow');
-  this.nagWindow.addEventListener(Messages.NAG_WINDOW_CLOSED, this.genericDialogClosure);
-
   // ... the touch warn window
   this.touchWindow = new TouchWarnWindow(opacityLayerID, 'touchWarnWindow');
   this.touchWindow.addEventListener(Messages.TOUCH_WINDOW_CLOSED, this.genericDialogClosure);
@@ -235,10 +227,27 @@ function Game(gameMap, tileSet, snowTileSet, spriteSheet, difficulty, name, town
   this.congratsWindow.addEventListener(Messages.CONGRATS_WINDOW_CLOSED, this.genericDialogClosure);
 
   // The Zones view tints the map by district, and the permit panel counts the player's permits
-  this.zonesView = new ZonesView(this.gameCanvas, GameCanvas.DEFAULT_ID, this.gameMap.zoning, tileSet.tileWidth);
-  this.permitPanel = new PermitPanel(this.zonesView, this.gameMap.zoning);
+  this.zonesView = new ZonesView(this.gameCanvas, GameCanvas.DEFAULT_ID, this.gameMap.zoning, tileSet.tileWidth,
+                                 this.ordinances, this.gameMap);
+  this.permitPanel = new PermitPanel(this.zonesView, this.gameMap.zoning, this.ordinances);
   if (savedGame)
     this.permitPanel.load(savedGame);
+
+  // The ordinance cards window
+  this.handleCardsRequest = makeWindowOpenHandler('cards', function() {
+    return [this.ordinances];
+  }.bind(this));
+  this.cardsWindow = new CardsWindow(opacityLayerID, 'cardsWindow');
+  this.cardsWindow.addEventListener(CARDS_WINDOW_CLOSED, this.handleCardsWindowClosure.bind(this));
+  $('#cardsRequest').click(this.handleCardsRequest.bind(this));
+
+  // The "same card, different town" window
+  this.handleCompareRequest = makeWindowOpenHandler('compare', function() {
+    return [Towns.list(), Towns.getComparisons(), this.ordinances.cards(), this.townId];
+  }.bind(this));
+  this.compareWindow = new CompareWindow(opacityLayerID, 'compareWindow');
+  this.compareWindow.addEventListener(COMPARE_WINDOW_CLOSED, this.genericDialogClosure);
+  $('#compareRequest').click(this.handleCompareRequest.bind(this));
 
   // Each press of the mouse on the map is one request, however many tiles it is dragged across. This is not
   // bound with jQuery, because inputStatus removes every jQuery mousedown handler when the mouse leaves the map.
@@ -277,7 +286,7 @@ function Game(gameMap, tileSet, snowTileSet, spriteSheet, difficulty, name, town
 }
 
 
-var lockedDuringOpening = '.toolButton, #budgetRequest, #disasterRequest, #saveRequest, #settingsRequest';
+var lockedDuringOpening = '.toolButton, #budgetRequest, #disasterRequest, #saveRequest, #settingsRequest, #cardsRequest, #compareRequest';
 
 
 // Locks or unlocks the player's tools, and the buttons that could change the course of the town
@@ -292,6 +301,35 @@ Game.prototype.setToolsLocked = function(locked) {
 
   if (!locked)
     $('#saveRequest').prop('disabled', !Storage.canStore);
+
+  // The ordinance tools stay disabled until their cards are in play
+  showOrdinanceTools(this.ordinances, locked);
+};
+
+
+// Call when the ordinance cards may have changed the rules: shows the new rules wherever they are shown
+Game.prototype.showOrdinances = function() {
+  if (this.ordinances.version === this._ordinancesShown)
+    return;
+  this._ordinancesShown = this.ordinances.version;
+
+  this.zonesView.refresh();
+  this.permitPanel.refresh();
+
+  // A tool whose card has left play is put down
+  if (showOrdinanceTools(this.ordinances, this.toolsLocked))
+    this.inputStatus.clearTool();
+};
+
+
+Game.prototype.handleCardsWindowClosure = function(message) {
+  this.dialogOpen = false;
+  this._openWindow = null;
+
+  if (message)
+    $('#permitStatusText').text(message);
+
+  this.showOrdinances();
 };
 
 
@@ -335,7 +373,7 @@ Game.prototype.runOpening = function() {
 
   var over = this.opening.run(phases);
   var year = this.simulation.getDate().year;
-  var status = over ? Text.toolMessages.openingOver(year) :
+  var status = over ? Text.toolMessages.openingOver(year, this._openingTown.firstTry) :
     Text.toolMessages.openingRunning(this.name, year, this._openingLastYear, this.opening.news);
 
   if (status !== this._openingStatus) {
@@ -350,6 +388,9 @@ Game.prototype.runOpening = function() {
     this.opening = null;
     $('#openingSkip').addClass('hidden').off('click');
     this.setToolsLocked(false);
+
+    // Preservation comes into force as the opening ends, so the key to the zones has a rule to add
+    this.permitPanel.refresh();
   }
 };
 
@@ -358,6 +399,7 @@ Game.prototype.save = function() {
   var saveData = {name: this.name, everClicked: this.everClicked, townId: this.townId};
   BaseTool.save(saveData);
   this.permitPanel.save(saveData);
+  this.ordinances.save(saveData);
   this.simulation.save(saveData);
 
   Storage.saveGame(saveData);
@@ -598,11 +640,33 @@ Game.prototype.handleTool = function(data) {
 
   if (tool.result === tool.TOOLRESULT_PERMIT_DENIED) {
     var message = Text.toolMessages.permitDenied + ' ' + tool.permit.reason;
-    if (tool.permit.cardThatWouldChangeIt !== null)
-      message += ' ' + Text.toolMessages.permitCard(tool.permit.cardThatWouldChangeIt.name);
+    var card = tool.permit.cardThatWouldChangeIt;
+    if (card !== null && card.inPlay)
+      message += ' ' + Text.toolMessages.permitCardInPlay(card.name, !!Towns.getCards()[card.id].line);
+    else if (card !== null)
+      message += ' ' + Text.toolMessages.permitCard(card.name);
     $('#permitStatusText').text(message);
   } else if (tool.result === tool.TOOLRESULT_OK && tool.permit !== null) {
     $('#permitStatusText').text(Text.toolMessages.permitApproved);
+
+    // The Zones view leaves water untinted, and this build may have filled some in
+    this.zonesView.refresh();
+  } else if (tool.message) {
+    // The ordinance tools build nothing and need no permit. They say what they did instead.
+    $('#permitStatusText').text(tool.message);
+  } else if (tool.permitRequest !== null && tool.result !== tool.TOOLRESULT_OK) {
+    // The click changed nothing and never reached the permit office. Say so, or the last permit's answer
+    // stays on screen and reads as the answer to this click.
+    var nothing = Text.toolMessages.nothingDone;
+    if (tool.result === tool.TOOLRESULT_NO_MONEY)
+      nothing = Text.toolMessages.nothingNoMoney;
+    else if (tool.result === tool.TOOLRESULT_NEEDS_BULLDOZE)
+      nothing = Text.toolMessages.nothingNeedsClearing;
+    else if (tool.permitRequest.use === 'bulldoze')
+      nothing = Text.toolMessages.nothingToClear;
+    else if (tool.permitRequest.addsHouse)
+      nothing = Text.toolMessages.nothingNoLot;
+    $('#permitStatusText').text(nothing);
   }
 };
 
@@ -802,6 +866,12 @@ var tick = function() {
   }
 
   this.permitPanel.setGrowthRefused(this.gameMap.zoning.refusedGrowthLots);
+
+  // Once a year the ordinance cards in play do their work: a tax collects, projects open, a vote is held
+  var news = this.ordinances.tick();
+  if (news.length > 0)
+    $('#permitStatusText').text(news.join(' '));
+  this.showOrdinances();
 
   // Run this even when paused: you can still build when paused
   this.mouse = this.calculateMouseForPaint();

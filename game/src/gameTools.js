@@ -9,13 +9,14 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
- * Modified for Plat & Ballot (Brendan Babb, November 2026): added the apartments tool, and gave each tool the permit it must ask for.
+ * Modified for Plat & Ballot (Brendan Babb, November 2026): added the apartments tool and the one-house tool, and gave each tool the permit it must ask for.
  *
  */
 
 import { BuildingTool } from './buildingTool.js';
 import { BulldozerTool } from './bulldozerTool.js';
 import { EventEmitter } from './eventEmitter.js';
+import { HouseTool } from './houseTool.js';
 import { QUERY_WINDOW_NEEDED } from './messages.ts';
 import { MiscUtils } from './miscUtils.js';
 import { ParkTool } from './parkTool.js';
@@ -34,6 +35,7 @@ function GameTools(map) {
     coal: new BuildingTool(3000, TileValues.POWERPLANT, map, 4, false),
     commercial: new BuildingTool(100, TileValues.COMCLR, map, 3, false),
     fire: new BuildingTool(500, TileValues.FIRESTATION, map, 3, false),
+    house: new HouseTool(map),
     industrial: new BuildingTool(100, TileValues.INDCLR, map, 3, false),
     nuclear: new BuildingTool(5000, TileValues.NUCLEAR, map, 4, true),
     park: new ParkTool(map),

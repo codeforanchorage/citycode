@@ -9,11 +9,10 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
- * Modified for Plat & Ballot (Brendan Babb, November 2026): the rules at the end of this file were added.
+ * Modified for Plat & Ballot (Brendan Babb, November 2026): the rules at the end of this file were added;
+ * the text font is no longer fetched from another site, so the game makes no calls beyond its own folder.
  *
  */
-
-@import url(https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,300italic,400italic);
 
 * {
   padding: 0;
@@ -215,7 +214,7 @@ nav li {
 }
 
 .open {
-  font-family: 'Open Sans', sans-serif;
+  font-family: 'Open Sans', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
 .opinion, .statistics {
@@ -853,7 +852,7 @@ nav li {
   }
 }
 
-/* About/nag page styles */
+/* About page styles */
 
 #aboutMain, #licenseMain {
   position: relative;
@@ -887,18 +886,8 @@ nav li {
   position: relative;
 }
 
-#appeal {
-  border: 1px dotted grey;
-  font-size: 12px;
-  width: 50%;
-  margin: auto;
-  line-height: 1.5em;
-  background-color: lightyellow;
-}
-
 #aboutMain a, #aboutMain a:link, #aboutMain a:visited, #aboutMain a:hover,
-#licenseMain a, #licenseMain a:link, #licenseMain a:visited, #licenseMain a:hover,
-#nagContainer a, #nagContainer a:link, #nagContainer a:visited, #nagContainer a:hover {
+#licenseMain a, #licenseMain a:link, #licenseMain a:visited, #licenseMain a:hover {
   text-decoration: none;
   color: dodgerblue;
 }
@@ -1014,12 +1003,350 @@ nav li {
   color: white;
 }
 
+#houseButton {
+  background-color: lime;
+  color: black;
+}
+
 #title {
   display: inline-block;
 }
 
 #toyNotice {
-  font-family: 'Open Sans', sans-serif;
+  font-family: 'Open Sans', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   font-size: 13px;
   margin-left: 12px;
+}
+
+/* Ordinance cards (Plat & Ballot) */
+
+/* Room for the ordinance tools below the engine's own */
+#controls {
+  height: 275px;
+}
+
+#permitPanel {
+  top: 330px;
+}
+
+.ordinanceTool:disabled {
+  opacity: 0.5;
+}
+
+#cardsRequest {
+  background-color: black;
+  color: white;
+  margin-top: 4px;
+}
+
+.lineSwatch {
+  background: repeating-linear-gradient(90deg, black 0 4px, #ffff55 4px 8px);
+}
+
+/* The cards window. Nothing in it is coloured as good or bad: a card in play gets a heavier border. */
+#cardsWindow {
+  width: 1000px;
+  max-width: calc(100% - 40px);
+  max-height: calc(100% - 40px);
+  overflow-y: auto;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+#cardsHeader {
+  background-color: black;
+}
+
+#cardsIntro {
+  margin: 0 0 8px 0;
+}
+
+/* The cards sit side by side where there is room, and stack where there is not */
+#cardsList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 8px;
+}
+
+.ordinanceCard {
+  border: 1px solid black;
+  padding: 8px 10px;
+  background-color: mintcream;
+}
+
+.ordinanceCard.inPlay {
+  border-width: 4px;
+  padding: 5px 7px;
+}
+
+.ordinanceCard h3 {
+  margin: 0 0 4px 0;
+  font-size: 16px;
+}
+
+.cardKind, .cardInPlay {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: normal;
+  margin-left: 10px;
+}
+
+.cardKind {
+  margin-left: 0;
+  display: block;
+}
+
+.cardInPlay {
+  background-color: black;
+  color: white;
+  padding: 1px 6px;
+  text-transform: uppercase;
+}
+
+.ordinanceCard p {
+  margin: 4px 0;
+}
+
+.ordinanceCard dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 10px;
+  margin: 6px 0;
+}
+
+.ordinanceCard dt {
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.ordinanceCard dd {
+  margin: 0;
+}
+
+.ordinanceCard summary {
+  cursor: pointer;
+}
+
+.cardStatus {
+  font-style: italic;
+}
+
+.cardButton {
+  background-color: white;
+  color: black;
+  border: 1px solid black;
+  margin-top: 4px;
+  padding: 2px 10px;
+}
+
+.cardButton:disabled {
+  opacity: 0.5;
+}
+
+#cardsRecordHeading {
+  margin: 10px 0 4px 0;
+  font-size: 14px;
+}
+
+#cardsRecord {
+  margin: 0;
+  padding-left: 18px;
+}
+
+#cardsRecord li {
+  margin-bottom: 3px;
+}
+
+#cardsUpkeep {
+  margin: 6px 0 0 0;
+}
+
+/* The town picker on the splash screen (Plat & Ballot) */
+#splash {
+  width: 760px;
+  height: 500px;
+}
+
+/* What the game is, said once before the player picks a town */
+#splashIntro {
+  margin: 0 10px 8px 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid black;
+  text-align: center;
+}
+
+#splashTownRule, #splashTownZoning {
+  text-align: center;
+  margin: 2px 0;
+}
+
+#splashTownZoning {
+  font-style: italic;
+}
+
+#splashTowns {
+  position: absolute;
+  top: 180px;
+  left: 20px;
+  width: 180px;
+}
+
+.townButton {
+  display: block;
+  height: auto;
+  line-height: 1.25;
+  font-size: 13px;
+  width: 180px;
+  margin-bottom: 6px;
+  padding: 4px 8px;
+  text-align: left;
+  background-color: white;
+  color: black;
+  border: 1px solid black;
+}
+
+.townButton.picked {
+  background-color: black;
+  color: white;
+}
+
+.townName {
+  display: block;
+  font-weight: bold;
+}
+
+.townArchetype {
+  display: block;
+  font-size: 12px;
+}
+
+#splashContainer {
+  top: 180px;
+  left: 220px;
+}
+
+#splashButtonContainer {
+  top: 180px;
+  left: 595px;
+}
+
+#splashButtons {
+  top: 0;
+}
+
+/* The "same card, different town" window (Plat & Ballot). Differences are plain numbers: none is coloured
+   as good or bad. */
+#compareRequest {
+  background-color: black;
+  color: white;
+  margin-top: 4px;
+  width: 284px;
+}
+
+#compareWindow {
+  width: 1000px;
+  max-width: calc(100% - 40px);
+  max-height: calc(100% - 40px);
+  overflow-y: auto;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+#compareHeader {
+  background-color: black;
+}
+
+.compareCard {
+  width: auto;
+  height: auto;
+  background-color: white;
+  color: black;
+  border: 1px solid black;
+  margin: 0 6px 6px 0;
+  padding: 2px 10px;
+}
+
+.compareCard.picked {
+  background-color: black;
+  color: white;
+}
+
+#compareNote {
+  margin: 4px 0 8px 0;
+}
+
+#compareTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#compareTable th, #compareTable td {
+  border: 1px solid black;
+  padding: 4px 8px;
+  text-align: right;
+  vertical-align: top;
+}
+
+#compareTable thead th {
+  background-color: mintcream;
+  font-size: 12px;
+  vertical-align: bottom;
+}
+
+#compareTable th[scope="row"], #compareTable thead th:first-child {
+  text-align: left;
+}
+
+#compareTable tr.yourTown th, #compareTable tr.yourTown td {
+  border-top-width: 3px;
+  border-bottom-width: 3px;
+}
+
+.compareArchetype, .compareDifference {
+  display: block;
+  font-size: 12px;
+  font-weight: normal;
+}
+
+.compareValue {
+  display: block;
+  font-weight: bold;
+}
+
+#compareTable td.compareNothing {
+  text-align: left;
+  font-style: italic;
+}
+
+#compareRecord {
+  margin: 8px 0 0 0;
+  padding-left: 18px;
+}
+
+#compareRecord li {
+  margin-bottom: 4px;
+}
+
+/* The engine's news banner (Plat & Ballot). Upstream shows some news on red and some on green. Here all news
+   is shown the same way: nothing in this game is coloured as good or bad. */
+#notifications.bad, #notifications.good {
+  background-color: mintcream;
+  color: black;
+}
+
+/* A screen too small for the game (Plat & Ballot): the notice fits the screen, and the header keeps its line */
+#tooSmallInner {
+  max-width: 86%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 590px) {
+  #title.fontlarge {
+    font-size: 20px;
+  }
+
+  #toyNotice {
+    margin-left: 6px;
+    font-size: 12px;
+  }
 }

@@ -29,6 +29,12 @@ export interface PermitRequest {
 
   // What to call the request in a refusal, e.g. "a police station". Optional: there are defaults
   label?: string;
+
+  // For one more single house: how many houses its block has already. Lot size rules count them
+  housesOnBlock?: number;
+
+  // Set by a tool that adds one house to a block. checkTool then counts the houses on the block for it
+  addsHouse?: boolean;
 }
 
 export interface PermitResult {
@@ -37,11 +43,12 @@ export interface PermitResult {
   // One plain sentence naming the rule, or null if the permit was approved
   reason: string | null;
 
-  // The district rule that refused it: allows, maxDensity, replaceExisting or newBuilding
+  // The district rule that refused it: allows, maxDensity, replaceExisting, newBuilding or housesPerBlock
   rule: string | null;
 
-  // The ordinance card that would change that rule, if there is one
-  cardThatWouldChangeIt: { id: string, name: string } | null;
+  // The ordinance card that would change that rule, if there is one. inPlay is true if it is a card in play
+  // that made the rule, so that taking it back would change it; false if playing it would.
+  cardThatWouldChangeIt: { id: string, name: string, inPlay: boolean } | null;
 
   // A few words for the kind of refusal, used to count refusals by reason: "Zoned for houses only"
   category: string | null;
@@ -81,18 +88,30 @@ function askedFor(request: PermitRequest): string {
 }
 
 function denied(town: TownZoning, rule: string, reason: string, district: DistrictRules): PermitResult {
-  const cards = district.cards;
-  const card = cards !== undefined && cards[rule] !== undefined ? town.card(cards[rule]) : null;
+  // If a card in play made this rule, taking it back would change it. Otherwise the district may name a card
+  // that would, unless that card has been played already.
+  let card: PermitResult["cardThatWouldChangeIt"] = null;
+  const imposedBy = district.imposedBy !== undefined ? town.card(district.imposedBy[rule]) : null;
+  const named = district.cards !== undefined ? town.card(district.cards[rule]) : null;
+
+  if (imposedBy !== null && rule !== "maxDensity" && rule !== "allows") {
+    card = { id: imposedBy.id, name: imposedBy.name, inPlay: true };
+  } else if (named !== null && !town.isInPlay(named.id)) {
+    card = { id: named.id, name: named.name, inPlay: false };
+  }
 
   let category = "Zoned for " + district.zonedFor;
   if (rule === "newBuilding") {
-    category = "No new building: " + district.name;
+    category = district.noBuildingCategory !== undefined ? district.noBuildingCategory :
+      "No new building: " + district.name;
   } else if (rule === "replaceExisting") {
     category = "Preservation: " + district.name;
+  } else if (rule === "housesPerBlock") {
+    category = "Lot size: " + district.name;
   }
 
   return {
-    cardThatWouldChangeIt: card === null ? null : { id: card.id, name: card.name },
+    cardThatWouldChangeIt: card,
     category,
     ok: false,
     reason,
@@ -136,6 +155,15 @@ export function checkPermit(town: TownZoning, lot: Lot, request: PermitRequest):
 
   if (request.density !== undefined && request.density > district.maxDensity) {
     return denied(town, "maxDensity", zoned, district);
+  }
+
+  // Lot size: one more house, on a block that already has as many as its lots allow
+  if (request.housesOnBlock !== undefined && district.housesPerBlock !== undefined &&
+      request.housesOnBlock >= district.housesPerBlock) {
+    const allowed = district.housesPerBlock === 1 ? "the one house" : "the " + district.housesPerBlock + " houses";
+    const reason = district.fullBlockReason !== undefined ? district.fullBlockReason :
+      "This block already has " + allowed + " its lot size allows. You asked for one more house.";
+    return denied(town, "housesPerBlock", reason, district);
   }
 
   return APPROVED;
@@ -255,6 +283,7 @@ export function checkTool(map: ZonedMap, request: PermitRequest | null | undefin
 
     const result = checkPermit(town, change, {
       density: request.density,
+      housesOnBlock: request.addsHouse === true ? housesOnBlockOfLot(map, change.x, change.y) : undefined,
       label: request.label,
       replaces: isBuildingTile(current),
       use: request.use,
@@ -266,6 +295,42 @@ export function checkTool(map: ZonedMap, request: PermitRequest | null | undefin
   }
 
   return APPROVED;
+}
+
+// How many single houses stand on the block of house lots centred on (x, y)
+export function housesOnBlock(map: ZonedMap, x: number, y: number): number {
+  let count = 0;
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      if (!map.testBounds(x + dx, y + dy)) {
+        continue;
+      }
+
+      const tile = map.getTileValue(x + dx, y + dy);
+      if (tile >= TileValues.LHTHR && tile <= TileValues.HHTHR) {
+        count++;
+      }
+    }
+  }
+
+  return count;
+}
+
+// The same, given one empty lot on the block. The nine tiles of an empty block are numbered row by row, so an
+// empty lot's tile says where on its block it is. Undefined if (x, y) is not an empty house lot.
+function housesOnBlockOfLot(map: ZonedMap, x: number, y: number): number | undefined {
+  const place = map.getTileValue(x, y) - TileValues.RESBASE;
+  if (place < 0 || place > 8) {
+    return undefined;
+  }
+
+  return housesOnBlock(map, x - (place % 3 - 1), y - (Math.floor(place / 3) - 1));
+}
+
+// How many single houses the zoning lets the block centred on (x, y) hold. The engine has room for 8.
+export function housesAllowedOnBlock(map: ZonedMap, x: number, y: number): number {
+  const district = map.zoning ? map.zoning.districtAt(x, y) : null;
+  return district === null || district.housesPerBlock === undefined ? 8 : Math.min(8, district.housesPerBlock);
 }
 
 function hasHouses(map: ZonedMap, x: number, y: number): boolean {
@@ -330,12 +395,23 @@ export function checkGrowth(map: ZonedMap, x: number, y: number, centreTile: num
   return APPROVED;
 }
 
-// The engine asks here before it builds a single house at (x, y)
-export function checkHouse(map: ZonedMap, x: number, y: number): PermitResult {
+// The engine asks here before it builds a single house at (x, y), on the block centred on (blockX, blockY)
+export function checkHouse(map: ZonedMap, x: number, y: number, blockX: number, blockY: number): PermitResult {
   const town = map.zoning;
   if (town === undefined || town === null) {
     return APPROVED;
   }
 
-  return checkPermit(town, { x, y }, { use: "residential", density: 1, replaces: false });
+  const result = checkPermit(town, { x, y }, {
+    density: 1,
+    housesOnBlock: housesOnBlock(map, blockX, blockY),
+    replaces: false,
+    use: "residential",
+  });
+
+  if (result.rule === "housesPerBlock") {
+    town.noteRefusedGrowth(blockX, blockY);
+  }
+
+  return result;
 }

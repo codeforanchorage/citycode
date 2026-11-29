@@ -8,30 +8,19 @@
 // Runs a town's self-building opening with the real engine and no browser, and reports what was built.
 //
 //   npx webpack --config tools/webpack.headless.config.js && node tools/out/opening.cjs mill [map]
+//   node tools/out/opening.cjs all        every town, one after another
 //
 // It runs the opening twice, in batches of different sizes, and checks that both runs build exactly the same
 // town. It also checks that nothing stands where the zoning forbids it. Exits with status 1 if either fails.
 // Add "map" to print the finished town as text.
 
-import { MapGenerator } from '../src/mapGenerator.js';
-import { mapChecksum, Opening } from '../src/opening.js';
+import { foundTown, readCards, readTown, townIds } from './data.js';
+import { mapChecksum } from '../src/opening.js';
 import { checkPermit, zoneOfCentreTile } from '../src/permits.ts';
-import { Random } from '../src/random.ts';
-import { makeSeededSource } from '../src/seededRandom.ts';
-import { Simulation } from '../src/simulation.js';
 import * as TileValues from '../src/tileValues.ts';
-import { TownZoning } from '../src/zoning.ts';
 
-var fs = require('fs');
-var path = require('path');
-
-var id = process.argv[2] || 'mill';
-var town = JSON.parse(fs.readFileSync(path.join('data', 'towns', id + '.json'), 'utf8'));
-var cards = {};
-fs.readdirSync(path.join('data', 'cards')).forEach(function(file) {
-  var card = JSON.parse(fs.readFileSync(path.join('data', 'cards', file), 'utf8'));
-  cards[card.id] = card;
-});
+var cards = readCards();
+var town = null;
 
 
 // One character for each kind of tile
@@ -69,12 +58,10 @@ var hasHouses = function(map, x, y) {
 
 
 var run = function(batch, quiet) {
-  Random.setSource(makeSeededSource(town.seed));
-  var map = MapGenerator();
-  map.zoning = new TownZoning(town, cards, map.width, map.height);
-
-  var simulation = new Simulation(map, Simulation.LEVEL_EASY, Simulation.SPEED_MED);
-  var opening = new Opening(simulation, map, town);
+  var founded = foundTown(town, cards);
+  var map = founded.map;
+  var simulation = founded.simulation;
+  var opening = founded.opening;
   var lastNews = null;
 
   if (!quiet)
@@ -118,7 +105,9 @@ var run = function(batch, quiet) {
       var key = map.zoning.districtAt(x, y).name + ': ' + zone.use + ' density ' + zone.density;
       counts[key] = (counts[key] || 0) + 1;
 
-      if (zone.density > 0 && !checkPermit(map.zoning, {x: x, y: y}, zone).ok)
+      // What stands is checked against the rules as they were while it was built: preservation, which
+      // begins when the opening ends, forbids replacing a building, not the building itself
+      if (zone.density > 0 && !checkPermit(map.zoning, {x: x, y: y}, {use: zone.use, density: zone.density}).ok)
         violations.push(key + ' at ' + x + ',' + y);
     }
     lines.push(line);
@@ -139,25 +128,40 @@ var run = function(batch, quiet) {
 };
 
 
-var first = run(7, false);
+// Checks one town. Returns true if it passed.
+var checkTown = function(id, quiet) {
+  town = readTown(id);
+  var first = run(7, quiet);
 
-if (process.argv[3] === 'map')
-  console.log('\n' + first.lines.join('\n'));
+  if (process.argv[3] === 'map')
+    console.log('\n' + first.lines.join('\n'));
 
-console.log('\n' + town.name + ' in ' + first.year + ': population ' + first.population + ', funds ' + first.funds +
-            ', ' + first.lots + ' lots platted');
-Object.keys(first.counts).sort().forEach(function(key) {
-  console.log('  ' + first.counts[key] + ' x ' + key);
-});
-console.log('  Zones without power: ' + first.unpowered.length + ' ' + first.unpowered.join(' '));
-console.log('  Lots where the engine was refused taller buildings: ' + first.refused);
-console.log('  Zones the zoning forbids: ' + first.violations.length);
+  console.log('\n' + town.name + ' in ' + first.year + ': population ' + first.population + ', funds ' + first.funds +
+              ', ' + first.lots + ' lots platted');
+  Object.keys(first.counts).sort().forEach(function(key) {
+    console.log('  ' + first.counts[key] + ' x ' + key);
+  });
+  console.log('  Zones without power: ' + first.unpowered.length + ' ' + first.unpowered.join(' '));
+  console.log('  Lots where the engine was refused taller buildings: ' + first.refused);
+  console.log('  Zones the zoning forbids: ' + first.violations.length);
 
-var second = run(1000, true);
-var same = first.hash === second.hash;
-console.log('Map checksum: ' + first.hash);
-console.log('\nSecond run, in different batches: ' + (same ? 'the same town, tile for tile.' : 'A DIFFERENT TOWN.'));
+  var second = run(1000, true);
+  var same = first.hash === second.hash;
+  console.log('Map checksum: ' + first.hash);
+  console.log('\nSecond run, in different batches: ' + (same ? 'the same town, tile for tile.' : 'A DIFFERENT TOWN.'));
 
-var failed = !same || first.violations.length > 0;
-console.log(failed ? 'FAILED' : 'OK');
-process.exit(failed ? 1 : 0);
+  // A town that did not grow has something wrong with its plan
+  var grew = first.population > 5000;
+  if (!grew)
+    console.log('The town did not grow: its population is ' + first.population + '.');
+
+  var failed = !same || first.violations.length > 0 || !grew;
+  console.log(failed ? 'FAILED' : 'OK');
+  return !failed;
+};
+
+
+var asked = process.argv[2] || 'mill';
+var ids = asked === 'all' ? townIds() : [asked];
+var passed = ids.map(function(id) { return checkTown(id, asked === 'all'); });
+process.exit(passed.every(function(ok) { return ok; }) ? 0 : 1);

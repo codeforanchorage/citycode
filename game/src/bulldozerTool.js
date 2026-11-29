@@ -9,6 +9,9 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
+ * Modified for Plat & Ballot (Brendan Babb, November 2026): a click on any part of a building knocks the
+ * building down, where before only some of its tiles would do.
+ *
  */
 
 import { ConnectingTool } from './connectingTool.js';
@@ -78,6 +81,32 @@ BulldozerTool.prototype.layDoze = function(x, y) {
 };
 
 
+// Finds the building that the tile at (x, y) is part of, if it is part of one and cannot be cleared by itself.
+// Returns the same shape of answer as ZoneUtils.checkBigZone: the building's size, and where its centre tile is
+// from here. A building of size n covers the n by n tiles that start one up and one left of its centre tile.
+BulldozerTool.prototype.findBuilding = function(x, y) {
+  if (this._worldEffects.getTile(x, y).isBulldozable())
+    return {zoneSize: 0, deltaX: 0, deltaY: 0};
+
+  for (var centreY = y - 4; centreY <= y + 1; centreY++) {
+    for (var centreX = x - 4; centreX <= x + 1; centreX++) {
+      if (!this._map.testBounds(centreX, centreY))
+        continue;
+
+      var centre = this._worldEffects.getTile(centreX, centreY);
+      if (!centre.isZone())
+        continue;
+
+      var size = ZoneUtils.checkZoneSize(centre.getValue()) || ZoneUtils.checkBigZone(centre.getValue()).zoneSize;
+      if (x >= centreX - 1 && x <= centreX - 2 + size && y >= centreY - 1 && y <= centreY - 2 + size)
+        return {zoneSize: size, deltaX: centreX - x, deltaY: centreY - y};
+    }
+  }
+
+  return {zoneSize: 0, deltaX: 0, deltaY: 0};
+};
+
+
 BulldozerTool.prototype.doTool = function(x, y, blockMaps) {
   if (!this._map.testBounds(x, y))
     this.result = this.TOOLRESULT_FAILED;
@@ -95,6 +124,8 @@ BulldozerTool.prototype.doTool = function(x, y, blockMaps) {
     deltaY = 0;
   } else {
     var result = ZoneUtils.checkBigZone(tileValue);
+    if (result.zoneSize === 0)
+      result = this.findBuilding(x, y);
     zoneSize = result.zoneSize;
     deltaX = result.deltaX;
     deltaY = result.deltaY;

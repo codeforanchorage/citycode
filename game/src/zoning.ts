@@ -8,6 +8,9 @@
 // A town's zoning is data: see data/towns/<id>.json. This module turns that data into something that can
 // answer "which district is this lot in, and what are its rules?". It decides nothing itself: all decisions
 // are made by checkPermit in permits.ts.
+//
+// Ordinance cards are data too: see data/cards/<id>.json. A card in play changes the rules of some districts,
+// or of the lots on one side of a growth line. setOrdinances works out the rules that are then in force.
 
 // The rules of one district
 export interface DistrictRules {
@@ -30,6 +33,10 @@ export interface DistrictRules {
   // If false, nothing new may be built here at all (outside a growth line, a military reserve)
   newBuilding: boolean;
 
+  // Optional: lot size. How many single houses may stand on one block of house lots. A block has room for 8,
+  // so leave this out, or give 8, for no limit. It limits houses only: apartments are a matter of maxDensity
+  housesPerBlock?: number;
+
   // The colour that tints this district in the Zones view, as a CSS colour. Colours tell districts apart and
   // nothing more: none of them means good or bad
   colour?: string;
@@ -38,14 +45,25 @@ export interface DistrictRules {
   noBuildingReason?: string;
   noReplacingReason?: string;
 
-  // Optional: for each rule (allows, maxDensity, replaceExisting, newBuilding), the id of the ordinance card
+  // Optional: a plain sentence used when a block already has the houses its lot size allows
+  fullBlockReason?: string;
+
+  // Optional: a few words to count refusals of new building under, e.g. "Outside the growth line"
+  noBuildingCategory?: string;
+
+  // Optional: for each rule (allows, maxDensity, replaceExisting, newBuilding, housesPerBlock), the id of the ordinance card
   // that would change it
   cards?: { [rule: string]: string };
+
+  // Filled in by setOrdinances, never written in a town file: for each rule that a card in play has set, the
+  // id of that card
+  imposedBy?: { [rule: string]: string };
 }
 
 // Districts are painted on to the map in order: later shapes cover earlier ones.
 export interface DistrictShape {
-  district: string;
+  // Which district the shape paints. (Shapes are used for terrain and growth lines too, which have none.)
+  district?: string;
 
   // [left, top, right, bottom], in tiles, inclusive
   rect?: number[];
@@ -59,7 +77,17 @@ export interface TownData {
   name: string;
   archetype: string;
   rule: string;
+
+  // Optional: what to suggest the player builds first, said when their turn comes
+  firstTry?: string;
   seed: number;
+
+  // Optional: the town's own terrain, painted over what the map generator makes (see mapGenerator.js)
+  terrain?: Array<DistrictShape & { paint: string }>;
+
+  // Optional: cards that are in play when the town is founded, and the growth line that goes with them
+  startingCards?: string[];
+  growthLine?: DistrictShape[];
   districts: { [key: string]: DistrictRules };
   districtMap: {
     default: string;
@@ -67,9 +95,108 @@ export interface TownData {
   };
 }
 
+// One rule change that a card makes
+export interface CardChange {
+  // Which lots it changes:
+  //   "named-districts": every district whose "cards" entry names this card
+  //   "inside-line", "outside-line": the lots on that side of the card's growth line
+  where: string;
+
+  // Rules to replace outright, e.g. { "newBuilding": false }
+  set?: Partial<DistrictRules>;
+
+  // Steps of density to add, up to towers (3). Districts that allow no homes, shops or industry stay as they are
+  raiseDensity?: number;
+
+  // If true, districts where nothing may be replaced are left as they are
+  skipPreservation?: boolean;
+}
+
 export interface CardData {
   id: string;
   name: string;
+
+  // Where the card comes in the list of cards. Optional
+  order?: number;
+
+  // What sort of ordinance it is, in two or three words: "Growth boundary"
+  kind?: string;
+
+  // What the card does, who gains, who pays and when, each in a sentence or two
+  what?: string;
+  gains?: string;
+  pays?: string;
+  when?: string;
+
+  // "Where this card comes from": the real city, named here and nowhere else in the game
+  source?: string;
+
+  // The rule changes the card makes while it is in play
+  changes?: CardChange[];
+
+  // Present if the card draws a growth line: how the first line is drawn (see growthLine.ts)
+  line?: { coversShareOfTown: number, margin: number };
+
+  // Present if the card is a temporary tax that pays for projects (see ordinances.js)
+  tax?: {
+    years: number,
+
+    // How heavily the tax weighs on demand, and how much money it brings in, both in points of the tax rate
+    points: number,
+    raises: number,
+    upkeepShare: number,
+    parkTiles: number,
+    vote: { base: number, forProjects: number, perTaxPoint: number, swing: number },
+  };
+}
+
+const MAX_DENSITY = 3;
+
+// What a district is zoned for, in the words of a refusal, once a card has changed how dense it may be.
+// Districts that mix in industry keep the words their town file gave them.
+const ZONED_FOR: { [uses: string]: string[] } = {
+  "commercial": ["", "small shops", "shops and offices", "shops and offices of any height"],
+  "residential": ["", "houses only", "houses and apartments", "homes of any height"],
+  "residential,commercial": ["", "houses and small shops", "apartments, shops and offices",
+                             "homes, shops and offices of any height"],
+};
+
+function zonedForAtDensity(rules: DistrictRules): string {
+  const uses = ["residential", "commercial", "industrial"].filter((use) => rules.allows.indexOf(use) !== -1);
+  const words = ZONED_FOR[uses.join(",")];
+  return words !== undefined && words[rules.maxDensity] ? words[rules.maxDensity] : rules.zonedFor;
+}
+
+// Returns the rules as they stand once a card's change has been made to them
+function applyChange(rules: DistrictRules, change: CardChange, cardId: string): DistrictRules {
+  if (change.skipPreservation === true && !rules.replaceExisting) {
+    return rules;
+  }
+
+  const changed: DistrictRules = { ...rules, imposedBy: { ...rules.imposedBy } };
+  const imposedBy = changed.imposedBy as { [rule: string]: string };
+
+  if (change.raiseDensity !== undefined && rules.maxDensity >= 1 && rules.maxDensity < MAX_DENSITY) {
+    changed.maxDensity = Math.min(MAX_DENSITY, rules.maxDensity + change.raiseDensity);
+    changed.zonedFor = zonedForAtDensity(changed);
+    imposedBy.maxDensity = cardId;
+  }
+
+  if (change.set !== undefined) {
+    const set = change.set as { [rule: string]: unknown };
+    const rulesByName = changed as unknown as { [rule: string]: unknown };
+    for (const rule of Object.keys(set)) {
+      rulesByName[rule] = set[rule];
+      imposedBy[rule] = cardId;
+    }
+  }
+
+  return changed;
+}
+
+function namesCard(rules: DistrictRules, cardId: string): boolean {
+  const cards = rules.cards;
+  return cards !== undefined && Object.keys(cards).some((rule) => cards[rule] === cardId);
 }
 
 const DEFAULT_WIDTH = 120;
@@ -86,6 +213,19 @@ export class TownZoning {
   private readonly refusedGrowth: { [lot: string]: boolean } = {};
   private readonly keys: string[];
   private readonly grid: number[];
+
+  // The ordinance cards in play, and the growth line if one of them draws one: true for each lot inside it
+  private inPlay: string[] = [];
+  private line: boolean[] | null = null;
+
+  // True while the town is building itself, before the player's turn: see setOpeningRunning
+  private openingRunning = false;
+
+  // The rules in force in each district, by district key: for the district as a whole, and for its lots
+  // inside and outside the growth line
+  private plain: { [key: string]: DistrictRules } = {};
+  private inside: { [key: string]: DistrictRules } = {};
+  private outside: { [key: string]: DistrictRules } = {};
 
   constructor(town: TownData, cards: { [id: string]: CardData } = {}, width: number = DEFAULT_WIDTH,
               height: number = DEFAULT_HEIGHT) {
@@ -104,6 +244,79 @@ export class TownZoning {
     for (const shape of town.districtMap.shapes) {
       this.paint(shape);
     }
+
+    this.setOrdinances([], null);
+  }
+
+  // Puts ordinance cards in play, replacing any that were. line is the growth line, for a card that draws
+  // one: an entry for every lot, row by row, true if the lot is inside. Cards are applied in the order given.
+  public setOrdinances(cardIds: string[], line: boolean[] | null): void {
+    this.inPlay = cardIds.filter((id) => this.card(id) !== null);
+    this.line = line !== null && line.length === this.width * this.height ? line : null;
+    this.plain = {};
+    this.inside = {};
+    this.outside = {};
+
+    for (const key of this.keys) {
+      let plain = this.town.districts[key];
+      if (this.openingRunning && !plain.replaceExisting) {
+        plain = { ...plain, replaceExisting: true };
+      }
+
+      for (const change of this.changes("named-districts")) {
+        if (namesCard(this.town.districts[key], change.cardId)) {
+          plain = applyChange(plain, change.change, change.cardId);
+        }
+      }
+
+      let inside = plain;
+      let outside = plain;
+      if (this.line !== null) {
+        for (const change of this.changes("inside-line")) {
+          inside = applyChange(inside, change.change, change.cardId);
+        }
+
+        for (const change of this.changes("outside-line")) {
+          outside = applyChange(outside, change.change, change.cardId);
+        }
+      }
+
+      this.plain[key] = plain;
+      this.inside[key] = inside;
+      this.outside[key] = outside;
+    }
+  }
+
+  // Preservation protects what stands when the player arrives. While the town is still building itself there
+  // is nothing yet to preserve, so until the opening is over the preservation rule is not in force.
+  public setOpeningRunning(running: boolean): void {
+    if (running !== this.openingRunning) {
+      this.openingRunning = running;
+      this.setOrdinances(this.inPlay, this.line);
+    }
+  }
+
+  // The ids of the cards in play
+  public cardsInPlay(): string[] {
+    return this.inPlay.slice();
+  }
+
+  public isInPlay(cardId: string): boolean {
+    return this.inPlay.indexOf(cardId) !== -1;
+  }
+
+  // Is this lot inside the growth line? Null if there is no line, or no such lot.
+  public insideLine(x: number, y: number): boolean | null {
+    if (this.line === null || x < 0 || y < 0 || x >= this.width || y >= this.height) {
+      return null;
+    }
+
+    return this.line[y * this.width + x];
+  }
+
+  // The rules in force across a district, leaving aside the growth line. For the key of the Zones view.
+  public districtRules(key: string): DistrictRules {
+    return this.plain[key];
   }
 
   // The district keys, in the order the town file lists them
@@ -133,13 +346,22 @@ export class TownZoning {
     return this.keys[this.grid[y * this.width + x]];
   }
 
+  // The rules in force on this lot, with every card in play taken into account
   public districtAt(x: number, y: number): DistrictRules | null {
     const key = this.districtKeyAt(x, y);
-    return key === null ? null : this.town.districts[key];
+    if (key === null) {
+      return null;
+    }
+
+    if (this.line === null) {
+      return this.plain[key];
+    }
+
+    return this.line[y * this.width + x] ? this.inside[key] : this.outside[key];
   }
 
-  public card(id: string): CardData | null {
-    return this.cards.hasOwnProperty(id) ? this.cards[id] : null;
+  public card(id: string | undefined): CardData | null {
+    return id !== undefined && this.cards.hasOwnProperty(id) ? this.cards[id] : null;
   }
 
   // Records that the town's own growth was refused a permit on the lot centred on (x, y)
@@ -149,6 +371,20 @@ export class TownZoning {
       this.refusedGrowth[lot] = true;
       this.refusedGrowthLots++;
     }
+  }
+
+  // The changes that the cards in play make to one kind of place, in the order the cards were played
+  private changes(where: string): Array<{ cardId: string, change: CardChange }> {
+    const found: Array<{ cardId: string, change: CardChange }> = [];
+    for (const cardId of this.inPlay) {
+      for (const change of this.cards[cardId].changes || []) {
+        if (change.where === where) {
+          found.push({ cardId, change });
+        }
+      }
+    }
+
+    return found;
   }
 
   private indexOfDistrict(key: string): number {
@@ -161,7 +397,7 @@ export class TownZoning {
   }
 
   private paint(shape: DistrictShape): void {
-    const index = this.indexOfDistrict(shape.district);
+    const index = this.indexOfDistrict(shape.district || "");
     let left = 0;
     let top = 0;
     let right = -1;

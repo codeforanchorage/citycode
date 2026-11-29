@@ -1,0 +1,24 @@
+{
+  "id": "a-penny-for-projects",
+  "order": 2,
+  "name": "A penny for projects",
+  "kind": "Temporary sales tax",
+  "what": "Voters approve a sales tax with an end date. The money piles up for eight years, then pays cash for a stadium and a park at a site you pick. The projects need permits like anything else. Then the tax ends unless voters renew it.",
+  "gains": "Whoever uses the new projects, and the blocks around them. The town takes on no debt.",
+  "pays": "Every shopper, for eight years before anything opens. The general fund, which keeps the projects up afterward.",
+  "when": "Costs come first. The projects open in year 8, along with a renewal vote that can fail.",
+  "source": "Loosely based on Oklahoma City's MAPS program, first approved by voters in December 1993 and built without debt.",
+  "tax": {
+    "years": 8,
+    "points": 5,
+    "raises": 9,
+    "upkeepShare": 0.03,
+    "parkTiles": 40,
+    "vote": {
+      "base": 44,
+      "forProjects": 16,
+      "perTaxPoint": 2,
+      "swing": 4
+    }
+  }
+}

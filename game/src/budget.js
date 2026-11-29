@@ -9,6 +9,8 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
+ * Modified for Plat & Ballot (Brendan Babb, November 2026): a temporary tax from an ordinance card can be collected alongside the town's own, into a fund kept apart from the town's; a town's roads can cost more to keep up.
+ *
  */
 
 import { EventEmitter } from './eventEmitter.js';
@@ -41,6 +43,22 @@ var Budget = EventEmitter(function() {
   this.cityTax = 7;
   this.cashFlow = 0;
   this.taxFund = 0;
+
+  // A temporary tax that an ordinance card has put on top of the town's own (see ordinances.js). It is
+  // counted in points of the tax rate: extraTaxPoints is how heavily it weighs on demand, and extraTaxRaises
+  // is how many points' worth of money it brings in. (A sales tax reaches visitors' pockets too, so it can
+  // raise more than it weighs.) What it raised at the last collection is in extraTaxFund, which is kept
+  // apart from the town's funds.
+  this.extraTaxPoints = 0;
+  this.extraTaxRaises = 0;
+  this.extraTaxFund = 0;
+
+  // How many times taxes have been collected since the game was started or loaded: once a year
+  this.taxCollections = 0;
+
+  // What it costs to keep up a road in this town, against the usual cost: 1.5 is half as much again. Set
+  // from the town's data file (roadUpkeep).
+  this.roadUpkeep = 1;
 
   // These values denote how much money is required to fully maintain the relevant services
   this.roadMaintenanceBudget = 0;
@@ -231,6 +249,7 @@ Budget.prototype.updateFundEffects = function() {
 
 Budget.prototype.collectTax = function(gameLevel, census) {
   this.cashFlow = 0;
+  this.taxCollections++;
 
   // How much would it cost to fully fund every service?
   this.policeMaintenanceBudget = census.policeStationPop * policeMaintenanceCost;
@@ -238,9 +257,10 @@ Budget.prototype.collectTax = function(gameLevel, census) {
 
   var roadCost = census.roadTotal * roadMaintenanceCost;
   var railCost = census.railTotal * railMaintenanceCost;
-  this.roadMaintenanceBudget = Math.floor((roadCost + railCost) * RLevels[gameLevel]);
+  this.roadMaintenanceBudget = Math.floor((roadCost + railCost) * RLevels[gameLevel] * this.roadUpkeep);
 
   this.taxFund = Math.floor(Math.floor(census.totalPop * census.landValueAverage / 120) * this.cityTax * FLevels[gameLevel]);
+  this.extraTaxFund = Math.floor(Math.floor(census.totalPop * census.landValueAverage / 120) * this.extraTaxRaises * FLevels[gameLevel]);
 
   if (census.totalPop > 0) {
     this.cashFlow = this.taxFund - (this.policeMaintenanceBudget + this.fireMaintenanceBudget + this.roadMaintenanceBudget);

@@ -9,7 +9,7 @@ import * as fs from "fs";
 import * as path from "path";
 
 import {
-  checkGrowth, checkHouse, checkPermit, checkTool, isBuildingTile, isOnlyRedrawn, zoneOfCentreTile, ZonedMap,
+  checkGrowth, checkHouse, checkPermit, checkTool, housesAllowedOnBlock, isBuildingTile, isOnlyRedrawn, zoneOfCentreTile, ZonedMap,
 } from "../src/permits";
 import * as TileValues from "../src/tileValues";
 import { CardData, TownData, TownZoning } from "../src/zoning";
@@ -70,7 +70,9 @@ describe("checkPermit in Mill Lakes", () => {
     expect(result.ok).toBe(false);
     expect(result.rule).toBe("maxDensity");
     expect(result.reason).toBe("This lot is zoned for houses only. You asked for apartments.");
-    expect(result.cardThatWouldChangeIt).toEqual({ id: "end-one-house-per-lot", name: "End one-house-per-lot zoning" });
+    expect(result.cardThatWouldChangeIt).toEqual({
+      id: "end-one-house-per-lot", inPlay: false, name: "End one-house-per-lot zoning",
+    });
     expect(result.category).toBe("Zoned for houses only");
   });
 
@@ -186,6 +188,60 @@ describe("checkPermit's other rules", () => {
 
   it("should approve anything off the edge of the district map", () => {
     expect(checkPermit(mill, { x: -1, y: 500 }, { use: "industrial", density: 3 }).ok).toBe(true);
+  });
+});
+
+describe("lot size", () => {
+  const lots: CardData = readJSON("cards", "smaller-minimum-lots.json");
+  const house = { addsHouse: true, density: 1, label: "one more house on this block", use: "residential" };
+
+  // A block of house lots centred on (10, 10), with houses on the first few of its lots
+  function blockWith(town: TownZoning, houses: number): ZonedMap {
+    const tiles: { [key: string]: number } = {};
+    for (let place = 0; place < 9; place++) {
+      const isHouse = place !== 4 && (place < 4 ? place : place - 1) < houses;
+      tiles[(9 + place % 3) + "," + (9 + Math.floor(place / 3))] = isHouse ? TileValues.HOUSE : TileValues.RESBASE + place;
+    }
+
+    return makeMap(town, tiles);
+  }
+
+  function townWithLots(): TownZoning {
+    const town = makeTown({ cards: { housesPerBlock: lots.id }, housesPerBlock: 4 });
+    return new TownZoning(town.town, { [lots.id]: lots });
+  }
+
+  it("should refuse one more house on a block that has all its lot size allows, and name the card", () => {
+    const town = townWithLots();
+    const result = checkTool(blockWith(town, 4), house, [{ value: TileValues.HOUSE, x: 11, y: 11 }]);
+    expect(result.ok).toBe(false);
+    expect(result.rule).toBe("housesPerBlock");
+    expect(result.reason).toBe("This block already has the 4 houses its lot size allows. You asked for one more house.");
+    expect(result.category).toBe("Lot size: Test");
+    expect(result.cardThatWouldChangeIt).toEqual({ id: lots.id, inPlay: false, name: lots.name });
+  });
+
+  it("should approve a house on a block with room, and any number where there is no lot size rule", () => {
+    const town = townWithLots();
+    expect(checkTool(blockWith(town, 3), house, [{ value: TileValues.HOUSE, x: 11, y: 11 }]).ok).toBe(true);
+
+    const free = makeTown({});
+    expect(checkTool(blockWith(free, 7), house, [{ value: TileValues.HOUSE, x: 11, y: 11 }]).ok).toBe(true);
+  });
+
+  it("should approve it once the card is in play", () => {
+    const town = townWithLots();
+    town.setOrdinances([lots.id], null);
+    expect(checkTool(blockWith(town, 4), house, [{ value: TileValues.HOUSE, x: 11, y: 11 }]).ok).toBe(true);
+  });
+
+  it("should hold the town's own builders to the same rule, and count the block where they were refused", () => {
+    const town = townWithLots();
+    expect(housesAllowedOnBlock(blockWith(town, 0), 10, 10)).toBe(4);
+    expect(checkHouse(blockWith(town, 3), 11, 11, 10, 10).ok).toBe(true);
+    expect(town.refusedGrowthLots).toBe(0);
+    expect(checkHouse(blockWith(town, 4), 11, 11, 10, 10).ok).toBe(false);
+    expect(town.refusedGrowthLots).toBe(1);
   });
 });
 
@@ -329,7 +385,7 @@ describe("the town's own growth", () => {
   });
 
   it("should build houses on house lots but not in the lake parks", () => {
-    expect(checkHouse(makeMap(mill), HOUSE_LOT.x, HOUSE_LOT.y).ok).toBe(true);
-    expect(checkHouse(makeMap(mill), LAKE_PARK.x, LAKE_PARK.y).ok).toBe(false);
+    expect(checkHouse(makeMap(mill), HOUSE_LOT.x, HOUSE_LOT.y, HOUSE_LOT.x, HOUSE_LOT.y).ok).toBe(true);
+    expect(checkHouse(makeMap(mill), LAKE_PARK.x, LAKE_PARK.y, LAKE_PARK.x, LAKE_PARK.y).ok).toBe(false);
   });
 });

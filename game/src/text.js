@@ -9,7 +9,7 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
- * Modified for Plat & Ballot (Brendan Babb, November 2026): added the permit messages.
+ * Modified for Plat & Ballot (Brendan Babb, November 2026): added the permit messages and the ordinance tool messages; the welcome names our game.
  *
  */
 
@@ -65,15 +65,31 @@ var toolMessages = {
   needsDoze: 'Area must be bulldozed first',
   permitApproved: 'PERMIT APPROVED.',
   permitDenied: 'PERMIT DENIED.',
-  openingOver: function(year) {
-    return 'YOUR TURN. It is ' + year + '. Pick a tool and click the map. Every build needs a permit.';
+  // A click that changed nothing, for a reason that has nothing to do with the zoning
+  nothingDone: 'NOTHING DONE. That tool cannot be used on this spot. No permit was asked for.',
+  nothingToClear: 'NOTHING DONE. There is nothing to clear on this spot.',
+  nothingNeedsClearing: 'NOTHING DONE. This spot is not clear ground: there is water or something else in the way. No permit was asked for.',
+  nothingNoLot: 'NOTHING DONE. A single house needs an empty lot on a block laid out with the Houses tool. No permit was asked for.',
+  nothingNoMoney: 'NOTHING DONE. The town cannot afford that.',
+  // firstTry is the town's own suggestion for a first build, one that shows the player its zoning at work
+  openingOver: function(year, firstTry) {
+    return 'YOUR TURN. It is ' + year + '. ' + (firstTry || 'Pick a tool and click the map.') +
+      ' Every build needs a permit.';
   },
   openingRunning: function(townName, year, lastYear, news) {
     return 'WATCH IT BUILD. ' + townName + ', ' + year + '. Your turn comes in ' + lastYear + '. ' + news;
   },
   permitCard: function(cardName) {
     return 'A rule change could allow it: the card "' + cardName + '".';
-  }
+  },
+  permitCardInPlay: function(cardName, hasLine) {
+    return 'That rule comes from the card "' + cardName + '", which is in play. ' +
+      (hasLine ? 'Redraw the line or take the card back to change it.' : 'Take the card back to change it.');
+  },
+  lineTakenIn: 'GROWTH LINE REDRAWN. This land is now inside the line. Building is allowed here, one step denser.',
+  lineLeftOut: 'GROWTH LINE REDRAWN. This land is now outside the line. Nothing new gets built here.',
+  lineUnchangedIn: 'This land is already inside the growth line.',
+  lineUnchangedOut: 'This land is already outside the growth line.'
 };
 
 // Message strings
@@ -137,7 +153,7 @@ messageText[Messages.NEED_SEAPORT] = 'Industry requires a Sea Port';
 messageText[Messages.NEED_STADIUM] = 'Residents demand a Stadium';
 messageText[Messages.ROAD_NEEDS_FUNDING] = 'Roads deteriorating, due to lack of funds';
 messageText[Messages.POLICE_NEEDS_FUNDING] = 'Police departments need funding';
-messageText[Messages.WELCOME] = 'Welcome to micropolisJS';
+messageText[Messages.WELCOME] = 'Welcome to Plat & Ballot';
 messageText[Messages.BLACKOUTS_REPORTED] = 'Brownouts, build another Power Plant';
 messageText[Messages.EARTHQUAKE] = 'Major earthquake reported !!';
 messageText[Messages.EXPLOSION_REPORTED] = 'Explosion detected ';

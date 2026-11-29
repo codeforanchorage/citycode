@@ -9,7 +9,7 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
- * Modified for Plat & Ballot (Brendan Babb, November 2026): the game starts in a town, on that town's own map, rather than on a random map of the player's choosing.
+ * Modified for Plat & Ballot (Brendan Babb, November 2026): the game starts in a town the player picks from a list, on that town's own map, rather than on a random map; the N key hides any extra towns.
  *
  */
 
@@ -53,12 +53,17 @@ function SplashScreen(tileSet, snowTileSet, spriteSheet) {
   this.tileSet = tileSet;
   this.snowTileSet = snowTileSet;
   this.spriteSheet = spriteSheet;
-  this.townId = Towns.DEFAULT_TOWN;
-  this.map = Towns.generateMap(this.townId);
+  // The minimap
+  this.splashCanvas = new SplashCanvas('splashContainer', tileSet);
 
-  var town = Towns.getTown(this.townId);
-  $('#splashTownName').text(town.name);
-  $('#splashTownRule').text(town.archetype + '. ' + town.rule);
+  // The player picks a town from the list. The first on the list is shown to begin with.
+  this.townId = null;
+  this.map = null;
+  this.listTowns();
+
+  // The N key hides the extra towns, if the build has any, or shows them again. Nothing on screen says so.
+  this.extrasKeyHandler = handleExtrasKey.bind(this);
+  $(document).on('keydown', this.extrasKeyHandler);
 
   // Set up listeners on buttons. When play is clicked, the game is launched in this town
   $('#splashPlay').click(play.bind(this));
@@ -68,14 +73,59 @@ function SplashScreen(tileSet, snowTileSet, spriteSheet) {
   $('#saveRequest').prop('disabled', !Storage.canStore);
   $('#splashLoad').prop('disabled', !(Storage.canStore && Storage.getSavedGame() !== null));
 
-  // Paint the minimap
-  this.splashCanvas = new SplashCanvas('splashContainer', tileSet);
-  this.splashCanvas.paint(this.map);
-
   // Let's get some bits on screen!
   $('.awaitGeneration').toggle();
   $('#splashPlay').focus();
 }
+
+
+// Fills the list of towns, and shows one of them: the one already picked if it is still on the list, or
+// else the first
+SplashScreen.prototype.listTowns = function() {
+  var towns = Towns.list();
+  var list = $('#splashTowns').empty();
+
+  towns.forEach(function(town) {
+    var button = $('<button type="button" class="townButton">').attr('data-town', town.id);
+    $('<span class="townName">').text(town.name).appendTo(button);
+    $('<span class="townArchetype">').text(town.archetype).appendTo(button);
+    button.click(this.pickTown.bind(this, town.id));
+    button.appendTo(list);
+  }, this);
+
+  var stillListed = towns.some(function(town) { return town.id === this.townId; }, this);
+  this.pickTown(stillListed ? this.townId : towns[0].id);
+};
+
+
+// Shows a town on the splash screen: its name, what it is like, its zoning in a sentence, and its land
+SplashScreen.prototype.pickTown = function(id) {
+  var town = Towns.getTown(id);
+
+  if (town.id !== this.townId || this.map === null) {
+    this.townId = town.id;
+    this.map = Towns.generateMap(this.townId);
+    this.splashCanvas.paint(this.map);
+  }
+
+  $('#splashTownName').text(town.name);
+  $('#splashTownRule').text(town.archetype + '. ' + (town.constraint || ''));
+  $('#splashTownZoning').text(town.rule);
+
+  $('.townButton').each(function() {
+    var picked = $(this).attr('data-town') === town.id;
+    $(this).toggleClass('picked', picked).attr('aria-pressed', picked ? 'true' : 'false');
+  });
+};
+
+
+var handleExtrasKey = function(e) {
+  if (e.keyCode !== 78 || e.ctrlKey || e.altKey || e.metaKey || !Towns.hasExtras())
+    return;
+
+  Towns.setExtrasHidden(!Towns.areExtrasHidden());
+  this.listTowns();
+};
 
 
 // Fetches game data from the storage manager, and launches the game. We won't return from here
@@ -90,6 +140,7 @@ var handleLoad = function(e) {
   // Remove installed event listeners
   $('#splashLoad').off('click');
   $('#splashPlay').off('click');
+  $(document).off('keydown', this.extrasKeyHandler);
 
   // Hide the splashscreen UI
   $('#splash').toggle();
@@ -106,6 +157,7 @@ var play = function(e) {
   // Remove the initial event listeners
   $('#splashLoad').off('click');
   $('#splashPlay').off('click');
+  $(document).off('keydown', this.extrasKeyHandler);
 
   // Get rid of the splash screen
   $('#splash').toggle();

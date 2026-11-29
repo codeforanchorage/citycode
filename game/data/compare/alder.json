@@ -1,0 +1,50 @@
+{
+  "id": "alder",
+  "name": "Alder Bend",
+  "years": 20,
+  "none": {
+    "population": 34540,
+    "lots": 81,
+    "denser": 27,
+    "roads": 536,
+    "funds": 44041,
+    "refused": 30
+  },
+  "cards": {
+    "draw-the-line": {
+      "population": 35060,
+      "lots": 81,
+      "denser": 26,
+      "roads": 536,
+      "funds": 44053,
+      "refused": 34,
+      "takenBack": true
+    },
+    "a-penny-for-projects": {
+      "population": 38800,
+      "lots": 90,
+      "denser": 28,
+      "roads": 582,
+      "funds": 59076,
+      "refused": 29,
+      "record": [
+        "1928. The stadium opens, with a park beside it, paid for in cash: $5400. Voters renew the tax, 52 to 48. It collects for another 8 years.",
+        "1936. A stadium already stands on the site, so this round of money was for parks. A park was planted, for $50. Voters decline to renew the tax, 46 to 54. It ends. The $19440 left in its fund goes to the general fund."
+      ]
+    },
+    "end-one-house-per-lot": {
+      "population": 44160,
+      "lots": 81,
+      "denser": 28,
+      "roads": 536,
+      "funds": 50570,
+      "refused": 29
+    },
+    "loosen-preservation": {
+      "changesNothing": true
+    },
+    "smaller-minimum-lots": {
+      "changesNothing": true
+    }
+  }
+}

@@ -1,0 +1,217 @@
+{
+  "id": "redbud",
+  "order": 2,
+  "name": "Redbud Flats",
+  "archetype": "The Sprawl",
+  "constraint": "Flat land in every direction, spread thin, with a small tax base to maintain it.",
+  "rule": "Nothing stops the next subdivision.",
+  "firstTry": "Try this first: switch on Zones and put apartments in the Old neighbourhoods. Then try them anywhere else.",
+  "seed": 38,
+  "terrain": [
+    {
+      "paint": "land",
+      "rect": [
+        12,
+        8,
+        108,
+        92
+      ]
+    },
+    {
+      "paint": "water",
+      "circle": [
+        88,
+        24,
+        5
+      ]
+    }
+  ],
+  "opening": {
+    "years": 20,
+    "seconds": 60,
+    "centre": [
+      62,
+      50
+    ],
+    "grid": {
+      "originX": 6,
+      "originY": 1,
+      "spacing": 7
+    },
+    "trunkRoads": [
+      [
+        [
+          62,
+          85
+        ],
+        [
+          62,
+          15
+        ]
+      ],
+      [
+        [
+          13,
+          50
+        ],
+        [
+          111,
+          50
+        ]
+      ]
+    ],
+    "powerPlants": [
+      [
+        57,
+        80
+      ],
+      [
+        50,
+        80
+      ],
+      [
+        43,
+        80
+      ],
+      [
+        36,
+        80
+      ]
+    ],
+    "powerLines": [
+      [
+        [
+          62,
+          80
+        ],
+        [
+          66,
+          80
+        ],
+        [
+          66,
+          57
+        ]
+      ]
+    ],
+    "firstLots": 2,
+    "vacantLots": 2,
+    "lotsPerStation": 30,
+    "parkTilesPerYear": 12,
+    "reserved": [
+      [
+        57,
+        52
+      ]
+    ],
+    "projectSite": [
+      58,
+      53
+    ],
+    "scatter": 0.75
+  },
+  "districts": {
+    "O": {
+      "name": "Open range",
+      "colour": "#ffe95c",
+      "zonedFor": "homes, shops and workshops, up to mid-rise",
+      "allows": [
+        "residential",
+        "commercial",
+        "industrial",
+        "road",
+        "rail",
+        "wire",
+        "park",
+        "civic"
+      ],
+      "maxDensity": 2,
+      "replaceExisting": true,
+      "newBuilding": true
+    },
+    "N": {
+      "name": "Old neighbourhoods",
+      "colour": "#e8601c",
+      "zonedFor": "houses only",
+      "allows": [
+        "residential",
+        "road",
+        "rail",
+        "wire",
+        "park",
+        "civic"
+      ],
+      "maxDensity": 1,
+      "replaceExisting": true,
+      "newBuilding": true,
+      "cards": {
+        "maxDensity": "end-one-house-per-lot"
+      }
+    },
+    "D": {
+      "name": "Downtown",
+      "colour": "#b0306e",
+      "zonedFor": "homes, shops and offices of any height",
+      "allows": [
+        "residential",
+        "commercial",
+        "road",
+        "rail",
+        "wire",
+        "park",
+        "civic"
+      ],
+      "maxDensity": 3,
+      "replaceExisting": true,
+      "newBuilding": true
+    },
+    "I": {
+      "name": "Rail yards",
+      "colour": "#7a5cc7",
+      "zonedFor": "yards and industry",
+      "allows": [
+        "industrial",
+        "utility",
+        "port",
+        "road",
+        "rail",
+        "wire",
+        "civic"
+      ],
+      "maxDensity": 3,
+      "replaceExisting": true,
+      "newBuilding": true
+    }
+  },
+  "districtMap": {
+    "default": "O",
+    "shapes": [
+      {
+        "district": "N",
+        "circle": [
+          62,
+          50,
+          15
+        ]
+      },
+      {
+        "district": "D",
+        "rect": [
+          55,
+          43,
+          69,
+          57
+        ]
+      },
+      {
+        "district": "I",
+        "rect": [
+          27,
+          71,
+          62,
+          85
+        ]
+      }
+    ]
+  }
+}

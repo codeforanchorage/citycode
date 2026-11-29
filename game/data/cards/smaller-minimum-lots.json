@@ -1,0 +1,19 @@
+{
+  "id": "smaller-minimum-lots",
+  "order": 5,
+  "name": "Smaller minimum lots",
+  "kind": "Zoning change",
+  "what": "A house lot may be half the size it had to be, so a block has room for twice as many houses. Nothing has to change: a big lot stays until its owner splits it.",
+  "gains": "Buyers who can afford a small lot but not a big one. Owners with room to split a lot and sell part of it.",
+  "pays": "Neighbours who get more houses, more cars and less open ground on the block. The drains and streets that serve them.",
+  "when": "A lot at a time, as owners split and build. Fastest where land costs most.",
+  "source": "Loosely based on Houston, Texas, which has no use zoning but does set lot sizes. In 1998 it cut the smallest house lot allowed in its inner neighbourhoods from 5,000 square feet to 1,400, and in 2013 it did the same for the rest of the city.",
+  "changes": [
+    {
+      "where": "named-districts",
+      "set": {
+        "housesPerBlock": 8
+      }
+    }
+  ]
+}

@@ -1,0 +1,221 @@
+{
+  "id": "alder",
+  "order": 1,
+  "name": "Alder Bend",
+  "archetype": "The Boundary",
+  "constraint": "A compact river town ringed by farmland it has promised to keep.",
+  "rule": "Starts with a growth line already drawn.",
+  "firstTry": "Try this first: build houses outside the growth line.",
+  "seed": 11,
+  "startingCards": [
+    "draw-the-line"
+  ],
+  "growthLine": [
+    {
+      "circle": [
+        62,
+        29,
+        26
+      ]
+    },
+    {
+      "rect": [
+        20,
+        0,
+        62,
+        15
+      ]
+    }
+  ],
+  "opening": {
+    "years": 20,
+    "seconds": 60,
+    "centre": [
+      62,
+      29
+    ],
+    "grid": {
+      "originX": 6,
+      "originY": 1,
+      "spacing": 7
+    },
+    "trunkRoads": [
+      [
+        [
+          48,
+          8
+        ],
+        [
+          62,
+          8
+        ],
+        [
+          62,
+          43
+        ]
+      ],
+      [
+        [
+          27,
+          29
+        ],
+        [
+          97,
+          29
+        ]
+      ]
+    ],
+    "powerPlants": [
+      [
+        50,
+        3
+      ],
+      [
+        43,
+        3
+      ],
+      [
+        36,
+        3
+      ],
+      [
+        29,
+        3
+      ]
+    ],
+    "powerLines": [
+      [
+        [
+          55,
+          3
+        ],
+        [
+          59,
+          3
+        ],
+        [
+          59,
+          22
+        ]
+      ]
+    ],
+    "firstLots": 2,
+    "vacantLots": 2,
+    "lotsPerStation": 30,
+    "parkTilesPerYear": 12,
+    "reserved": [
+      [
+        64,
+        31
+      ]
+    ],
+    "projectSite": [
+      65,
+      32
+    ]
+  },
+  "districts": {
+    "H": {
+      "name": "House lots",
+      "colour": "#ffe95c",
+      "zonedFor": "houses only",
+      "allows": [
+        "residential",
+        "road",
+        "rail",
+        "wire",
+        "park",
+        "civic"
+      ],
+      "maxDensity": 1,
+      "replaceExisting": true,
+      "newBuilding": true,
+      "cards": {
+        "maxDensity": "end-one-house-per-lot"
+      }
+    },
+    "S": {
+      "name": "Main street",
+      "colour": "#e8601c",
+      "zonedFor": "houses and small shops",
+      "allows": [
+        "residential",
+        "commercial",
+        "road",
+        "rail",
+        "wire",
+        "park",
+        "civic"
+      ],
+      "maxDensity": 1,
+      "replaceExisting": true,
+      "newBuilding": true
+    },
+    "D": {
+      "name": "Downtown",
+      "colour": "#b0306e",
+      "zonedFor": "homes, shops and offices of any height",
+      "allows": [
+        "residential",
+        "commercial",
+        "road",
+        "rail",
+        "wire",
+        "park",
+        "civic"
+      ],
+      "maxDensity": 3,
+      "replaceExisting": true,
+      "newBuilding": true
+    },
+    "I": {
+      "name": "Mill yards",
+      "colour": "#7a5cc7",
+      "zonedFor": "mills and industry",
+      "allows": [
+        "industrial",
+        "utility",
+        "port",
+        "road",
+        "rail",
+        "wire",
+        "civic"
+      ],
+      "maxDensity": 3,
+      "replaceExisting": true,
+      "newBuilding": true
+    }
+  },
+  "districtMap": {
+    "default": "H",
+    "shapes": [
+      {
+        "district": "S",
+        "rect": [
+          27,
+          26,
+          97,
+          32
+        ]
+      },
+      {
+        "district": "D",
+        "rect": [
+          55,
+          22,
+          69,
+          36
+        ]
+      },
+      {
+        "district": "I",
+        "rect": [
+          20,
+          0,
+          55,
+          15
+        ]
+      }
+    ]
+  }
+}

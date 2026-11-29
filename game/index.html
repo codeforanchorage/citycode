@@ -22,6 +22,17 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, height=device-height, user-scalable=no">
     <meta name="description" content="Plat &amp; Ballot is a city-building toy about zoning. It is a modified version of micropolisJS, a Javascript port of the open-source city simulator Micropolis.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Plat &amp; Ballot">
+    <meta property="og:description" content="Watch a town build itself, then pick up the tools and find out what the zoning code will not let you build. A toy, not a forecast.">
+<% if (htmlWebpackPlugin.options.siteUrl) { %>    <meta property="og:url" content="<%= htmlWebpackPlugin.options.siteUrl %>">
+    <meta property="og:image" content="<%= htmlWebpackPlugin.options.siteUrl %>images/preview.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Plat &amp; Ballot in play: a town of houses, shops and roads in the pixel style of a 1989 city game, with the building tools and the permit counter beside it.">
+    <meta name="twitter:card" content="summary_large_image">
+<% } %>    <link rel="icon" type="image/png" href="images/favicon.png">
+    <link rel="apple-touch-icon" href="images/icon-192.png">
     <link rel="stylesheet" media="screen" type="text/css" href="css/style.css">
     <title>Plat &amp; Ballot</title>
   </head>
@@ -46,8 +57,11 @@
         <div class="hidden" id="opaque"></div>
         <div data-hasscript="false" id="loadingBanner" class="alignCenter padding10 mintcream chunk shadow centred">Loading</div>
         <div id="splash" class="mintcream awaitGeneration open shadow padding10 centred">
+          <p id="splashIntro">Pick a town and watch it build itself. Then the tools are yours: try to build, and find out what the zoning code will not allow. An ordinance card changes the rules.</p>
           <h2 id="splashTownName" class="chunk alignCenter">Welcome!</h2>
           <p id="splashTownRule"></p>
+          <p id="splashTownZoning"></p>
+          <div id="splashTowns"></div>
           <div id="splashContainer"></div>
           <div id="splashButtonContainer">
             <div id="splashButtons">
@@ -124,14 +138,20 @@
             <button id="airportButton" data-size="6" data-tool="airport" data-colour="violet" class="toolButton unselected">Airport $10000</button>
             <button id="queryButton" data-size="1" data-tool="query" data-colour="cyan" class="toolButton unselected">Query</button>
             <button id="parkButton" data-size="1" data-tool="park" data-colour="darkgreen" class="toolButton unselected">Park $10</button>
+            <button id="houseButton" data-size="1" data-tool="house" data-colour="lime" class="toolButton unselected" title="Adds a single house to an empty lot on a block of houses.">One house $25</button>
+            <button id="siteButton" data-size="4" data-tool="site" data-colour="yellow" class="toolButton ordinanceTool unselected" title="Pick where the projects go. Needs the card A penny for projects." disabled>Project site</button>
+            <button id="lineInButton" data-size="3" data-tool="linein" data-colour="yellow" class="toolButton ordinanceTool unselected" title="Growth line: take land in. Needs the card Draw the line." disabled>Line: take in</button>
+            <button id="lineOutButton" data-size="3" data-tool="lineout" data-colour="black" class="toolButton ordinanceTool unselected" title="Growth line: leave land out. Needs the card Draw the line." disabled>Line: leave out</button>
           </div>
         </div>
         <div id="permitPanel" class="controlShadow mintcream z1 initialHidden rightedge open">
           <h2 class="chunk alignCenter">Permits</h2>
+          <button id="cardsRequest" class="miscButton">Ordinance cards</button>
+          <button id="zonesToggle" class="miscButton" aria-pressed="false">Show zones</button>
+          <button id="compareRequest" class="miscButton">Same card, different town</button>
           <p>Yours: <span id="permitsApproved">0</span> approved, <span id="permitsDenied">0</span> denied</p>
           <ul id="permitReasons"></ul>
           <p id="permitsGrowth"></p>
-          <button id="zonesToggle" class="miscButton" aria-pressed="false">Show zones</button>
           <ul id="zonesKey" class="hidden"></ul>
         </div>
         <div id="monstertv" class="alignCenter z1 hidden rightedge padding10 controlShadow open">
@@ -153,7 +173,7 @@
         </div>
         <div id="permitStatus" class="initialHidden mintcream z1 alignCenter padding10 controlShadow" role="status" aria-live="polite"><span id="permitStatusText">Pick a tool and click the map. Every build needs a permit.</span> <button id="openingSkip" class="hidden">Skip to your turn</button></div>
         <div id="notifications" class="initialHidden neutral z1 rightedge alignCenter elided padding10 controlShadow"></div>
-        <div id="tooSmall" data-hasscript="false" class="mintcream open"><div id="tooSmallInner" class="alignCenter padding10"><h2 class="chunk">Uh-oh!</h2><p>This screen is too small&mdash;I won't be able to fit in all the controls, buttons and gizmos! Sorry!</p></div></div>
+        <div id="tooSmall" data-hasscript="false" class="mintcream open"><div id="tooSmallInner" class="alignCenter padding10"><h2 class="chunk">This screen is too small</h2><p>Plat &amp; Ballot needs room for the map and its tools. Try a tablet, a laptop, or a wider and taller window.</p></div></div>
         <noscript>
           <div id="noscript" class="open mintcream centred padding10">
             <h1 class="chunk alignCenter">Plat &amp; Ballot</h1>
@@ -163,7 +183,7 @@
         </noscript>
       </main>
       <footer id="footer" class="alignCenter chunk white padding10">
-        <div id="author" class="open">Plat &amp; Ballot is a modified version of <a href="https://github.com/graememcc/micropolisJS" target="_blank">micropolisJS</a>, which is brought to you by <a rel="author" href="http://www.graememcc.co.uk" target="_blank">Graeme McCutcheon</a><i><a rel="author" href="https://twitter.com/graememcc" target="_blank">(@graememcc)</a></i> and <a rel="author" href="https://github.com/graememcc/micropolisJS/graphs/contributors" target="_blank">contributors</a>
+        <div id="author" class="open">Plat &amp; Ballot is a modified version of <a href="https://github.com/graememcc/micropolisJS" target="_blank">micropolisJS</a>, which is brought to you by <a rel="author" href="http://www.graememcc.co.uk" target="_blank">Graeme McCutcheon</a> and <a rel="author" href="https://github.com/graememcc/micropolisJS/graphs/contributors" target="_blank">contributors</a>
           <div id="build">Build: <%= htmlWebpackPlugin.options.gitHash %></div>
         </div>
         <div class="nameLicense">
@@ -348,16 +368,32 @@
           </form>
         </div>
       </div>
-      <div class="hidden modal shadow" id="nagWindow">
-        <header id="nagHeader" class="nagHeader padding10 chunk white alignCenter">
-           micropolisJS
+      <div class="hidden modal shadow" id="cardsWindow">
+        <header id="cardsHeader" class="cardsHeader white padding10 chunk alignCenter">
+           Ordinance cards
         </header>
-        <div id="nagContainer" class="padding10 open">
-          <div id="nagMessage" class="alignCenter">
--            Whoa! You've been playing this thing for half an hour?!? This is the point I used to solicit donations, back when life was less kind. These days I'd prefer to see your money reach <a class="nag" href="https://www.refuweegee.co.uk/your-donations" target="_blank">Refuweegee</a>, a charity whose work I admire!
-          </div>
-          <form id="nagForm" class="alignCenter margin10">
-            <input type="submit" id="nagOK" class="dialogOK" value="OK">
+        <div id="cardsContainer" class="padding10 open">
+          <p id="cardsIntro">Play a card to change the rules, then try your permits again. Take a card back to undo it. A toy, not a forecast.</p>
+          <div id="cardsList"></div>
+          <h3 id="cardsRecordHeading">Town record</h3>
+          <ul id="cardsRecord"></ul>
+          <p id="cardsUpkeep"></p>
+          <form id="cardsForm" class="alignCenter margin10">
+            <input type="submit" id="cardsOK" class="cancel width140" value="Back to the map">
+          </form>
+        </div>
+      </div>
+      <div class="hidden modal shadow" id="compareWindow">
+        <header id="compareHeader" class="compareHeader white padding10 chunk alignCenter">
+           Same card, different town
+        </header>
+        <div id="compareContainer" class="padding10 open">
+          <div id="compareCards"></div>
+          <p id="compareNote"></p>
+          <table id="compareTable"></table>
+          <ul id="compareRecord"></ul>
+          <form id="compareForm" class="alignCenter margin10">
+            <input type="submit" id="compareOK" class="cancel width140" value="Back to the map">
           </form>
         </div>
       </div>

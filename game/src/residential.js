@@ -9,12 +9,13 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
- * Modified for Plat & Ballot (Brendan Babb, November 2026): buildHouse asks for a permit before a house is built.
+ * Modified for Plat & Ballot (Brendan Babb, November 2026): buildHouse asks for a permit before a house is built, and growZone
+ * treats a block as full of houses once it has as many as its lot size allows.
  *
  */
 
 import { Config } from './config.js';
-import { checkHouse } from './permits.ts';
+import { checkHouse, housesAllowedOnBlock } from './permits.ts';
 import { Random } from './random.ts';
 import { Tile } from './tile.ts';
 import { BLBNCNBIT, ZONEBIT } from "./tileFlags.ts";
@@ -112,7 +113,7 @@ var buildHouse = function(map, x, y, lpValue) {
   }
 
   if (best > 0 && map.testBounds(x + xDelta[best], y + yDelta[best]) &&
-      checkHouse(map, x + xDelta[best], y + yDelta[best]).ok)
+      checkHouse(map, x + xDelta[best], y + yDelta[best], x, y).ok)
     map.setTile(x + xDelta[best], y + yDelta[best],
               TileValues.HOUSE + Random.getRandom(2) + lpValue * 3, BLBNCNBIT);
 };
@@ -128,11 +129,19 @@ var growZone = function(map, x, y, blockMaps, population, lpValue, zonePower) {
   var tileValue = map.getTileValue(x, y);
 
   if (tileValue === TileValues.FREEZ) {
-    if (population < 8) {
+    if (population < housesAllowedOnBlock(map, x, y)) {
       // Zone capacity not yet reached: build another house
       buildHouse(map, x, y, lpValue);
       ZoneUtils.incRateOfGrowth(blockMaps, x, y, 1);
-    } else if (blockMaps.populationDensityMap.worldGet(x, y) > 64) {
+    } else {
+      // The block has the houses its lot size allows. If the engine has room for more, the builders are
+      // refused one, so that the refusal is counted.
+      if (population < 8)
+        checkHouse(map, x, y, x, y);
+
+      if (blockMaps.populationDensityMap.worldGet(x, y) <= 64)
+        return;
+
       // There is local demand for higher density housing
       placeResidential(map, x, y, 0, lpValue, zonePower);
       ZoneUtils.incRateOfGrowth(blockMaps, x, y, 8);

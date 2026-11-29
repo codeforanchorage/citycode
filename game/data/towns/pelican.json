@@ -1,0 +1,133 @@
+{
+  "id": "pelican",
+  "order": 5,
+  "name": "Pelican Junction",
+  "archetype": "The Sandbox",
+  "constraint": "Fast-growing lowland laced with bayous. Few rules about what goes where.",
+  "rule": "Any use on any lot, to any height. Only the size of a house lot is fixed.",
+  "firstTry": "Try anything, anywhere: little is refused. Then use One house to put a fifth house on a block that has four.",
+  "seed": 54,
+  "terrain": [
+    {
+      "paint": "land",
+      "circle": [
+        62,
+        50,
+        16
+      ]
+    }
+  ],
+  "opening": {
+    "years": 20,
+    "seconds": 60,
+    "centre": [
+      62,
+      50
+    ],
+    "grid": {
+      "originX": 6,
+      "originY": 1,
+      "spacing": 7
+    },
+    "trunkRoads": [
+      [
+        [
+          13,
+          50
+        ],
+        [
+          111,
+          50
+        ]
+      ],
+      [
+        [
+          62,
+          15
+        ],
+        [
+          62,
+          85
+        ]
+      ]
+    ],
+    "powerPlants": [
+      [
+        85,
+        45
+      ],
+      [
+        92,
+        45
+      ],
+      [
+        85,
+        52
+      ],
+      [
+        92,
+        52
+      ]
+    ],
+    "powerLines": [
+      [
+        [
+          83,
+          46
+        ],
+        [
+          66,
+          46
+        ],
+        [
+          66,
+          43
+        ]
+      ]
+    ],
+    "firstLots": 2,
+    "vacantLots": 2,
+    "lotsPerStation": 30,
+    "parkTilesPerYear": 12,
+    "reserved": [
+      [
+        57,
+        52
+      ]
+    ],
+    "projectSite": [
+      58,
+      53
+    ]
+  },
+  "districts": {
+    "A": {
+      "name": "Anywhere",
+      "colour": "#ffe95c",
+      "zonedFor": "anything, at any height",
+      "allows": [
+        "residential",
+        "commercial",
+        "industrial",
+        "utility",
+        "port",
+        "road",
+        "rail",
+        "wire",
+        "park",
+        "civic"
+      ],
+      "maxDensity": 3,
+      "housesPerBlock": 4,
+      "replaceExisting": true,
+      "newBuilding": true,
+      "cards": {
+        "housesPerBlock": "smaller-minimum-lots"
+      }
+    }
+  },
+  "districtMap": {
+    "default": "A",
+    "shapes": []
+  }
+}

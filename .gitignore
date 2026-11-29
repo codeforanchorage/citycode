@@ -16,3 +16,11 @@ Thumbs.db
 # command-line tool builds and test coverage
 game/tools/out/
 coverage/
+
+# towns and cards kept on this computer only (see README.md)
+game/data/towns/extra/
+game/data/cards/extra/
+game/data/compare/extra/
+game/test/extra/
+mock/with-extras/
+CLAUDE.local.md

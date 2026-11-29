@@ -23,6 +23,10 @@ import { WireTool } from './wireTool.js';
  *     them have filled, it plats the next lot: the free one nearest the town centre that the zoning allows
  *     and that the power network reaches.
  *
+ * Two optional entries change how the land is taken up. "reserved" lists blocks that hold no lots: land the
+ * town keeps clear, such as a fairground. "scatter" makes a town spread out: the planner then counts some
+ * blocks as nearer than they are, so that building leaps over open land. 0 is none; 1 is a great deal.
+ *
  * The planner only lays streets and zones lots. What gets built on a lot, and how tall, is up to the engine.
  * Everything the planner does goes through the same tools as the player, so it needs the same permits.
  *
@@ -116,12 +120,20 @@ TownPlanner.prototype._findSlots = function() {
     return (origin % spacing) - spacing;
   };
 
-  // Blocks set aside for power plants, built or not, hold no lots
+  // Blocks set aside for power plants, built or not, hold no lots. Nor do the blocks the town keeps clear.
+  var setAside = this._plan.powerPlants.concat(this._plan.reserved || []);
   var isPlantBlock = function(lineX, lineY) {
-    return this._plan.powerPlants.some(function(site) {
+    return setAside.some(function(site) {
       return site[0] > lineX && site[0] < lineX + spacing && site[1] > lineY && site[1] < lineY + spacing;
     });
-  }.bind(this);
+  };
+
+  // A number from 0 to 1 for each block, the same every time, with no pattern to it
+  var scatter = this._plan.scatter || 0;
+  var blockNoise = function(lineX, lineY) {
+    var n = Math.sin(lineX * 12.9898 + lineY * 78.233) * 43758.5453;
+    return n - Math.floor(n);
+  };
 
   for (var lineY = firstLine(this._plan.grid.originY); lineY < this._map.height; lineY += spacing) {
     for (var lineX = firstLine(this._plan.grid.originX); lineX < this._map.width; lineX += spacing) {
@@ -142,7 +154,8 @@ TownPlanner.prototype._findSlots = function() {
           blockX: lineX,
           blockY: lineY,
           allows: district === null ? [] : district.allows,
-          distance: (x - centre[0]) * (x - centre[0]) + (y - centre[1]) * (y - centre[1]),
+          distance: ((x - centre[0]) * (x - centre[0]) + (y - centre[1]) * (y - centre[1])) *
+                    (1 - scatter * blockNoise(lineX, lineY)),
           used: false,
           failed: {}
         });

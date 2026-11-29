@@ -1,6 +1,17 @@
 {
   "id": "end-one-house-per-lot",
+  "order": 3,
   "name": "End one-house-per-lot zoning",
-  "playable": false,
-  "note": "Named in permit refusals. The card itself (its rule changes, who gains, who pays, when, and where it comes from) is added with the ordinance cards."
+  "kind": "Zoning change",
+  "what": "Lots zoned for one house may hold apartments too. Nothing has to change: a house stays until its owner builds something else.",
+  "gains": "People looking for a home they can afford on a street of houses. Owners who want to build more on their lot.",
+  "pays": "Neighbours who chose the street for what it was. The streets and parks that serve more people on the same blocks.",
+  "when": "Slowly, a lot at a time. Most lots stay as they are for years.",
+  "source": "Loosely based on Minneapolis, Minnesota. Its 2040 plan, approved in 2018, allowed up to three homes on lots that had been zoned for one.",
+  "changes": [
+    {
+      "where": "named-districts",
+      "raiseDensity": 1
+    }
+  ]
 }

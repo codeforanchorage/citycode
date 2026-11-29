@@ -14,6 +14,7 @@ var PermitRequests = {
   coal: {use: 'utility', label: 'a coal power plant'},
   commercial: {use: 'commercial', density: 1},
   fire: {use: 'civic', label: 'a fire station'},
+  house: {use: 'residential', density: 1, label: 'one more house on this block', addsHouse: true},
   industrial: {use: 'industrial', density: 1},
   nuclear: {use: 'utility', label: 'a nuclear power plant'},
   park: {use: 'park'},

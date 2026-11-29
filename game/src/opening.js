@@ -39,6 +39,9 @@ function Opening(simulation, map, town) {
   // What happened lately, in a sentence or two
   this.news = '';
 
+  // Preservation protects what stands when the player arrives, so it waits until the opening is over
+  this._zoning.setOpeningRunning(true);
+
   // From here on, everything is decided by the town's seed
   Random.setSource(makeSeededSource(town.seed + 1));
 
@@ -102,12 +105,22 @@ Opening.prototype.run = function(phases) {
     }
   }
 
+  if (this.isOver())
+    this._zoning.setOpeningRunning(false);
+
   return this.isOver();
 };
 
 
 Opening.prototype.isOver = function() {
   return this._phasesRun >= this._totalPhases;
+};
+
+
+// Lets the town go on building itself for more years after the opening is over, with nobody at the tools.
+// The comparison of towns uses this (see tools/compare.js). Preservation stays in force.
+Opening.prototype.extend = function(years) {
+  this._totalPhases += years * TICKS_PER_YEAR * PHASES_PER_TICK;
 };
 
 

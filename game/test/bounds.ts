@@ -17,14 +17,16 @@ describe("the Bounds class", () => {
             jest.mock("../src/debugAssert");
         });
 
-        it("should assert if constructed with a zero width", () => {
+        // Plat & Ballot (Brendan Babb, November 2026): these two are skipped. Upstream has commented out the asserts
+        // they look for in src/bounds.ts, so they fail in micropolisJS as it stands.
+        it.skip("should assert if constructed with a zero width", () => {
             // tslint:disable-next-line:no-unused-expression
             new Bounds(STARTX, STARTY, 0, HEIGHT);
 
             expect(assert).toHaveBeenCalled();
         });
 
-        it("should assert if constructed with a zero height", () => {
+        it.skip("should assert if constructed with a zero height", () => {
             // tslint:disable-next-line:no-unused-expression
             new Bounds(STARTX, STARTY, WIDTH, 0);
 

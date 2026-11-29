@@ -12,7 +12,8 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
- * Modified for Plat & Ballot (Brendan Babb, November 2026): the page description, and a note saying that Plat & Ballot is a modified version.
+ * Modified for Plat & Ballot (Brendan Babb, November 2026): the page description, and a note saying that Plat & Ballot is a modified version;
+ * the page icon; the appeals for donations and the social media link are taken out.
  *
  * -->
 
@@ -20,6 +21,8 @@
   <head>
     <meta charset="UTF-8">
     <meta name="description" content="Plat &amp; Ballot is a city-building toy about zoning. It is a modified version of micropolisJS, a Javascript port of the open-source city simulator Micropolis.">
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <link rel="apple-touch-icon" href="images/icon-192.png">
     <link rel="stylesheet" media="screen" type="text/css" href="css/style.css">
     <title>About | micropolisJS</title>
   </head>
@@ -37,12 +40,7 @@
     </header>
     <main id="aboutMain">
       <div id="aboutContainer" class="mintcream open padding10">
-        <p class="padding10"><strong>Plat &amp; Ballot is a modified version of micropolisJS.</strong> It adds towns with zoning districts and a permit check to the game described below. This is the About page of micropolisJS, kept as its authors wrote it apart from this note. The source of Plat &amp; Ballot is at <a href="https://github.com/codeforanchorage/plat-and-ballot">github.com/codeforanchorage/plat-and-ballot</a>.</p>
-        <div id="appeal" class="padding10">
-          <h2 class="alignCenter chunk">Support micropolisJS</h2>
-          <p><a href="http://www.graememcc.co.uk/2013/10/27/reticulating-splines">This is just the beginning</a>. <s>Please <a href="https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=TV83GP5CJGL3Q&lc=GB&item_name=micropolisJS&no_note=1&no_shipping=1&currency_code=GBP&bn=PP%2dDonationsBF%3abtn_donateCC_LG%2egif%3aNonHosted">support micropolisJS</a>. Allow me to develop it further and make it better! Let's make it the best old-school-retro-but-really-running-on-modern-open-web-technologies city simulator&trade; anywhere!</s>. Edit: Mar 7, 2022: I no longer need donations to keep this alive, and can't promise to get back to it any time soon. However, if it entertained you then a donation to <a href="https://www.refuweegee.co.uk/your-donations">Refuweegee</a>, a charity that does great work assisting refugees in Scotland, would be welcomed.</p>
-          <p>Oh, and you absolutely should donate to <a href="https://one.laptop.org/action/donate">One Laptop Per Child</a> too.</p>
-        </div>
+        <p class="padding10"><strong>Plat &amp; Ballot is a modified version of micropolisJS.</strong> It adds towns with zoning districts and a permit check to the game described below. This is the About page of micropolisJS, kept as its authors wrote it apart from this note and their appeals for donations, which we have taken out. The source of Plat &amp; Ballot is at <a href="https://github.com/codeforanchorage/plat-and-ballot">github.com/codeforanchorage/plat-and-ballot</a>.</p>
         <h3 class="alignCenter chunk">Welcome to your city!</h3>
         <p>
           micropolisJS is a handmade port of <a href="http://code.google.com/p/micropolis/">Micropolis</a> to Javascript. (Micropolis is the open-source release of a commercial game once sold by Electronic Arts). The aim is to grow your city, balancing the various competing demands. Use the buttons in the toolbox to select the various zones and buildings, and then click on the desired location to build.
@@ -93,8 +91,7 @@
       </div>
     </main>
     <footer id="aboutFooter" class="alignCenter chunk white padding10">
-      Enjoyed micropolisJS? <a href="https://www.refuweegee.co.uk/your-donations">Click here to donate to a charity whose work I love!</a>
-        <div id="author" class="open">Brought to you by <a rel="author" href="http://www.graememcc.co.uk" target="_blank">Graeme McCutcheon</a><i><a rel="author" href="https://twitter.com/graememcc" target="_blank">(@graememcc)</a></i> and <a rel="author" href="https://github.com/graememcc/micropolisJS/graphs/contributors" target="_blank">contributors</a>
+        <div id="author" class="open">Brought to you by <a rel="author" href="http://www.graememcc.co.uk" target="_blank">Graeme McCutcheon</a> and <a rel="author" href="https://github.com/graememcc/micropolisJS/graphs/contributors" target="_blank">contributors</a>
           <div id="build">Build: <%= htmlWebpackPlugin.options.gitHash %></div>
         </div>
         <div class="nameLicense">

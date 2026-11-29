@@ -23,6 +23,8 @@ export default {
     terrain: path.resolve(here, 'terrain.js'),
     growth: path.resolve(here, 'growth.js'),
     opening: path.resolve(here, 'opening.js'),
+    cards: path.resolve(here, 'cards.js'),
+    compare: path.resolve(here, 'compare.js'),
   },
   resolve: {
     extensions: ['.ts', '.tsx', '.js'],

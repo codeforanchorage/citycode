@@ -1,0 +1,53 @@
+{
+  "id": "gullwick",
+  "name": "Gullwick",
+  "years": 20,
+  "none": {
+    "population": 36140,
+    "lots": 88,
+    "denser": 27,
+    "roads": 508,
+    "funds": 52431,
+    "refused": 41
+  },
+  "cards": {
+    "draw-the-line": {
+      "population": 40580,
+      "lots": 87,
+      "denser": 26,
+      "roads": 508,
+      "funds": 56924,
+      "refused": 40
+    },
+    "a-penny-for-projects": {
+      "population": 36300,
+      "lots": 87,
+      "denser": 25,
+      "roads": 508,
+      "funds": 64134,
+      "refused": 38,
+      "record": [
+        "1928. The stadium was refused its permit. This lot is zoned for apartments, shops and offices. You asked for a stadium. A park was planted, for $400. Voters decline to renew the tax, 40 to 60. It ends. The $14288 left in its fund goes to the general fund."
+      ]
+    },
+    "end-one-house-per-lot": {
+      "population": 36140,
+      "lots": 88,
+      "denser": 27,
+      "roads": 508,
+      "funds": 52431,
+      "refused": 41
+    },
+    "loosen-preservation": {
+      "population": 39900,
+      "lots": 86,
+      "denser": 30,
+      "roads": 508,
+      "funds": 54513,
+      "refused": 38
+    },
+    "smaller-minimum-lots": {
+      "changesNothing": true
+    }
+  }
+}

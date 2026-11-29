@@ -1,0 +1,30 @@
+{
+  "id": "draw-the-line",
+  "order": 1,
+  "name": "Draw the line",
+  "kind": "Growth boundary",
+  "what": "New building stays inside a line around most of today's town. Inside the line, each district may go one step denser. Preservation districts stay as they are. You can redraw the line by hand.",
+  "gains": "Farms and open land outside the line. The road budget, with fewer new streets to keep up.",
+  "pays": "Renters and buyers, if builders are slow to add homes inside. Owners of land just outside.",
+  "when": "The line holds from the day it is drawn. What it does to the budget and to the price of a home shows up over years.",
+  "source": "Loosely based on the Portland, Oregon region, which drew an urban growth boundary in 1979 under a 1973 state law. People still argue about what it did to housing prices.",
+  "line": {
+    "coversShareOfTown": 0.8,
+    "margin": 4
+  },
+  "changes": [
+    {
+      "where": "outside-line",
+      "set": {
+        "newBuilding": false,
+        "noBuildingReason": "This lot is outside the growth line. Nothing new gets built out here.",
+        "noBuildingCategory": "Outside the growth line"
+      }
+    },
+    {
+      "where": "inside-line",
+      "raiseDensity": 1,
+      "skipPreservation": true
+    }
+  ]
+}

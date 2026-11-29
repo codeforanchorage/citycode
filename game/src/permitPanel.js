@@ -18,9 +18,10 @@ import $ from "jquery";
  *
  */
 
-function PermitPanel(zonesView, zoning) {
+function PermitPanel(zonesView, zoning, ordinances) {
   this._zonesView = zonesView;
   this._zoning = zoning;
+  this._ordinances = ordinances;
 
   this.approved = 0;
   this.denied = 0;
@@ -70,7 +71,7 @@ PermitPanel.prototype.setGrowthRefused = function(lots) {
   this._growthRefused = lots;
 
   var text = lots === 0 ? 'The town\'s own builders have not been refused yet.' :
-    'The town\'s own builders were refused taller buildings on ' + lots + (lots === 1 ? ' lot.' : ' lots.');
+    'The town\'s own builders were refused permits on ' + lots + (lots === 1 ? ' lot.' : ' lots.');
   $('#permitsGrowth').text(text);
 };
 
@@ -91,19 +92,37 @@ PermitPanel.prototype._show = function() {
 };
 
 
-// Lists each district beside its colour, with what it is zoned for
+// Lists each district beside its colour, with what it is zoned for under the rules now in force
 PermitPanel.prototype._fillKey = function() {
   var key = $('#zonesKey').empty();
   var colours = this._zonesView.colours();
-  var districts = this._zoning.town.districts;
+  var zoning = this._zoning;
 
-  this._zoning.districtKeys().forEach(function(districtKey) {
-    var district = districts[districtKey];
+  zoning.districtKeys().forEach(function(districtKey) {
+    var district = zoning.districtRules(districtKey);
     var item = $('<li>');
     $('<span class="zoneSwatch">').css('background-color', colours[districtKey]).appendTo(item);
-    $('<span>').text(district.name + ': ' + district.zonedFor).appendTo(item);
+    // A preservation rule is no part of what a lot is zoned for, so the key adds it
+    var preserved = district.replaceExisting ? '' : '. What stands may not be replaced';
+    // Nor is a lot size rule. A block has room for 8 houses, so only a smaller number is a rule
+    var lots = district.housesPerBlock < 8 ? '. No more than ' + district.housesPerBlock +
+      (district.housesPerBlock === 1 ? ' house' : ' houses') + ' on a block' : '';
+    $('<span>').text(district.name + ': ' + district.zonedFor + preserved + lots).appendTo(item);
     item.appendTo(key);
   });
+
+  if (this._ordinances.lineCard() !== null) {
+    var line = $('<li>');
+    $('<span class="zoneSwatch lineSwatch">').appendTo(line);
+    $('<span>').text('Growth line: nothing new outside it. Inside it, one step denser.').appendTo(line);
+    line.appendTo(key);
+  }
+};
+
+
+// Call when the rules in force have changed
+PermitPanel.prototype.refresh = function() {
+  this._fillKey();
 };
 
 

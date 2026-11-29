@@ -1,0 +1,19 @@
+{
+  "id": "loosen-preservation",
+  "order": 4,
+  "name": "Loosen preservation",
+  "kind": "Zoning change",
+  "what": "In a preservation district, an owner may replace what stands on a lot. The district keeps its other rules.",
+  "gains": "Owners who want to rebuild. People who would live or work in what gets built.",
+  "pays": "Everyone who valued the old streets as they were. What comes down does not come back.",
+  "when": "At once for the rule. A building at a time for the streets.",
+  "source": "Loosely based on Boston, Massachusetts, where historic districts such as Beacon Hill, protected since 1955, limit what owners may change or replace.",
+  "changes": [
+    {
+      "where": "named-districts",
+      "set": {
+        "replaceExisting": true
+      }
+    }
+  ]
+}

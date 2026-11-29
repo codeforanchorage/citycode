@@ -9,7 +9,8 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
- * Modified for Plat & Ballot (Brendan Babb, November 2026): saved games are kept under our own key, apart from those of micropolisJS.
+ * Modified for Plat & Ballot (Brendan Babb, November 2026): saved games are kept under our own key, apart from those of micropolisJS;
+ * a browser that refuses storage, or holds a save that cannot be read, no longer stops the game.
  *
  */
 
@@ -18,17 +19,38 @@ import { MiscUtils } from './miscUtils.js';
 // A very thin wrapper around localStorage, in case we wish to move to some other storage mechanism
 // (such as indexedDB) in the future
 
+// Some browsers throw on any touch of localStorage: private windows, blocked site data, a page opened from a
+// file. The game then runs without saving.
+var storageWorks = function() {
+  try {
+    var probe = 'platAndBallotProbe';
+    window.localStorage.setItem(probe, '1');
+    window.localStorage.removeItem(probe);
+    return true;
+  } catch (e) {
+    return false;
+  }
+};
+
+
+// Returns the saved game, or null if there is none or it cannot be read
 var getSavedGame = function() {
-  var savedGame = window.localStorage.getItem(this.KEY);
+  var savedGame = null;
 
-  if (savedGame !== null) {
-    savedGame = JSON.parse(savedGame);
+  try {
+    savedGame = window.localStorage.getItem(this.KEY);
 
-    if (savedGame.version !== this.CURRENT_VERSION)
-      this.transitionOldSave(savedGame);
+    if (savedGame !== null) {
+      savedGame = JSON.parse(savedGame);
 
-    // Flag as a saved game for Game/Simulation etc...
-    savedGame.isSavedGame = true;
+      if (savedGame.version !== this.CURRENT_VERSION)
+        this.transitionOldSave(savedGame);
+
+      // Flag as a saved game for Game/Simulation etc...
+      savedGame.isSavedGame = true;
+    }
+  } catch (e) {
+    return null;
   }
 
   return savedGame;
@@ -39,7 +61,13 @@ var saveGame = function(gameData) {
   gameData.version = this.CURRENT_VERSION;
   gameData = JSON.stringify(gameData);
 
-  window.localStorage.setItem(this.KEY, gameData);
+  // Returns whether the game was kept: storage can be full, or switched off since the page loaded
+  try {
+    window.localStorage.setItem(this.KEY, gameData);
+    return true;
+  } catch (e) {
+    return false;
+  }
 };
 
 
@@ -72,7 +100,7 @@ var Storage = {
 
 Object.defineProperty(Storage, 'CURRENT_VERSION', MiscUtils.makeConstantDescriptor(3));
 Object.defineProperty(Storage, 'KEY', MiscUtils.makeConstantDescriptor('platAndBallotGame'));
-Object.defineProperty(Storage, 'canStore', MiscUtils.makeConstantDescriptor(window.localStorage !== undefined));
+Object.defineProperty(Storage, 'canStore', MiscUtils.makeConstantDescriptor(storageWorks()));
 
 
 export { Storage };

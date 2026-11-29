@@ -9,6 +9,8 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
+ * Modified for Plat & Ballot (Brendan Babb, November 2026): a temporary tax from an ordinance card weighs on demand like the town's own tax.
+ *
  */
 
 import { EventEmitter } from './eventEmitter.js';
@@ -121,7 +123,8 @@ Valves.prototype.setValves = function(gameLevel, census, budget) {
   indRatio = Math.min(indRatio, indRatioMax);
 
   // Constrain growth according to the tax level.
-  var z = Math.min((budget.cityTax + gameLevel), taxMax);
+  // A temporary tax from an ordinance card weighs on demand like any other tax
+  var z = Math.min((budget.cityTax + (budget.extraTaxPoints || 0) + gameLevel), taxMax);
   resRatio = (resRatio - 1) * taxTableScale + taxTable[z];
   comRatio = (comRatio - 1) * taxTableScale + taxTable[z];
   indRatio = (indRatio - 1) * taxTableScale + taxTable[z];

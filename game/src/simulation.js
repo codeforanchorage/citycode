@@ -9,7 +9,7 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
- * Modified for Plat & Ballot (Brendan Babb, November 2026): added stepPhase, getCityTime and getDemand, so that a town's opening can run the simulation at its own pace; the census is now given the budget.
+ * Modified for Plat & Ballot (Brendan Babb, November 2026): added stepPhase, getCityTime and getDemand, so that a town's opening can run the simulation at its own pace; the census is now given the budget; a loaded game starts with its population known, so that it is shown at once and the town is not congratulated a second time on its size.
  *
  */
 
@@ -173,6 +173,13 @@ Simulation.prototype.load = function(saveData) {
   this._valves.load(saveData);
   this.budget.load(saveData);
   this._census.load(saveData);
+
+  // The population is worked out from the census, not saved. Work it out now: left at zero, the first check
+  // for growth would see the town leap from nothing and congratulate the player on a size it had already reached.
+  var census = this._census;
+  var population = ((census.resPop || 0) + ((census.comPop || 0) + (census.indPop || 0)) * 8) * 20;
+  this.evaluation.cityPop = population;
+  this._cityPopLast = population;
 };
 
 

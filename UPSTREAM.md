@@ -30,7 +30,7 @@ Each of these files carries a "Modified for Plat & Ballot" line at the top sayin
 | `src/game.js` | A game belongs to a town; permit results are shown; a new game opens with the town building itself, tools locked; the Zones view and the permit panel; the ordinance cards, their window and their tools; the comparison of towns |
 | `src/budget.js` | A temporary tax from an ordinance card is collected alongside the town's own, into a fund kept apart; counts the yearly tax collections; a town's roads can cost more to keep up |
 | `src/valves.js` | A temporary tax from an ordinance card weighs on demand like the town's own tax |
-| `src/simulation.js` | Can be stepped one phase at a time and asked for demand; the census is given the budget (see below) |
+| `src/simulation.js` | Can be stepped one phase at a time and asked for demand; the census is given the budget (see below); a loaded game knows its population at once |
 | `package.json`, `package-lock.json` | Added the `check`, `compare`, `build:no-extras` and `preview` scripts; `build` checks the site it has built; the minifier webpack already used is named as a dependency so that it can be configured |
 | `src/splashScreen.js` | The game starts in a town the player picks from a list, on that town's map; the N key hides any extra towns |
 | `src/mapGenerator.js` | A town can shape its terrain: water, land and woods painted over what the generator made |
@@ -38,7 +38,7 @@ Each of these files carries a "Modified for Plat & Ballot" line at the top sayin
 | `src/random.ts` | The random source can be seeded |
 | `src/text.js` | Permit messages and ordinance tool messages; the welcome message names our game |
 | `src/storage.js` | Saved games use our own storage key; a browser that refuses storage, or a save that cannot be read, no longer stops the game |
-| `index.html`, `css/style.css` | Our title, the toy notice, the Apartments button, the permit status line, the ordinance cards window and the ordinance tool buttons, the One house button, the town picker and its introduction, the comparison window; the permit panel's buttons come first so that they stay put; the news banner is one colour for all news; the share button and the name form are removed; the text font is no longer fetched from Google Fonts, and falls back to the reader's own sans-serif |
+| `index.html`, `css/style.css` | Our title, the toy notice, the Apartments button, the permit status line, the ordinance cards window and the ordinance tool buttons, the One house button, the town picker and its introduction, the comparison window; the permit panel's buttons come first so that they stay put; the news banner is one colour for all news; the notices shown on a small screen and on a touchscreen are reworded; the share button and the name form are removed; the text font is no longer fetched from Google Fonts, and falls back to the reader's own sans-serif |
 | `about.html`, `name_license.html` | Page description and icon; a note that this is a modified version; the appeals for donations and the social media link are taken out |
 | `test/bounds.ts` | Two tests skipped, which fail in micropolisJS as it stands |
 | `jest.config.js` | Renamed to `jest.config.cjs`, unchanged inside, so that `npm test` runs |

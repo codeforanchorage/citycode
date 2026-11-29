@@ -213,7 +213,7 @@ Ordinances.prototype.play = function(id, founding) {
   }
 
   if (card.tax) {
-    this._taxes[id] = {since: this._year(), years: 0, fund: 0};
+    this._taxes[id] = {since: this._year(), years: 0, fund: 0, counted: this._year()};
     text = 'Voters approve the tax. It collects for ' + card.tax.years + ' years, then pays for projects at the site.';
   }
 
@@ -384,6 +384,7 @@ Ordinances.prototype._yearPassed = function(year, news) {
     var state = this._taxes[card.id];
     state.fund += raises > 0 ? Math.round(budget.extraTaxFund * card.tax.raises / raises) : 0;
     state.years++;
+    state.counted = year;
     this.version++;
 
     if (state.years >= card.tax.years)
@@ -426,7 +427,9 @@ Ordinances.prototype.status = function(id) {
     var state = this._taxes[id];
     var setAside = this._town.opening && this._town.opening.projectSite;
     return 'In play since ' + state.since + '. ' + money(state.fund) + ' in its fund. Projects and a renewal vote in ' +
-      (this._year() + card.tax.years - state.years) + '. ' +
+      // The date turns to January a little before the year's taxes are counted, so count on from the last
+      // year that was counted and not from the calendar
+      (state.counted + card.tax.years - state.years) + '. ' +
       (this._siteByHand ? 'The site is where you put it. ' :
        'The site is ' + (setAside ? 'the block the town set aside' : 'the town centre') +
        '. Use the Project site tool to move it. ') +
@@ -467,7 +470,8 @@ Ordinances.prototype.load = function(saveData) {
   this._taxes = {};
   this.taxCards().forEach(function(card) {
     var state = (saved.taxes || {})[card.id] || {};
-    this._taxes[card.id] = {since: state.since || this._year(), years: state.years || 0, fund: state.fund || 0};
+    this._taxes[card.id] = {since: state.since || this._year(), years: state.years || 0, fund: state.fund || 0,
+                            counted: state.counted || this._year()};
   }, this);
 
   if (saved.site && this._map.testBounds(saved.site.x, saved.site.y)) {

@@ -1027,6 +1027,10 @@ nav li {
 
 #permitPanel {
   top: 330px;
+  /* On a short screen the Zones key scrolls inside the panel, and does not run under the footer */
+  max-height: calc(100vh - 470px);
+  min-height: 150px;
+  overflow-y: auto;
 }
 
 .ordinanceTool:disabled {

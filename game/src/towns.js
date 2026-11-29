@@ -99,7 +99,8 @@ var generateMap = function(id) {
 
 // Returns the town's zoning, sized to fit the given map
 var getZoning = function(id, map) {
-  return new TownZoning(getTown(id), cards, map.width, map.height);
+  // The zoning is given the same cards as the cards window, so that a refusal can name any card on offer
+  return new TownZoning(getTown(id), getCards(), map.width, map.height);
 };
 
 

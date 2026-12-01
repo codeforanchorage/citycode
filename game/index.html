@@ -14,6 +14,7 @@
  *
  * Modified for Plat & Ballot (Brendan Babb, November 2026). Plat & Ballot is a modified version of
  * micropolisJS; this page is not the original.
+ * Modified for CityCode (Brendan Babb, December 2026): the Ghosts switch and count.
  *
  * -->
 
@@ -149,9 +150,11 @@
           <h2 class="chunk alignCenter">Permits</h2>
           <button id="cardsRequest" class="miscButton">Ordinance cards</button>
           <button id="zonesToggle" class="miscButton" aria-pressed="false">Show zones</button>
+          <button id="ghostsToggle" class="miscButton" aria-pressed="true" title="Faint buildings show what the town's builders wanted and the rules held back. Point at one to see why.">Hide ghosts</button>
           <button id="compareRequest" class="miscButton">Same card, different town</button>
           <p>Yours: <span id="permitsApproved">0</span> approved, <span id="permitsDenied">0</span> denied</p>
           <ul id="permitReasons"></ul>
+          <p id="ghostCount"></p>
           <p id="permitsGrowth"></p>
           <ul id="permitsGrowthReasons"></ul>
           <ul id="zonesKey" class="hidden"></ul>

@@ -12,6 +12,7 @@
  * Modified for Plat & Ballot (Brendan Babb, November 2026): a game belongs to a town, whose zoning is attached to the map; permit results are shown to the player;
  * a new game opens with the town building itself while the player's tools are locked; the Zones view and
  * the permit panel; the ordinance cards, their window and their tools; the comparison of towns; the view opens on the middle of the town.
+ * Modified for CityCode (Brendan Babb, December 2026): the Ghosts view, and the year that the zoning's ghosts are dated by.
  *
  */
 
@@ -37,6 +38,7 @@ import { Notification } from './notification.js';
 import { addOrdinanceTools, showOrdinanceTools } from './ordinanceTools.js';
 import { Ordinances } from './ordinances.js';
 import { PermitPanel } from './permitPanel.js';
+import { GhostsView } from './ghostsView.js';
 import { QueryWindow } from './queryWindow.js';
 import { Random } from './random.ts';
 import { RCI } from './rci.js';
@@ -237,6 +239,15 @@ function Game(gameMap, tileSet, snowTileSet, spriteSheet, difficulty, name, town
   if (savedGame)
     this.permitPanel.load(savedGame);
 
+  // The Ghosts view draws what the rules held back. Each ghost is dated by the game year of its refusal.
+  var simulation = this.simulation;
+  this.gameMap.zoning.setClock(function() {
+    return simulation.getDate().year;
+  });
+  if (savedGame && savedGame.ghosts)
+    this.gameMap.zoning.setGhostLog(savedGame.ghosts);
+  this.ghostsView = new GhostsView(this.gameCanvas, GameCanvas.DEFAULT_ID, this.gameMap.zoning, this.gameMap);
+
   // The ordinance cards window
   this.handleCardsRequest = makeWindowOpenHandler('cards', function() {
     return [this.ordinances];
@@ -403,6 +414,7 @@ Game.prototype.save = function() {
   var saveData = {name: this.name, everClicked: this.everClicked, townId: this.townId};
   BaseTool.save(saveData);
   this.permitPanel.save(saveData);
+  saveData.ghosts = this.gameMap.zoning.getGhostLog();
   this.ordinances.save(saveData);
   this.simulation.save(saveData);
 
@@ -870,6 +882,7 @@ var tick = function() {
   }
 
   this.permitPanel.setGrowthRefused(this.gameMap.zoning.refusedGrowthLots);
+  this.ghostsView.update();
 
   // Once a year the ordinance cards in play do their work: a tax collects, projects open, a vote is held
   var news = this.ordinances.tick();
@@ -897,6 +910,7 @@ var commonAnimate = function() {
 
   var sprites = this.calculateSpritesForPaint(this.gameCanvas);
   this.gameCanvas.paint(this.mouse, sprites, this.isPaused);
+  this.ghostsView.paint();
   this.zonesView.paint();
 
   sprites = this.calculateSpritesForPaint(this.monsterTV.canvas);

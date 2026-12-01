@@ -259,6 +259,83 @@ describe("lot size", () => {
   });
 });
 
+describe("the town that wasn't built", () => {
+
+  it("should keep a ghost of apartments refused on house lots, with the year, the rule and its sentence", () => {
+    const town = new TownZoning(millData);
+    town.setClock(() => 1957);
+    const map = makeMap(town, { [HOUSE_LOT.x + "," + HOUSE_LOT.y]: TileValues.FREEZ });
+
+    expect(checkGrowth(map, HOUSE_LOT.x, HOUSE_LOT.y, TileValues.RZB).ok).toBe(false);
+
+    const ghost = town.ghostAt(HOUSE_LOT.x, HOUSE_LOT.y);
+    expect(ghost).not.toBeNull();
+    expect(ghost!.year).toBe(1957);
+    expect(ghost!.tile).toBe(TileValues.RZB);
+    expect(ghost!.use).toBe("residential");
+    expect(ghost!.density).toBe(2);
+    expect(ghost!.rule).toBe("maxDensity");
+    expect(ghost!.reason).toContain("zoned for houses only");
+    expect(town.growthCounts()).toEqual({ asked: 1, built: 0, heldBack: 1 });
+  });
+
+  it("should count growth that went ahead, and leave no ghost for it", () => {
+    const town = new TownZoning(millData);
+    const map = makeMap(town, { [DOWNTOWN.x + "," + DOWNTOWN.y]: TileValues.FREEZ });
+
+    expect(checkGrowth(map, DOWNTOWN.x, DOWNTOWN.y, TileValues.RZB).ok).toBe(true);
+    expect(town.ghostAt(DOWNTOWN.x, DOWNTOWN.y)).toBeNull();
+    expect(town.growthCounts()).toEqual({ asked: 1, built: 1, heldBack: 0 });
+  });
+
+  it("should take a ghost away once what it wanted is built, but not for something smaller", () => {
+    const town = new TownZoning(millData);
+    town.noteGhost({ card: null, category: "", density: 2, reason: "", rule: "maxDensity", tile: TileValues.RZB,
+                     use: "residential", x: 5, y: 5 });
+
+    town.noteBuilt(5, 5, "residential", 1);
+    expect(town.ghostAt(5, 5)).not.toBeNull();
+
+    town.noteBuilt(5, 5, "residential", 2);
+    expect(town.ghostAt(5, 5)).toBeNull();
+  });
+
+  it("should keep the denser of two refusals on one block in the same year", () => {
+    const town = new TownZoning(millData);
+    const base = { card: null, category: "", reason: "", rule: "", use: "residential", x: 5, y: 5 };
+    town.noteGhost({ ...base, density: 2, tile: TileValues.RZB });
+    town.noteGhost({ ...base, density: 1, tile: TileValues.HOUSE });
+    expect(town.ghostAt(5, 5)!.tile).toBe(TileValues.RZB);
+  });
+
+  it("should keep a ghost of one more house on a block that has all its lot size allows", () => {
+    const lots: CardData = { id: "lots", name: "Smaller lots" };
+    const data = makeTown({ cards: { housesPerBlock: lots.id }, housesPerBlock: 1 }).town;
+    const town = new TownZoning(data, { [lots.id]: lots });
+    const tiles: { [key: string]: number } = {};
+    for (let place = 0; place < 9; place++) {
+      tiles[(9 + place % 3) + "," + (9 + Math.floor(place / 3))] = place === 0 ? TileValues.HOUSE : TileValues.RESBASE + place;
+    }
+
+    expect(checkHouse(makeMap(town, tiles), 11, 11, 10, 10).ok).toBe(false);
+    const ghost = town.ghostAt(10, 10);
+    expect(ghost!.tile).toBe(TileValues.HOUSE);
+    expect(ghost!.card).toEqual({ id: lots.id, inPlay: false, name: lots.name });
+  });
+
+  it("should save and load its ghosts and counts", () => {
+    const town = new TownZoning(millData);
+    town.noteGhost({ card: null, category: "", density: 2, reason: "", rule: "", tile: TileValues.RZB,
+                     use: "residential", x: 5, y: 5 });
+    town.noteBuilt(7, 7, "commercial", 1);
+
+    const loaded = new TownZoning(millData);
+    loaded.setGhostLog(JSON.parse(JSON.stringify(town.getGhostLog())));
+    expect(loaded.ghostAt(5, 5)).toEqual(town.ghostAt(5, 5));
+    expect(loaded.growthCounts()).toEqual({ asked: 2, built: 1, heldBack: 1 });
+  });
+});
+
 describe("the district map", () => {
 
   it("should paint later shapes over earlier ones", () => {

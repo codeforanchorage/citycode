@@ -150,6 +150,33 @@ export interface CardData {
   };
 }
 
+// The town that wasn't built: one lot where the town's own builders wanted to put something up and a rule
+// stopped them. The game draws each as a ghost of the building that was wanted (see ghostsView.js).
+export interface Ghost {
+  // The centre of the 3x3 zone
+  x: number;
+  y: number;
+
+  // The centre tile of the building that was wanted, or the first house tile for one more house on a block
+  tile: number;
+
+  // What was wanted, as in a permit request
+  use: string;
+  density: number;
+
+  // The game year of the most recent refusal
+  year: number;
+
+  // The refusal, as checkPermit gave it
+  reason: string;
+  rule: string;
+  category: string;
+  card: { id: string, name: string, inPlay: boolean } | null;
+}
+
+// A ghost the builders have not asked for again in this many years is taken off the map
+export const GHOST_YEARS = 10;
+
 const MAX_DENSITY = 3;
 
 // What a district is zoned for, in the words of a refusal, once a card has changed how dense it may be.
@@ -212,6 +239,19 @@ export class TownZoning {
 
   // For each such lot, the few words that name the rule which refused it. Empty if nobody recorded them
   private readonly refusedGrowth: { [lot: string]: string } = {};
+
+  // The ghosts, by lot. Only the most recent refusal on each lot is kept
+  private ghosts: { [lot: string]: Ghost } = {};
+
+  // The lots the town's own builders have asked to build up, and those where they did
+  private askedLots: { [lot: string]: boolean } = {};
+  private builtLots: { [lot: string]: boolean } = {};
+
+  // Goes up whenever a ghost is added, changed or taken away, so that the ghosts are drawn afresh
+  public ghostVersion = 0;
+
+  // Tells the game year. Set by the game; a town with no clock stays in year 0
+  private clock: () => number = () => 0;
   private readonly keys: string[];
   private readonly grid: number[];
 
@@ -400,6 +440,92 @@ export class TownZoning {
       this.refusedGrowth[lot] = reason === null ? "" : reason;
       this.refusedGrowthLots++;
     }
+  }
+
+  public setClock(clock: () => number): void {
+    this.clock = clock;
+  }
+
+  public year(): number {
+    return this.clock();
+  }
+
+  // Records that a rule stopped the town's own builders from putting something up on the zone centred on
+  // (ghost.x, ghost.y). A refusal of something denser stands over one of something less dense from the
+  // same year or the year before, so that a block refused both one more house and apartments shows the
+  // apartments.
+  public noteGhost(ghost: Omit<Ghost, "year">): void {
+    const lot = ghost.x + "," + ghost.y;
+    const year = this.clock();
+    const old = this.ghosts.hasOwnProperty(lot) ? this.ghosts[lot] : null;
+    this.askedLots[lot] = true;
+
+    if (old !== null && old.use === ghost.use && old.density > ghost.density && year - old.year <= 1) {
+      return;
+    }
+
+    if (old !== null && old.tile === ghost.tile && old.year === year && old.reason === ghost.reason) {
+      return;
+    }
+
+    this.ghosts[lot] = { ...ghost, year };
+    this.ghostVersion++;
+  }
+
+  // Records that the town's own builders put up something of this use and density on the zone centred on
+  // (x, y). A ghost of something no denser, or of another use, has been overtaken and goes.
+  public noteBuilt(x: number, y: number, use: string, density: number): void {
+    const lot = x + "," + y;
+    this.askedLots[lot] = true;
+    this.builtLots[lot] = true;
+
+    const ghost = this.ghosts.hasOwnProperty(lot) ? this.ghosts[lot] : null;
+    if (ghost !== null && (ghost.use !== use || ghost.density <= density)) {
+      this.dropGhost(x, y);
+    }
+  }
+
+  public dropGhost(x: number, y: number): void {
+    const lot = x + "," + y;
+    if (this.ghosts.hasOwnProperty(lot)) {
+      delete this.ghosts[lot];
+      this.ghostVersion++;
+    }
+  }
+
+  // The ghost on the zone centred on (x, y), or null
+  public ghostAt(x: number, y: number): Ghost | null {
+    const lot = x + "," + y;
+    return this.ghosts.hasOwnProperty(lot) ? this.ghosts[lot] : null;
+  }
+
+  public ghostList(): Ghost[] {
+    return Object.keys(this.ghosts).map((lot) => this.ghosts[lot]);
+  }
+
+  // How many lots the builders asked to build up, how many they built on, and how many are held back by
+  // the rules now: those with a ghost
+  public growthCounts(): { asked: number, built: number, heldBack: number } {
+    return {
+      asked: Object.keys(this.askedLots).length,
+      built: Object.keys(this.builtLots).length,
+      heldBack: Object.keys(this.ghosts).length,
+    };
+  }
+
+  // The ghosts and the lots asked for and built on, for saving with a game
+  public getGhostLog(): { ghosts: Ghost[], asked: string[], built: string[] } {
+    return { asked: Object.keys(this.askedLots), built: Object.keys(this.builtLots), ghosts: this.ghostList() };
+  }
+
+  public setGhostLog(log: { ghosts?: Ghost[], asked?: string[], built?: string[] }): void {
+    this.ghosts = {};
+    this.askedLots = {};
+    this.builtLots = {};
+    (log.ghosts || []).forEach((ghost) => this.ghosts[ghost.x + "," + ghost.y] = ghost);
+    (log.asked || []).forEach((lot) => this.askedLots[lot] = true);
+    (log.built || []).forEach((lot) => this.builtLots[lot] = true);
+    this.ghostVersion++;
   }
 
   // The changes that the cards in play make to one kind of place, in the order the cards were played

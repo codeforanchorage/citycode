@@ -7,7 +7,8 @@
 
 // The permit office. checkPermit is the one function that decides whether something may be built on a lot.
 // The player's tools (see baseTool.js) and the engine's own growth (see zoneUtils.js and residential.js) both
-// ask here, so the town never builds what the player would be refused.
+// ask here, so the town never builds what the player would be refused. When the engine's growth is refused,
+// the refusal is kept as a ghost of the building that was wanted (see zoning.ts and ghostsView.js).
 
 import * as TileValues from "./tileValues";
 import { DistrictRules, TownZoning } from "./zoning";
@@ -73,7 +74,7 @@ const ASKED_FOR: { [use: string]: string } = {
   wire: "a power line",
 };
 
-function askedFor(request: PermitRequest): string {
+export function askedFor(request: PermitRequest): string {
   if (request.label !== undefined) {
     return request.label;
   }
@@ -382,17 +383,35 @@ export function checkGrowth(map: ZonedMap, x: number, y: number, centreTile: num
     use: wanted.use,
   };
 
+  const density = wanted.density === undefined ? 0 : wanted.density;
   for (let dy = -1; dy <= 1; dy++) {
     for (let dx = -1; dx <= 1; dx++) {
       const result = checkPermit(town, { x: x + dx, y: y + dy }, request);
       if (!result.ok) {
         town.noteRefusedGrowth(x, y, result.category);
+        noteGhost(town, x, y, centreTile, wanted.use, density, result);
         return result;
       }
     }
   }
 
+  town.noteBuilt(x, y, wanted.use, density);
   return APPROVED;
+}
+
+function noteGhost(town: TownZoning, x: number, y: number, tile: number, use: string, density: number,
+                   result: PermitResult): void {
+  town.noteGhost({
+    card: result.cardThatWouldChangeIt,
+    category: result.category || "",
+    density,
+    reason: result.reason || "",
+    rule: result.rule || "",
+    tile,
+    use,
+    x,
+    y,
+  });
 }
 
 // The engine asks here before it builds a single house at (x, y), on the block centred on (blockX, blockY)
@@ -409,8 +428,11 @@ export function checkHouse(map: ZonedMap, x: number, y: number, blockX: number, 
     use: "residential",
   });
 
-  if (result.rule === "housesPerBlock") {
+  if (result.ok) {
+    town.noteBuilt(blockX, blockY, "residential", 1);
+  } else if (result.rule === "housesPerBlock") {
     town.noteRefusedGrowth(blockX, blockY, result.category);
+    noteGhost(town, blockX, blockY, TileValues.HOUSE, "residential", 1, result);
   }
 
   return result;

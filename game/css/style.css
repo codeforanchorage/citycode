@@ -994,6 +994,32 @@ nav li {
   pointer-events: none;
 }
 
+/* The Ghosts view (CityCode, December 2026): what the rules held back, and the story of one ghost */
+#ghostsCanvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+#ghostsToggle {
+  background-color: dimgray;
+  color: white;
+  margin-top: 4px;
+}
+
+#ghostStory {
+  position: absolute;
+  max-width: 280px;
+  padding: 6px 8px;
+  border: 1px solid black;
+  background-color: mintcream;
+  font-size: 13px;
+  line-height: 1.3;
+  pointer-events: none;
+  z-index: 5;
+}
+
 #splashTownRule {
   text-align: center;
 }

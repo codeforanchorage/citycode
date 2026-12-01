@@ -1,55 +1,77 @@
-# Plat & Ballot
+# CityCode
 
-A browser city game where the town builds itself for a while, then the player picks up the tools and finds out what the zoning code will not let them build.
+A browser city game where the player writes the town's zoning code and the town builds itself inside it. Each town has a problem to solve by a deadline, and the map shows both the town that got built and the buildings the rules turned away.
 
-Working name: **Plat & Ballot**. Owner: Brendan Babb. Project directory: `C:\projects\city`.
+Name: **CityCode**, with a subtitle such as *A Zoning Toy* where the name needs explaining. Owner: Brendan Babb. Project directory: `C:\projects\city`.
+
+The game was first built as **Plat & Ballot**, a version where the player placed buildings and was refused permits. That name still appears in the code, README, About page and credits until the rename step below. Do not reintroduce it in new work.
 
 ## What we are making
 
-A fork of **micropolisJS**, the JavaScript port of Micropolis (the GPL release of the original 1989 city simulator). It keeps that game's engine, tools and tile art, so it looks and plays like the 1989 game. We add three things:
+A fork of **micropolisJS**, the JavaScript port of Micropolis (the GPL release of the original 1989 city simulator). It keeps that game's engine, tile art and feel: you shape the town, and the town answers back. In the original you never place houses; you paint zones and the simulation decides what grows. CityCode takes that one step further: you write the rules the zones follow.
 
-1. **A self-building opening.** When a town starts, the player's tools are locked and the town grows on its own for a set number of game years, following that town's zoning code.
-2. **A zoning layer.** Every lot belongs to a district with rules. When the player's turn comes and they try to place something, the request goes through a permit check. If the district forbids it, the build is refused and the game says exactly which rule stopped it.
-3. **Ordinance cards.** The player can change the rules (for example, end one-house-per-lot zoning, or draw a growth line) and then try again. The lesson: the map is shaped by rules, and the same rule plays out differently in different towns.
+We add four things:
 
-The denial is the point of the game. A player who never gets refused has not seen what we built.
+1. **The player is the planning board.** The player never places a building. They paint districts, set each district's rules, play ordinance cards, and lay public works. Builders, driven by the engine's own growth, try to build on every lot, and the rules decide what goes up.
+2. **A self-building opening.** When a town starts, the player's tools are locked and the town grows on its own for a set number of game years under its starting code.
+3. **The town that wasn't built.** Every time the rules stop a lot from growing, the game records it and draws a faint "ghost" of the building that was turned away. Clicking a ghost tells its story in one sentence. A count shows how many homes and jobs were proposed, built and held back.
+4. **Goals with two pressures.** Each town has a problem and a deadline, made of two goals that pull against each other. Both can be met, but only just.
+
+The lesson: the map is shaped by rules, and the same rule plays out differently in different towns.
 
 ## Base and licence (read before writing code)
 
-- Start from `graememcc/micropolisJS`. Confirm the repository, its build steps and its current state yourself; do not assume file names from memory.
-- It is GPLv3 with additional terms. Read `COPYING` and the Micropolis Public Name License in the repo before anything else, and summarise for Brendan what they require. At minimum: our fork stays GPL and open, modified versions must be marked as modified, and no trademark rights are granted.
-- **Never use the name SimCity**, in code, text, titles, alt text or file names. Use of the name Micropolis is governed by its own name licence; follow it or leave the name out of our title. Our game is called Plat & Ballot.
-- **Art:** use the tile set and sprites that ship in the micropolisJS repo under its licence. That is what gives the 1989 look. Do not import art, sounds or data from the commercial games, from OpenSC2K, or from screenshots. New tiles we need (zone overlays, permit stamps, card art) are drawn by us in the same pixel style.
+- The base is `graememcc/micropolisJS`. Confirm its files and build steps yourself; do not assume file names from memory.
+- It is GPLv3 with additional terms. `LICENSE-NOTES.md` summarises what `COPYING`, `game/LICENSE` and the Micropolis Public Name License require. At minimum: our fork stays GPL and open, modified versions must be marked as modified, and no trademark rights are granted.
+- **Never use the name SimCity**, in code, text, titles, alt text or file names. "Micropolis" may appear only in the credits, About page, licence pages and source headers, with the trademark line; never in our title, domain, repository name or URL. Our game is called CityCode.
+- **Art:** use the tile set and sprites that ship in the micropolisJS repo under its licence. Do not import art, sounds or data from the commercial games, from OpenSC2K, or from screenshots. New art we need (district tints, ghost buildings, card art) is drawn by us in the same pixel style, or made from the shipped tiles (for example, a dithered copy of a tile for a ghost).
 
 ## Play loop
 
-1. **Pick a town.** Five fictional starts (below).
-2. **Watch it build.** Tools locked. The town lays streets and zones and fills in for N game years at high speed. Show the year counter and a short line about what is happening. Options for how to build this, in order of preference:
-   - a scripted town planner that places roads and zones according to the town's district map, then lets the engine's own growth run; or
-   - a pre-grown saved city per town that the engine then runs forward.
-   Start with whichever is quicker to get on screen and tell Brendan which you chose.
-3. **Your turn.** Tools unlock. Every placement (zone, building, road, bulldoze) calls one permit check before the engine applies it.
-4. **Denied or approved.** A refusal shows the rule in plain words in the status line, for example: `PERMIT DENIED. This lot is zoned for houses only. You asked for apartments.` It also names the ordinance card that would change it, if one exists. Keep a running permit counter: approved, denied, and denials by reason.
-5. **Change the rules.** The player plays or withdraws an ordinance card. The district map updates, and the player can run more years and try again.
+1. **Pick a town and read its brief.** Five fictional starts (below). The brief states the town's two goals and the deadline in game years.
+2. **Watch it build.** Tools locked. The town lays streets and zones and fills in for N game years at high speed under its starting code. Show the year counter and a short line about what is happening. Ghosts start to collect from the first year, so the player's turn opens on a map that already shows what the old code held back.
+3. **Your turn: set the rules.** Tools unlock. The player's tools are:
+   - **Paint districts.** The zone tools become district tools: the player paints which district a lot belongs to, as zones were painted in 1989.
+   - **Edit a district's rules** within the limits the data allows (zone types, density, preservation, whether building is allowed).
+   - **Play or withdraw ordinance cards**, which change rules across many districts at once.
+   - **Public works**: roads, rail, power, parks and services, as in the original. The town provides these, so the board can lay them. The player never places a home, shop or factory.
+4. **Run years.** Builders try to grow lots. Where the rules allow it and demand is there, the building goes up. Where the rules refuse, a ghost appears with its story, for example: *"A builder asked to put 6 apartments here in year 7. This district allows one house per lot. Card that would change this: End one-house-per-lot."*
+5. **Reach the deadline.** The end report shows both goals, how close the town came to each, and who gained and who paid along the way. Then the player can try again, or take the same cards to another town.
 6. **Compare.** A "same card, different town" view shows how each card changes outcomes across the towns.
 
-## Zoning layer (the new engine piece)
+## Zoning layer and the permit check
 
-- Keep zoning as **data, not code**: `data/towns/<id>.json` holds the district map and each district's rules; `data/cards/<id>.json` holds each ordinance and the rule changes it makes.
+- Keep zoning as **data, not code**: `data/towns/<id>.json` holds the district map, each district's rules, the town's goals and deadline; `data/cards/<id>.json` holds each ordinance and the rule changes it makes.
 - A district rule set covers at least: which zone types are allowed, the maximum density, whether existing buildings may be replaced (preservation), and whether new building is allowed at all (outside a growth line, military reserve).
-- One function decides everything: `checkPermit(town, lot, request) -> { ok, reason, rule, cardThatWouldChangeIt }`. Find the single place where the engine's tools apply to the map and call it there. Do not scatter rule checks through the tool code.
-- The engine's own automatic growth must obey the same check, so the town never builds what the player would be refused.
-- A **Zones** view tints the map by district so players can see why a lot was refused.
+- One function decides everything: `checkPermit(town, lot, request) -> { ok, reason, rule, cardThatWouldChangeIt }`. Its caller is the engine's growth step, at the single place where a zone tries to grow or be replaced. Do not scatter rule checks through the engine.
+- **Refusals are recorded, not discarded.** Each refusal is logged with the lot, the year, the building that was wanted, the rule and the card that would change it. The ghost layer, the proposed/built/held-back count and the end report all read from this log.
+- A **Zones** view tints the map by district so players can see which rules apply where.
+
+## The ghost layer
+
+- A ghost is drawn only where the engine actually tried to grow and a rule stopped it, never everywhere a rule could apply. If demand was not there, there is no ghost.
+- Ghosts are drawn as a dithered or outlined copy of the building that was wanted, clearly different from real buildings at the game's zoom.
+- Show only the most recent refusal per lot; older ones fade.
+- When a rule changes and the lot later grows, its ghost is replaced by the real building.
+- A **Ghosts** toggle turns the layer on and off. Off, the map looks like the 1989 game.
+- The count reads *Proposed · Built · Held back by rules*, in plain numbers with no colour coding.
+- Ghosts carry no verdict. Some are homes people would want; some are a factory next to houses or a tower in the old port.
+
+## Goals
+
+- Every town has **two goals that pull against each other**, and a deadline in game years. Every card helps one goal and costs the other.
+- **Possible but tight.** Both goals can be met in every town, but only with a narrow set of choices. No single card meets both alone. Tune the numbers by play-testing and keep a test that proves each town can be won.
+- The end report shows both numbers side by side, plus who gained and who paid. It never ranks the player's choices or calls a result good or bad. Meeting the goals is a game result, not a judgement on the policy.
 
 ## Towns
 
-| id | Name | Archetype | Loosely based on | Zoning character |
-|---|---|---|---|---|
-| alder | Alder Bend | The Boundary | Portland | Growth line already drawn; denser building allowed inside it |
-| redbud | Redbud Flats | The Sprawl | Oklahoma City | Almost nothing refused at the edge; thin tax base |
-| gullwick | Gullwick | The Old Port | Boston | Built out; preservation core where nothing may be replaced |
-| mill | Mill Lakes | The Grid | Minneapolis | One house per lot outside downtown |
-| pelican | Pelican Junction | The Sandbox | Houston | Any lot, any density; the control case with few refusals |
+| id | Name | Archetype | Loosely based on | Zoning character | Goals (first draft) |
+|---|---|---|---|---|---|
+| alder | Alder Bend | The Boundary | Portland | Growth line already drawn; denser building allowed inside it | Build nothing outside the line, *and* keep land values in the core under a cap |
+| redbud | Redbud Flats | The Sprawl | Oklahoma City | Almost nothing refused at the edge; thin tax base | Raise tax income per resident, *and* keep growing |
+| gullwick | Gullwick | The Old Port | Boston | Built out; preservation core where nothing may be replaced | Keep the old core standing, *and* stop the population shrinking |
+| mill | Mill Lakes | The Grid | Minneapolis | One house per lot outside downtown | Room for 3,000 more people in 15 years, *and* keep road costs under a cap |
+| pelican | Pelican Junction | The Sandbox | Houston | Any lot, any density; the control case with few refusals | Keep growing fast, *and* keep flood losses under a cap (to confirm in play-testing) |
 
 ## Ordinance cards (first set)
 
@@ -62,12 +84,13 @@ Every card shows **who gains, who pays, and when**, plus a short "Where this car
 ## Design rules (do not break these)
 
 1. **Every town is fictional.** No real city names, maps, parcels or addresses in the game. Real cities appear only in card source notes.
-2. **No verdicts.** Never label a card or outcome good or bad, and never colour outcomes green for good and red for bad. Show who gains and who pays.
+2. **No verdicts.** Never label a card, goal result or ghost good or bad, and never colour outcomes green for good and red for bad. Show who gains and who pays.
 3. **It is a toy and says so on screen.** Keep "A toy, not a forecast" visible. Game numbers such as funds and population are fine because the towns are made up; never present any output as a prediction about a real place.
-4. **Refusals explain themselves.** Every denial names the rule in one plain sentence. No bare "cannot build here".
-5. **Extra towns stay out of the repository.** A town or card kept in a folder named `extra` is ignored by git and is built in only where the folder exists. Keep the build flag that leaves extras out and the key (N) that hides them with no trace in the UI.
-6. **No live local proposals.** Cards are generic, never a measure currently before a real council or assembly.
-7. **Peer-replicable.** Another city should be able to add its own town or card by adding a data file.
+4. **Rules only.** The player sets rules and lays public works. They never place a private building.
+5. **Refusals explain themselves.** Every ghost names the rule that stopped it in one plain sentence, and the card that would change it if one exists. No bare "cannot build here".
+6. **Extra towns stay out of the repository.** A town or card kept in a folder named `extra` is ignored by git and is built in only where the folder exists. Keep the build flag that leaves extras out and the key (N) that hides them with no trace in the UI.
+7. **No live local proposals.** Cards are generic, never a measure currently before a real council or assembly.
+8. **Peer-replicable.** Another city should be able to add its own town, goals or card by adding a data file.
 
 ## Hosting: GitHub Pages or DreamHost
 
@@ -85,25 +108,25 @@ The finished game must be a **static site** that works on either host with no ch
 
 ## The mock (`mock/`)
 
-A one-page prototype built before this project. It does **not** use Micropolis and its art is separate, but it demonstrates the mechanics to carry over:
+A one-page prototype built before this project, for the earlier permit-denial design. It does **not** use Micropolis and its art is separate. Use it for wording, the permit-check logic, the card format and the town definitions. Do not copy its growth model into the fork; Micropolis has its own.
 
-- `mock/index.html`: towns, two cards, hand-drawn growth line, project site, the self-building 20-year run, the "your turn" permit attempts with denial messages and a permit counter, a Zones overlay, and the same-card-different-town table.
+- `mock/index.html`: towns, two cards, hand-drawn growth line, project site, the self-building 20-year run, permit attempts with denial messages, a Zones overlay, and the same-card-different-town table.
 - `mock/sim.js`: its small deterministic growth model, including `zoneAt()` (what a lot allows) and `runCity()`.
 - `mock/test.js`: prints each town's outcome per card. Run `node mock/test.js`.
 
-Use the mock for wording, the permit-check logic, the card format and the town definitions. Do not copy its growth model into the fork; Micropolis has its own.
+## Where things stand
+
+Built under the earlier design and kept: the fork and static build, the district data and `checkPermit`, the self-building opening, the Zones view, the ordinance cards, all five towns, the comparison view, GitHub Pages and DreamHost publishing, and the How to play page. The player's building tools and the permit counter belong to the earlier design and are replaced by the steps below.
 
 ## Suggested order
 
-1. Clone and build micropolisJS unchanged; confirm it runs locally and from a subfolder path. Report the licence requirements.
-2. Add the district map and `checkPermit`, with one town (Mill Lakes) and denial messages in the status line.
-3. Lock the tools and add the self-building opening for that town.
-4. Add the Zones view and the permit counter.
-5. Add ordinance cards that change the district data; start with the two from the mock.
-6. Add the other towns, then the comparison view.
-7. Static build, GitHub Pages workflow, DreamHost upload notes.
-
-Check with Brendan after step 2 before going further.
+1. **Record growth refusals** in Mill Lakes: route the engine's growth step through `checkPermit` and log each refusal.
+2. **Draw the ghost layer** from that log, with the Ghosts toggle and the proposed/built/held-back count.
+3. **Rules-only tools:** turn the zone tools into district painting, add rule editing, keep public works, and remove the player's private building tools and the permit counter.
+4. **Goals for Mill Lakes:** brief, deadline and end report; tune until both goals are possible but tight.
+5. **Check with Brendan** before going further.
+6. Goals and tuning for the other four towns; update the comparison view to show goal results.
+7. **Rename to CityCode** everywhere: page title, headings, README, About page, How to play, credits, `LICENSE-NOTES.md`, workflow comments, and screenshots in `docs/`. Renaming the GitHub repository and the published web address is Brendan's call; ask first.
 
 ## Conventions
 

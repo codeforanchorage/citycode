@@ -9,7 +9,7 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
- * Modified for Plat & Ballot (Brendan Babb, November 2026): the default source of random numbers can be
+ * Modified for CityCode (Brendan Babb, November 2026): the default source of random numbers can be
  * replaced with a seeded one, so that a town's terrain replays the same way.
  *
  */

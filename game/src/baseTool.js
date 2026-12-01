@@ -9,7 +9,7 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
- * Modified for Plat & Ballot (Brendan Babb, November 2026): every tool asks for a permit before it changes the map.
+ * Modified for CityCode (Brendan Babb, November 2026): every tool asks for a permit before it changes the map.
  * A building that the zoning forbids is refused its permit even where the ground is not clear, so that a click on
  * a lot that is built on already still gets the permit office's answer.
  *

@@ -1,4 +1,4 @@
-/* Plat & Ballot. An addition to micropolisJS by Brendan Babb, November 2026.
+/* CityCode. An addition to micropolisJS by Brendan Babb, November 2026.
  *
  * This code is released under the GNU GPL v3, with some additional terms.
  * Please see the files LICENSE and COPYING for details.
@@ -29,11 +29,11 @@ var cards = loadAll(cardFiles);
 var comparisons = loadAll(compareFiles);
 
 // Extra towns and cards are optional. Their files are kept in folders named `extra`, which are not in the
-// repository. A build made where those folders are missing, or with PLAT_EXTRAS=0, leaves them out of the game
+// repository. A build made where those folders are missing, or with CITYCODE_EXTRAS=0, leaves them out of the game
 // altogether (see webpack.config.js). In a build that has them, the N key hides them.
 var extraIds = [];
 var extraCards = {};
-if (process.env.PLAT_EXTRAS !== '0') {
+if (process.env.CITYCODE_EXTRAS !== '0') {
   var extraTowns = loadAll(import.meta.webpackContext('../data/towns/extra', {recursive: false, regExp: /\.json$/}));
   extraIds = Object.keys(extraTowns);
   extraIds.forEach(function(id) { towns[id] = extraTowns[id]; });
@@ -41,7 +41,9 @@ if (process.env.PLAT_EXTRAS !== '0') {
   extraCards = loadAll(import.meta.webpackContext('../data/cards/extra', {recursive: false, regExp: /\.json$/}));
 }
 
-var EXTRAS_HIDDEN_KEY = 'platAndBallotExtrasHidden';
+var EXTRAS_HIDDEN_KEY = 'cityCodeExtrasHidden';
+// The key used before the game was called CityCode, still read so that the choice is kept
+var OLD_EXTRAS_HIDDEN_KEY = 'platAndBallotExtrasHidden';
 var DEFAULT_TOWN = 'mill';
 
 
@@ -59,7 +61,10 @@ var hasExtras = function() {
 // Has the player hidden the extra towns with the N key? Remembered in this browser.
 var areExtrasHidden = function() {
   try {
-    return window.localStorage.getItem(EXTRAS_HIDDEN_KEY) === '1';
+    var hidden = window.localStorage.getItem(EXTRAS_HIDDEN_KEY);
+    if (hidden === null)
+      hidden = window.localStorage.getItem(OLD_EXTRAS_HIDDEN_KEY);
+    return hidden === '1';
   } catch (e) {
     return false;
   }

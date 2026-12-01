@@ -9,7 +9,7 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
- * Modified for Plat & Ballot (Brendan Babb, November 2026): added getChanges, so that the permit check can see what a tool is about to write.
+ * Modified for CityCode (Brendan Babb, November 2026): added getChanges, so that the permit check can see what a tool is about to write.
  *
  */
 

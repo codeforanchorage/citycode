@@ -9,7 +9,7 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
- * Modified for Plat & Ballot (Brendan Babb, November 2026): added the permit messages and the ordinance tool messages; the welcome names our game.
+ * Modified for CityCode (Brendan Babb, November 2026): added the permit messages and the ordinance tool messages; the welcome names our game.
  * Modified for CityCode (Brendan Babb, December 2026): the turn opens with the player as the planning board; how a goal stands, in a line.
  *
  */
@@ -171,7 +171,7 @@ messageText[Messages.NEED_SEAPORT] = 'Industry requires a Sea Port';
 messageText[Messages.NEED_STADIUM] = 'Residents demand a Stadium';
 messageText[Messages.ROAD_NEEDS_FUNDING] = 'Roads deteriorating, due to lack of funds';
 messageText[Messages.POLICE_NEEDS_FUNDING] = 'Police departments need funding';
-messageText[Messages.WELCOME] = 'Welcome to Plat & Ballot';
+messageText[Messages.WELCOME] = 'Welcome to CityCode';
 messageText[Messages.BLACKOUTS_REPORTED] = 'Brownouts, build another Power Plant';
 messageText[Messages.EARTHQUAKE] = 'Major earthquake reported !!';
 messageText[Messages.EXPLOSION_REPORTED] = 'Explosion detected ';

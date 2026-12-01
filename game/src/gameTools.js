@@ -9,7 +9,7 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
- * Modified for Plat & Ballot (Brendan Babb, November 2026): added the apartments tool and the one-house tool, and gave each tool the permit it must ask for.
+ * Modified for CityCode (Brendan Babb, November 2026): added the apartments tool and the one-house tool, and gave each tool the permit it must ask for.
  * Modified for CityCode (Brendan Babb, December 2026): the player sets rules and never zones a lot, so the
  * tools that zone homes, shops and industry, and the apartments and one-house tools, are gone. The town's
  * builders keep their own (see planner.js). Districts are painted with the tools in districtTool.js.

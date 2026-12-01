@@ -9,7 +9,7 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
- * Modified for Plat & Ballot (Brendan Babb, November 2026): the rules at the end of this file were added;
+ * Modified for CityCode (Brendan Babb, November 2026): the rules at the end of this file were added;
  * the text font is no longer fetched from another site, so the game makes no calls beyond its own folder.
  *
  */
@@ -910,7 +910,7 @@ nav li {
   bottom: 5px;
 }
 
-/* Plat & Ballot additions (Brendan Babb, November 2026) */
+/* CityCode additions (Brendan Babb, November 2026) */
 
 /* Room for one more row of tools (Apartments) */
 #controls {
@@ -1034,7 +1034,7 @@ nav li {
   margin-left: 12px;
 }
 
-/* Ordinance cards (Plat & Ballot) */
+/* Ordinance cards (CityCode) */
 
 /* Room for the district tools above the public works, and the ordinance tools below them (CityCode) */
 #controls {
@@ -1188,7 +1188,7 @@ nav li {
   margin: 6px 0 0 0;
 }
 
-/* The town picker on the splash screen (Plat & Ballot) */
+/* The town picker on the splash screen (CityCode) */
 #splash {
   width: 760px;
   height: 500px;
@@ -1261,7 +1261,7 @@ nav li {
   top: 0;
 }
 
-/* The "same card, different town" window (Plat & Ballot). Differences are plain numbers: none is coloured
+/* The "same card, different town" window (CityCode). Differences are plain numbers: none is coloured
    as good or bad. */
 #compareRequest {
   background-color: black;
@@ -1354,14 +1354,14 @@ nav li {
   margin-bottom: 4px;
 }
 
-/* The engine's news banner (Plat & Ballot). Upstream shows some news on red and some on green. Here all news
+/* The engine's news banner (CityCode). Upstream shows some news on red and some on green. Here all news
    is shown the same way: nothing in this game is coloured as good or bad. */
 #notifications.bad, #notifications.good {
   background-color: mintcream;
   color: black;
 }
 
-/* A screen too small for the game (Plat & Ballot): the notice fits the screen, and the header keeps its line */
+/* A screen too small for the game (CityCode): the notice fits the screen, and the header keeps its line */
 #tooSmallInner {
   max-width: 86%;
   box-sizing: border-box;

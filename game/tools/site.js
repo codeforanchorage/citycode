@@ -1,4 +1,4 @@
-/* Plat & Ballot. An addition to micropolisJS by Brendan Babb, November 2026.
+/* CityCode. An addition to micropolisJS by Brendan Babb, November 2026.
  *
  * This code is released under the GNU GPL v3, with some additional terms.
  * Please see the files LICENSE and COPYING for details.
@@ -23,7 +23,7 @@ import { fileURLToPath } from 'url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const dist = path.resolve(here, '..', 'dist');
-const wantNoExtras = process.argv.includes('--no-extras') || process.env.PLAT_EXTRAS === '0';
+const wantNoExtras = process.argv.includes('--no-extras') || process.env.CITYCODE_EXTRAS === '0';
 
 const problems = [];
 const problem = (file, what) => problems.push(`${file}: ${what}`);

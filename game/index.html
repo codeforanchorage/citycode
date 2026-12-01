@@ -12,11 +12,11 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
- * Modified for Plat & Ballot (Brendan Babb, November 2026). Plat & Ballot is a modified version of
+ * Modified for CityCode (Brendan Babb, November 2026). CityCode is a modified version of
  * micropolisJS; this page is not the original.
  * Modified for CityCode (Brendan Babb, December 2026): the Ghosts switch and count; district tools in place
  * of the tools that zone homes, shops and industry; no count of the player's permits;
- * the town's goals, its brief on the town picker, and the end report.
+ * the town's goals, its brief on the town picker, and the end report; the game is called CityCode.
  *
  * -->
 
@@ -24,20 +24,20 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, height=device-height, user-scalable=no">
-    <meta name="description" content="Plat &amp; Ballot is a city-building toy about zoning. It is a modified version of micropolisJS, a Javascript port of the open-source city simulator Micropolis.">
+    <meta name="description" content="CityCode is a zoning toy: a city-building game where you write the rules and the town builds itself. It is a modified version of micropolisJS, a Javascript port of the open-source city simulator Micropolis.">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Plat &amp; Ballot">
-    <meta property="og:description" content="Watch a town build itself, then pick up the tools and find out what the zoning code will not let you build. A toy, not a forecast.">
+    <meta property="og:title" content="CityCode: a zoning toy">
+    <meta property="og:description" content="You are the planning board. Paint districts and play ordinance cards, then watch what the town builds, and the ghosts of what your rules held back. A toy, not a forecast.">
 <% if (htmlWebpackPlugin.options.siteUrl) { %>    <meta property="og:url" content="<%= htmlWebpackPlugin.options.siteUrl %>">
     <meta property="og:image" content="<%= htmlWebpackPlugin.options.siteUrl %>images/preview.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Plat &amp; Ballot in play: a town of houses, shops and roads in the pixel style of a 1989 city game, with the building tools and the permit counter beside it.">
+    <meta property="og:image:alt" content="CityCode in play: a town of houses, shops and roads in the pixel style of a 1989 city game, with the district tools and the town's goals beside it.">
     <meta name="twitter:card" content="summary_large_image">
 <% } %>    <link rel="icon" type="image/png" href="images/favicon.png">
     <link rel="apple-touch-icon" href="images/icon-192.png">
     <link rel="stylesheet" media="screen" type="text/css" href="css/style.css">
-    <title>Plat &amp; Ballot</title>
+    <title>CityCode</title>
   </head>
   <body>
     <img id="tiles" class="imageData" src="images/tiles.png" alt="These are the game's principal tiles">
@@ -45,14 +45,14 @@
     <img id="sprites" class="imageData" src="images/sprites.png" alt="These are the game's sprites">
     <header id="header" class="chunk border-bottom padding10">
       <div class="left inlineblock">
-        <h1 id="title" class="white fontlarge">Plat &amp; Ballot</h1>
+        <h1 id="title" class="white fontlarge">CityCode</h1>
         <span id="toyNotice" class="white">A toy, not a forecast</span>
       </div>
       <nav class="white right padding10 inlineblock">
         <ul>
           <li class="padding10"><a href="howto.html" target="_blank">How to play</a></li>
           <li class="padding10"><a href="about.html" target="_blank">About</a></li>
-          <li class="padding10"><a href="https://github.com/codeforanchorage/plat-and-ballot" target="_blank">Source</a></li>
+          <li class="padding10"><a href="https://github.com/codeforanchorage/citycode" target="_blank">Source</a></li>
         </ul>
       </nav>
     </header>
@@ -182,17 +182,17 @@
         </div>
         <div id="permitStatus" class="initialHidden mintcream z1 alignCenter padding10 controlShadow" role="status" aria-live="polite"><span id="permitStatusText">Paint a district or play a card. The town's builders follow your rules.</span> <button id="openingSkip" class="hidden">Skip to your turn</button></div>
         <div id="notifications" class="initialHidden neutral z1 rightedge alignCenter elided padding10 controlShadow"></div>
-        <div id="tooSmall" data-hasscript="false" class="mintcream open"><div id="tooSmallInner" class="alignCenter padding10"><h2 class="chunk">This screen is too small</h2><p>Plat &amp; Ballot needs room for the map and its tools. Try a tablet, a laptop, or a wider and taller window.</p><p>Meanwhile, you can read <a href="howto.html">how to play</a> or <a href="about.html">about the game</a>.</p></div></div>
+        <div id="tooSmall" data-hasscript="false" class="mintcream open"><div id="tooSmallInner" class="alignCenter padding10"><h2 class="chunk">This screen is too small</h2><p>CityCode needs room for the map and its tools. Try a tablet, a laptop, or a wider and taller window.</p><p>Meanwhile, you can read <a href="howto.html">how to play</a> or <a href="about.html">about the game</a>.</p></div></div>
         <noscript>
           <div id="noscript" class="open mintcream centred padding10">
-            <h1 class="chunk alignCenter">Plat &amp; Ballot</h1>
-            <p class="padding10">Thanks for your interest in Plat &amp; Ballot.</p>
+            <h1 class="chunk alignCenter">CityCode</h1>
+            <p class="padding10">Thanks for your interest in CityCode.</p>
             <p class="padding10">Unfortunately, the <abbr title="Javascript">JS</abbr> stands for "<em>Javascript</em>", which appears to be disabled on your system. Consult your browser's documentation on how to enable Javascript!</p>
           </div>
         </noscript>
       </main>
       <footer id="footer" class="alignCenter chunk white padding10">
-        <div id="author" class="open">Plat &amp; Ballot is a modified version of <a href="https://github.com/graememcc/micropolisJS" target="_blank">micropolisJS</a>, which is brought to you by <a rel="author" href="http://www.graememcc.co.uk" target="_blank">Graeme McCutcheon</a> and <a rel="author" href="https://github.com/graememcc/micropolisJS/graphs/contributors" target="_blank">contributors</a>
+        <div id="author" class="open">CityCode is a modified version of <a href="https://github.com/graememcc/micropolisJS" target="_blank">micropolisJS</a>, which is brought to you by <a rel="author" href="http://www.graememcc.co.uk" target="_blank">Graeme McCutcheon</a> and <a rel="author" href="https://github.com/graememcc/micropolisJS/graphs/contributors" target="_blank">contributors</a>
           <div id="build">Build: <%= htmlWebpackPlugin.options.gitHash %></div>
         </div>
         <div class="nameLicense">
@@ -520,7 +520,7 @@
         </header>
         <div id="touchContainer" class="padding10 open">
           <p class="padding10">
-            Plat &amp; Ballot was made for a mouse and a keyboard. On a touchscreen you can still play: tap a tool, then tap the map.
+            CityCode was made for a mouse and a keyboard. On a touchscreen you can still play: tap a tool, then tap the map.
           </p>
           <p class="padding10">
             Moving around the map needs the arrow keys, so without a keyboard you see only the middle of town.

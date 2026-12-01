@@ -7,10 +7,10 @@ import path from 'path';
 import TerserPlugin from 'terser-webpack-plugin';
 import webpack from 'webpack';
 
-// Modified for Plat & Ballot (Brendan Babb, November 2026): extra towns and cards, kept in folders named `extra`
+// Modified for CityCode (Brendan Babb, November 2026): extra towns and cards, kept in folders named `extra`
 // that are not in the repository, go into the game only if those folders are there. A build made with
-// PLAT_EXTRAS=0 in the environment leaves them out even then (see src/towns.js); so does `--env extras=0`, which
-// works in any shell. A build made with PLAT_SITE_URL set to the address the site will be published at gives the page a
+// CITYCODE_EXTRAS=0 in the environment leaves them out even then (see src/towns.js); so does `--env extras=0`, which
+// works in any shell. A build made with CITYCODE_SITE_URL set to the address the site will be published at gives the page a
 // link preview picture, which has to be named by its full address. The built site is made to sit on a plain static host: every file name in it is lowercase, it holds
 // a .nojekyll file for GitHub Pages, and the build no longer needs a branch called main, or git at all. The How to play page (howto.html) is built like the About page.
 
@@ -83,7 +83,7 @@ function minifyWithLowercaseLicenceFile() {
 // Sites that show a preview of a link want the full address of its picture, so those tags are only written when
 // the build is told where the site will live. Nothing in the game itself uses the address.
 function siteUrl() {
-  const url = (process.env.PLAT_SITE_URL || '').trim();
+  const url = (process.env.CITYCODE_SITE_URL || '').trim();
   if (!/^https?:\/\/[^\s"<>]+$/.test(url)) return '';
   return url.endsWith('/') ? url : url + '/';
 }
@@ -169,7 +169,7 @@ function getBuildId() {
 function commonOptions(env) {
   const buildId = getBuildId();
   const haveExtras = ['towns', 'cards', 'compare'].every(kind => fs.existsSync(path.resolve(__dirname, 'data', kind, 'extra')));
-  const withoutExtras = !haveExtras || process.env.PLAT_EXTRAS === '0' || String(env.extras) === '0';
+  const withoutExtras = !haveExtras || process.env.CITYCODE_EXTRAS === '0' || String(env.extras) === '0';
 
   const options = {
     entry: './src/micropolis.js',
@@ -194,7 +194,7 @@ function commonOptions(env) {
     // The bundle is one file of about half a megabyte, and is meant to be
     performance: {hints: false},
     plugins: [
-      new webpack.DefinePlugin({'process.env.PLAT_EXTRAS': JSON.stringify(withoutExtras ? '0' : '1')}),
+      new webpack.DefinePlugin({'process.env.CITYCODE_EXTRAS': JSON.stringify(withoutExtras ? '0' : '1')}),
       cleanUpLeftovers(),
       copyStaticAssets(),
       addNoJekyllFile(),

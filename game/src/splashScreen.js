@@ -9,7 +9,7 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
- * Modified for Plat & Ballot (Brendan Babb, November 2026): the game starts in a town the player picks from a list, on that town's own map, rather than on a random map; the N key hides any extra towns.
+ * Modified for CityCode (Brendan Babb, November 2026): the game starts in a town the player picks from a list, on that town's own map, rather than on a random map; the N key hides any extra towns.
  * Modified for CityCode (Brendan Babb, December 2026): the town's goals are shown with it; "Try this town again" comes back here with the town picked.
  *
  */

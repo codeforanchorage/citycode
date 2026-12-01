@@ -9,7 +9,8 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
- * Modified for Plat & Ballot (Brendan Babb, November 2026): saved games are kept under our own key, apart from those of micropolisJS;
+ * Modified for CityCode (Brendan Babb, November 2026): saved games are kept under our own key, apart from those of micropolisJS;
+ * a game saved under the key the game had before it was renamed still loads;
  * a browser that refuses storage, or holds a save that cannot be read, no longer stops the game.
  *
  */
@@ -23,7 +24,7 @@ import { MiscUtils } from './miscUtils.js';
 // file. The game then runs without saving.
 var storageWorks = function() {
   try {
-    var probe = 'platAndBallotProbe';
+    var probe = 'cityCodeProbe';
     window.localStorage.setItem(probe, '1');
     window.localStorage.removeItem(probe);
     return true;
@@ -39,6 +40,8 @@ var getSavedGame = function() {
 
   try {
     savedGame = window.localStorage.getItem(this.KEY);
+    if (savedGame === null)
+      savedGame = window.localStorage.getItem(this.OLD_KEY);
 
     if (savedGame !== null) {
       savedGame = JSON.parse(savedGame);
@@ -99,7 +102,9 @@ var Storage = {
 
 
 Object.defineProperty(Storage, 'CURRENT_VERSION', MiscUtils.makeConstantDescriptor(3));
-Object.defineProperty(Storage, 'KEY', MiscUtils.makeConstantDescriptor('platAndBallotGame'));
+Object.defineProperty(Storage, 'KEY', MiscUtils.makeConstantDescriptor('cityCodeGame'));
+// The key the game used before it was called CityCode: a game saved then still loads, and is saved again under KEY
+Object.defineProperty(Storage, 'OLD_KEY', MiscUtils.makeConstantDescriptor('platAndBallotGame'));
 Object.defineProperty(Storage, 'canStore', MiscUtils.makeConstantDescriptor(storageWorks()));
 
 

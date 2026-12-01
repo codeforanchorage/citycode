@@ -9,7 +9,7 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
- * Modified for Plat & Ballot (Brendan Babb, November 2026): when the ground is not clear, the tool notes the
+ * Modified for CityCode (Brendan Babb, November 2026): when the ground is not clear, the tool notes the
  * tiles it would have built on, so that the permit office can still say whether the zoning allows the building.
  *
  */

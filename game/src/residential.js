@@ -9,7 +9,7 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
- * Modified for Plat & Ballot (Brendan Babb, November 2026): buildHouse asks for a permit before a house is built, and growZone
+ * Modified for CityCode (Brendan Babb, November 2026): buildHouse asks for a permit before a house is built, and growZone
  * treats a block as full of houses once it has as many as its lot size allows.
  *
  */

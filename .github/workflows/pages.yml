@@ -1,9 +1,9 @@
-# Builds Plat & Ballot and publishes it to GitHub Pages.
+# Builds CityCode and publishes it to GitHub Pages.
 #
 # One-time setup in the repository: Settings > Pages > Build and deployment > Source: "GitHub Actions".
 #
 # The link preview picture is named by the address Pages reports for the site. To name another address, add a
-# repository variable PLAT_SITE_URL, for example https://example.org/city/
+# repository variable CITYCODE_SITE_URL, for example https://example.org/city/
 
 name: Publish to GitHub Pages
 
@@ -45,7 +45,7 @@ jobs:
       # Writes game/dist/ and checks it: lowercase names, relative addresses, nothing fetched from another site.
       - run: npm run build
         env:
-          PLAT_SITE_URL: ${{ vars.PLAT_SITE_URL || steps.pages.outputs.base_url }}
+          CITYCODE_SITE_URL: ${{ vars.CITYCODE_SITE_URL || steps.pages.outputs.base_url }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: game/dist

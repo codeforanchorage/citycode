@@ -9,7 +9,7 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
- * Modified for Plat & Ballot (Brendan Babb, November 2026): a town can shape its terrain: water, land and woods painted over what the generator made.
+ * Modified for CityCode (Brendan Babb, November 2026): a town can shape its terrain: water, land and woods painted over what the generator made.
  *
  */
 

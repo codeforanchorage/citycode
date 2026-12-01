@@ -1,4 +1,4 @@
-/* Plat & Ballot. An addition to micropolisJS by Brendan Babb, November 2026.
+/* CityCode. An addition to micropolisJS by Brendan Babb, November 2026.
  * CityCode (Brendan Babb, December 2026): how each town's goals stood at its deadline.
  *
  * This code is released under the GNU GPL v3, with some additional terms.

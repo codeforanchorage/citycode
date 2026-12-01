@@ -21,15 +21,15 @@ A plain-language reading of the three documents that ship with micropolisJS: `ga
 
 ## What this means for the name
 
-The game is called **Plat & Ballot**. That is the only name in the title, the page heading, the browser tab and the web address. "micropolisJS" and "Micropolis" appear only in the credits, the About page, the licence pages and the source file headers, with the trademark line above.
+The game is called **CityCode** (first built under the name Plat & Ballot). That is the only name in the title, the page heading, the browser tab and the web address. "micropolisJS" and "Micropolis" appear only in the credits, the About page, the licence pages and the source file headers, with the trademark line above.
 
-The upstream page title and headings currently say "micropolisJS". Those change when we start modifying the game, which also satisfies the rule that a modified version must not be identified as the original.
+The upstream page title and headings said "micropolisJS". Ours say CityCode, which also satisfies the rule that a modified version must not be identified as the original. The repository is `codeforanchorage/citycode`.
 
 ## What this means for publishing
 
 **GitHub Pages**
 
-- The repository must be public, and its name must not contain "micropolis". Something like `plat-and-ballot` or `city` is fine.
+- The repository must be public, and its name must not contain "micropolis". Something like `citycode` or `city` is fine.
 - The built site carries `LICENSE`, `COPYING` and the name licence page. The upstream build already copies the first two and builds `name_license.html`.
 - The game page links to the repository as the source.
 

@@ -17,7 +17,7 @@ describe("the Bounds class", () => {
             jest.mock("../src/debugAssert");
         });
 
-        // Plat & Ballot (Brendan Babb, November 2026): these two are skipped. Upstream has commented out the asserts
+        // CityCode (Brendan Babb, November 2026): these two are skipped. Upstream has commented out the asserts
         // they look for in src/bounds.ts, so they fail in micropolisJS as it stands.
         it.skip("should assert if constructed with a zero width", () => {
             // tslint:disable-next-line:no-unused-expression

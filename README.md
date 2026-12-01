@@ -1,63 +1,64 @@
-# Plat & Ballot
+# CityCode
 
-A browser city game about zoning. The town builds itself for a while, then you pick up the tools and find out what the zoning code will not let you build.
+*A zoning toy.* A browser city game where you write the town's zoning code and the town builds itself inside it. Each town has a problem to solve by a deadline, and the map shows both the town that got built and the buildings your rules turned away.
 
 **A toy, not a forecast.** Every town is made up. Nothing here predicts anything about a real place.
 
-Plat & Ballot is a modified version of [micropolisJS](https://github.com/graememcc/micropolisJS) by Graeme McCutcheon, a JavaScript port of the open-source city simulator Micropolis. It keeps that game's engine, tools and tile art, and adds zoning districts, a permit check and ordinance cards.
+CityCode is a modified version of [micropolisJS](https://github.com/graememcc/micropolisJS) by Graeme McCutcheon, a JavaScript port of the open-source city simulator Micropolis. It keeps that game's engine, public works and tile art. In 1989 you painted zones and the simulation decided what grew; here you go one step further and write the rules the zones follow.
 
-![Mill Lakes in 1920, after building itself for twenty years: a street grid of houses, shops and towers between two lakes, with the status line reading "YOUR TURN".](docs/screenshot.jpg)
+![Mill Lakes in 1920, at the start of the player's turn: a street grid of houses, shops and towers between two lakes, with faint ghost buildings where the zoning turned builders away, the story of one ghost, the district tools and the town's goals.](docs/screenshot.jpg)
 
-## Where it stands
+## How it plays
 
-Working now, in five towns:
+1. **Pick a town.** Five made-up towns, each with its own land, its own zoning and, in four of them, two goals for the next 15 years that pull against each other. Pelican Junction has no goals: it is the sandbox.
+2. **Watch it build.** The town builds itself for 20 game years, in about a minute, under its old zoning code while your tools are locked. A town planner lays streets and plats lots as demand appears, and the engine fills them in.
+3. **Your turn: set the rules.** You are the planning board. You never place a home, shop or factory. You paint districts, play and withdraw ordinance cards, and lay public works (roads, rail, power, parks, police, fire), as the 1989 game let you.
+4. **Run the years.** The town's builders try to build on every lot. Where the rules allow it and the town wants it, the building goes up. Where the rules refuse, a faint ghost of the building appears, with its story in one sentence: *"In 1920 builders asked to put up apartments here. This lot is zoned for houses only. The card that would change this: End one-house-per-lot zoning."*
+5. **Reach the deadline.** The end report sets both goals side by side and lists who gained and who paid. It never says whether the choices were good ones. Then try the town again, or keep playing.
+6. **Compare.** A "Same card, different town" table shows how each card plays out in every town, goals included.
 
-- The game opens on a list of five made-up towns, each with its own land and its own zoning. Pick one and play it.
-- A new game opens with the town building itself for 20 game years, in about a minute, while the tools are locked. A year counter and a line of news show what is happening. A town planner lays streets and zones lots as demand appears, and the engine fills them in. Then the tools unlock.
-- The same town with the same rules always builds the same way, tile for tile.
-- A Zones view tints the map by district, with a key that says what each district is zoned for.
-- A permit panel counts the player's permits: approved, denied, and the denials by reason. It also counts the lots where the town's own builders were refused. The counts are saved with the game.
-- Every lot belongs to a district with rules. The districts are data: one file for each town in `game/data/towns/`.
-- Every build goes through one permit check. A refusal names the rule in a plain sentence, for example: `PERMIT DENIED. This lot is zoned for houses only. You asked for apartments.` It also names the ordinance card that would change the rule, if there is one.
-- The town's own growth obeys the same check, so house lots stay houses.
-- An Apartments tool and a One house tool, so that a player can ask for more than the zoning allows. One house adds a single house to a block of house lots, which a lot size rule can refuse.
-- The bulldozer knocks a building down from any part of it.
-- The engine's news banner is one colour for all news. Upstream showed some news on red and some on green.
-- Upstream's appeals for donations, its social media link and the window that asked for a donation after half an hour of play are taken out. Its authors are still credited on every page.
-- The game needs a screen about 600 pixels wide and tall, as upstream does, so it does not run on a phone; a phone gets a plain notice saying so. Menus and windows work from the keyboard and the arrow keys move the map, but building on the map needs a mouse or a finger.
-- Five ordinance cards, which the player can play and take back. Each says who gains, who pays and when, and where the card comes from. A card in play changes the rules for the player and for the town's own growth alike:
-  - **Draw the line.** No new building outside a growth line, and one step more density inside it. The first line goes around most of today's town. Two tools redraw it by hand.
+The How to play page (`game/howto.html`, linked from the game) walks through it with pictures. `CLAUDE.md` is the full brief.
+
+## What is in it
+
+- **Five towns**, each a file in `game/data/towns/`, with its own terrain, districts, opening and goals. The same town with the same rules always builds the same way, tile for tile.
+- **One permit check.** Every lot belongs to a district with rules: which uses it allows, how dense, whether what stands may be replaced, and whether anything new may be built at all. Every time the engine's growth tries to build, it goes through one function, `checkPermit`, which names the rule that stops it and the card that would change it.
+- **The town that wasn't built.** Each refusal is recorded. The Ghosts view draws a faint copy of the building that was wanted, only where builders actually asked; older ghosts fade, and a ghost goes when the lot is built on. A count reads how many lots the builders asked for, how many they built on and how many the rules hold back now. **Hide ghosts** shows the map as the 1989 game drew it.
+- **District painting.** The zone tools are now one tool for each of the town's districts. A click moves a whole lot of the street grid into a district. The town's planner keeps platting lots after the opening, reading each lot's district afresh.
+- **The Zones view** tints the map by district, with a key that says what each allows.
+- **Five ordinance cards**, which the player can play and take back. Each says who gains, who pays and when, and where the card comes from. A card in play changes the rules for the town's builders:
+  - **Draw the line.** No new building outside a growth line, and one step more density inside it. Two tools redraw the line by hand.
   - **A penny for projects.** A temporary tax that collects into its own fund for 8 years, then pays cash for a stadium and a park at a site the player picks. The projects need permits like anything else, so the zoning can refuse them. Then voters renew the tax or end it.
   - **End one-house-per-lot zoning.** House lots may hold apartments, and so may the shop streets among them.
   - **Loosen preservation.** In a preservation district, what stands may be replaced. Only Gullwick has such a district.
   - **Smaller minimum lots.** A block may hold 8 houses where the lot size held it to 4. Only Pelican Junction has such a rule.
-- The growth line and the project site are drawn on the map. The cards in play, the line and the tax's fund are saved with the game.
-
-- A "Same card, different town" window. For one card at a time it sets each town beside itself: left to build itself for 40 years as it stands, and the same 40 years with that one card played halfway. Differences are plain numbers, with nothing marked as better or worse.
-
-- The finished game is a static site: one folder of files that runs from any web host, in any subfolder, and fetches nothing from anywhere else. See "Put it on the web" below.
-
-`CLAUDE.md` is the full brief.
+- **Goals with two pressures**, a deadline 15 years after the player's turn begins, a Goals panel that shows how each stands, and the end report. `npm run check` proves for each town that the goals are possible but tight: doing nothing fails, every card played alone fails, and a set of moves written in the town file succeeds, but not if any one of them is left out.
+- **Same card, different town.** For one card at a time, each town left to build itself for 40 years as it stands, beside the same 40 years with that card played: plain numbers, nothing marked as better or worse, and each town's goals at its deadline.
+- **A static site:** one folder of files that runs from any web host, in any subfolder, and fetches nothing from anywhere else. See "Put it on the web" below.
+- Upstream's appeals for donations, its social media link and the window that asked for a donation after half an hour of play are taken out. Its authors are still credited on every page. The engine's news banner is one colour for all news.
+- The game needs a screen about 600 pixels wide and tall, as upstream does, so it does not run on a phone; a phone gets a plain notice saying so.
 
 ### The towns
 
-| Town | Archetype | Its zoning |
-|---|---|---|
-| Alder Bend | The Boundary | Founded with a growth line already drawn: nothing new outside it, one step denser inside. The card "Draw the line" is in play from the start and can be taken back |
-| Redbud Flats | The Sprawl | Houses, shops and workshops almost anywhere at the edge, to any height. The town leaps over open land as it grows, so it has more road to keep up for each resident |
-| Gullwick | The Old Port | An island, nearly built out. In the old port at its centre nothing that stands may be replaced. That rule begins when the player's turn does, so the port is built first and then protected |
-| Mill Lakes | The Grid | One house per lot outside downtown |
-| Pelican Junction | The Sandbox | One district: any lot, any use, any height. The control case, with almost no refusals |
+| Town | Archetype | Its zoning | Its goals in 15 years |
+|---|---|---|---|
+| Alder Bend | The Boundary | Founded with a growth line already drawn: nothing new outside it, one step denser inside | Room for 6,000 more people, and keep at least 14 of Main Street's 17 buildings as they are |
+| Redbud Flats | The Sprawl | Houses, shops and workshops almost anywhere at the edge, to any height. The town leaps over open land as it grows | At least $50 of taxes a year for every 1,000 residents, and room for 3,000 more people. The tax rate is in the Budget window |
+| Gullwick | The Old Port | An island, nearly built out. In the old port nothing that stands may be replaced, from the start of the player's turn | Room for 6,000 more people, and keep at least 20 of the 34 buildings on the row-house streets as they are |
+| Mill Lakes | The Grid | One house per lot outside downtown | Room for 3,000 more people, and keep at least 22 of its 30 lots of single houses |
+| Pelican Junction | The Sandbox | One district: any lot, any use, any height | None: the town to try things in, with no deadline |
 
-![The town picker: five towns listed beside a small map of the one chosen.](docs/towns.jpg)
+![The town picker: five towns listed beside a small map of the one chosen, with its goals.](docs/towns.jpg)
+
+![The end report for Mill Lakes at its deadline: the two goals with the numbers at the start and at the deadline, then who gained and who paid.](docs/report.jpg)
 
 A town or card you are still working on can be kept out of the repository. Put its file in a folder named `extra` (`game/data/towns/extra/`, `game/data/cards/extra/`), run `npm run compare`, which writes to `game/data/compare/extra/`, and build: git ignores all three folders, and the game takes them in only where they exist, so the published game does not have them. Pressing N on the town picker hides the extra towns and their cards, or shows them again. `npm run build:no-extras` builds without them even where the folders exist, and fails if an extra town is named anywhere in the built site.
 
-![The comparison window: one row for each town, showing population, lots, roads, funds and refusals with the card played, and the difference from the same years without it.](docs/compare.jpg)
+![The comparison window: one row for each town, showing population, lots, roads, funds and refusals with the card played, the difference from the same years without it, and each town's goals at its deadline.](docs/compare.jpg)
 
 The comparison is worked out ahead of time by `npm run compare` and kept in `game/data/compare/`. It can be, because a town with the same rules always builds the same way. Run it again after changing a town, a card or the engine; `npm run check` fails if the files are out of date.
 
-![The ordinance cards window: the cards side by side, two of them in play, each with who gains, who pays and when.](docs/cards.jpg)
+![The ordinance cards window: the cards side by side, one of them in play, each with who gains, who pays and when.](docs/cards.jpg)
 
 ### How the penny works in this toy
 
@@ -68,7 +69,7 @@ The numbers are in `game/data/cards/a-penny-for-projects.json`, and they are mad
 - Each year after that, keeping up the projects costs the town's general fund 3% of what they cost to build.
 - The renewal vote starts from 44 in 100 voting yes. Up to 16 more vote yes according to how much of the money became projects. Each point of the town's ordinary tax rate above 7 costs 2, and each point below it adds 2. The mood of the day moves it by up to 4 either way, drawn from the town's seed. More than 50 renews the tax for another 8 years. Otherwise it ends, and what is left in its fund goes to the general fund.
 
-![The Zones view: the map tinted by district, with the key and the permit counts in a panel on the right.](docs/zones.jpg)
+![The Zones view: the map tinted by district, with the key in the panel on the right.](docs/zones.jpg)
 
 ## Run it
 
@@ -85,15 +86,17 @@ Other commands, all run from `game/`:
 | Command | What it does |
 |---|---|
 | `npm run build` | Writes the finished static site to `game/dist/`, then checks it and reports its size |
-| `npm run build:no-extras` | The same, without any extra towns or cards kept in the `extra` folders on this computer. `PLAT_EXTRAS=0 npm run build` does the same in a shell that allows it |
+| `npm run build:no-extras` | The same, without any extra towns or cards kept in the `extra` folders on this computer. `CITYCODE_EXTRAS=0 npm run build` does the same in a shell that allows it |
 | `npm run preview` | Serves `game/dist/` from a subfolder, at http://localhost:8081/games/city/, the way a web host would |
-| `npm test` | Runs the unit tests, including the permit rules for Mill Lakes. Two tests in `test/bounds.ts` are skipped: they come from micropolisJS and fail there |
+| `npm test` | Runs the unit tests: the permit rules, the cards, the town files, the ghosts and the goals. Two tests in `test/bounds.ts` are skipped: they come from micropolisJS and fail there |
 | `npm run icon` | Redraws the site's icon from the grid of letters in `tools/icon.js` |
-| `npm run check` | Runs the real engine with no browser: checks that growth obeys the zoning, that every town's opening grows a town and builds the same one twice, that each ordinance card does what it says, and that the comparison files are up to date |
+| `npm run check` | Runs the real engine with no browser: checks that growth obeys the zoning, that every town's opening grows a town and builds the same one twice, that each ordinance card does what it says, that every town's goals are possible but tight, and that the comparison files are up to date |
 | `npm run compare` | Works out the "same card, different town" comparison and writes it to `data/compare/` |
 | `node tools/out/cards.cjs mill` | After `npm run check`: plays each card in Mill Lakes and prints what happened |
 | `node tools/out/opening.cjs mill map` | After `npm run check`: runs Mill Lakes' opening and prints the finished town as text. Any town's id works; `all` checks every town |
 | `node tools/out/terrain.cjs mill` | After `npm run check`: prints a town's terrain and districts as text |
+| `node tools/out/goals.cjs mill` | After `npm run check`: plays a town to its deadline doing nothing, with each card alone, and with the moves in its town file, and says whether its goals are possible but tight. `all` checks every town |
+| `node tools/out/explore.cjs mill` | After `npm run check`: prints what many ways of playing a town (cards, pairs of cards, tax rates, painting) do to every measure a goal could use, for finding and tuning goals. An optional number of years and a filter follow the town |
 
 ## What is where
 
@@ -101,11 +104,15 @@ Other commands, all run from `game/`:
 |---|---|
 | `game/` | The game: micropolisJS plus our changes |
 | `game/howto.html` | The How to play page, linked from the game's header. Its screenshots are in `game/images/howto/`, taken from a build without extras |
-| `game/data/towns/` | One file per town: its terrain, its districts and their rules, the district map, and the plan for its opening. |
+| `game/data/towns/` | One file per town: its terrain, its districts and their rules, the district map, the plan for its opening, and its goals |
 | `game/data/compare/` | What `npm run compare` worked out, one file per town |
 | `game/data/cards/` | One file per ordinance card: its words, and the rule changes it makes |
 | `game/src/permits.ts` | `checkPermit`, the one function that decides what may be built |
-| `game/src/zoning.ts` | Turns a town file into a district map, and works out the rules in force once the cards in play have changed them |
+| `game/src/ghostsView.js` | The Ghosts view: draws the buildings the rules held back, tells a ghost's story, and keeps the count |
+| `game/src/districtTool.js` | The district tools the player paints with |
+| `game/src/townGoals.ts` | Measures a town against its goals, keeps the clock, and saves both with the game |
+| `game/src/endReportWindow.js` | The end report at the deadline |
+| `game/src/zoning.ts` | Turns a town file into a district map, works out the rules in force once the cards in play have changed them, and records each refusal as a ghost |
 | `game/src/ordinances.js` | Which cards are in play and what each has done: the growth line, the tax's fund, its projects and its vote |
 | `game/src/growthLine.ts` | Draws the first growth line, redraws it by hand, and packs it for a saved game |
 | `game/src/ballot.ts` | The renewal vote on a temporary tax |
@@ -114,15 +121,16 @@ Other commands, all run from `game/`:
 | `game/src/ordinanceTools.js` | The tools that redraw the growth line and pick the project site |
 | `game/src/towns.js` | Loads the town, card and comparison files; lists the towns, with or without any extra ones |
 | `game/src/compareWindow.js` | The "Same card, different town" window |
-| `game/src/planner.js` | The town planner: lays streets and zones lots during the opening, through the same tools and permits as the player |
+| `game/src/planner.js` | The town planner: lays streets and plats lots during the opening and after it, through the same permit check |
 | `game/src/opening.js` | Runs the opening: steps the simulation and the planner together, at any speed, with the same result |
-| `game/src/permitRequests.js` | What each tool asks the permit office for |
+| `game/src/permitRequests.js` | What each public works tool asks the permit office for |
 | `game/src/zonesView.js` | The Zones view: a tinted layer over the map. It also draws the growth line and the project site |
-| `game/src/permitPanel.js` | The permit counts, and the switch and key for the Zones view |
+| `game/src/permitPanel.js` | The refusals counted by reason, and the switch and key for the Zones view |
 | `game/src/seededRandom.ts` | Seeded random numbers, so a town's terrain is the same every time |
 | `game/test/permits.ts` | Tests for the permit rules |
 | `game/test/ordinances.ts` | Tests for the cards: their rule changes, the growth line and the renewal vote |
 | `game/test/towns.ts` | Tests for the town files, and for the rules that set each town apart |
+| `game/test/goals.ts` | Tests for measuring a town against its goals |
 | `game/tools/` | Command-line checks that run the engine without a browser. `site.js` checks the built site and `preview.js` serves it from a subfolder |
 | `.github/workflows/pages.yml` | Builds the game and publishes it to GitHub Pages |
 | `mock/` | The one-page prototype that came before this project. It does not use Micropolis |
@@ -131,7 +139,7 @@ Other commands, all run from `game/`:
 
 ## Put it on the web
 
-`npm run build` writes the whole game to `game/dist/`: 80 files, about 940 KB (about 250 KB of that is what a browser downloads for the script once the host compresses it). There is no server code and nothing to install on the host. Every address in it is relative, so it runs from the top of a site or from any subfolder, and it fetches nothing from other sites. Saved games stay in the player's own browser.
+`npm run build` writes the whole game to `game/dist/`: 89 files, about 1.7 MB (about 250 KB of that is what a browser downloads for the script once the host compresses it). There is no server code and nothing to install on the host. Every address in it is relative, so it runs from the top of a site or from any subfolder, and it fetches nothing from other sites. Saved games stay in the player's own browser.
 
 The build checks all of that itself and fails if a file name has a capital letter or a space, if anything would be fetched from another site, or if an address would only work at the top of a host. To see it as a host would serve it, run `npm run preview` and open http://localhost:8081/games/city/.
 
@@ -139,7 +147,7 @@ The build checks all of that itself and fails if a file name has a capital lette
 
 `.github/workflows/pages.yml` runs the unit tests and the engine checks, then builds and publishes the game each time `main` is pushed. A failed test stops the site from being published. To switch it on, once: in the repository on GitHub, open Settings, then Pages, and under "Build and deployment" set Source to "GitHub Actions". The game then appears at `https://<owner>.github.io/<repository>/`.
 
-A link to the game shows a picture of it when shared. Sites that show such previews need the picture's full address, so the build writes those tags only when it is told where the site lives: the workflow passes the address Pages reports, and a repository variable `PLAT_SITE_URL` overrides it. On another host, build with `PLAT_SITE_URL=https://example.org/city/ npm run build`. Without it the page still carries its title and description. The game itself never uses the address.
+A link to the game shows a picture of it when shared. Sites that show such previews need the picture's full address, so the build writes those tags only when it is told where the site lives: the workflow passes the address Pages reports, and a repository variable `CITYCODE_SITE_URL` overrides it. On another host, build with `CITYCODE_SITE_URL=https://example.org/city/ npm run build`. Without it the page still carries its title and description. The game itself never uses the address.
 
 ### DreamHost, or any shared host
 
@@ -166,10 +174,10 @@ Run that from `game/`, and make the folder on the host first if it is not there 
 
 ## Add a town
 
-Add a file to `game/data/towns/`, then run `npm run compare`. `mill.json` is the plainest example to copy, and `alder.json` also draws a growth line. A town file has:
+Add a file to `game/data/towns/`, then run `npm run compare`. `explore.cjs` helps find goals that pull against each other. `mill.json` is the plainest example to copy, and `alder.json` also draws a growth line. A town file has:
 
 - `id`, `name`, `archetype`, `constraint` and `rule`: the town's words for the picker. `order` is its place in the list.
-- `firstTry` (optional): one sentence said when the player's turn comes, suggesting a first build that this town's zoning will refuse.
+- `firstTry` (optional): one sentence said when the player's turn comes, suggesting a first thing to try.
 - `seed`: the number its land and water are generated from. `node tools/out/terrain.cjs <id> <seed>` prints the land for any seed.
 - `terrain` (optional): shapes painted over the generated land, each a `rect` or a `circle` with a `paint` of `water`, `land` or `woods`. Later shapes cover earlier ones.
 - `districts`: each has a name, a colour for the Zones view, and its rules: which uses it `allows`, the `maxDensity`, whether existing buildings may be replaced (`replaceExisting`), and whether anything new may be built at all (`newBuilding`). `housesPerBlock` (optional) is a lot size rule: how many single houses one block may hold, where the engine has room for 8. `cards` names the ordinance card that would change a rule.
@@ -177,6 +185,8 @@ Add a file to `game/data/towns/`, then run `npm run compare`. `mill.json` is the
 - `opening`: the number of years, the town centre, the street grid, the trunk roads, the power plant sites and the power lines; the planner works out the rest. A power line must start beside the first power plant, on the row of tiles the plant's own wires run along. `reserved` lists blocks the town keeps clear, `projectSite` is where a tax's projects go until the player picks, and `scatter` makes the town leap over open land as it grows.
 - `startingCards` and `growthLine` (optional): cards in play when the town is founded, and the line that goes with them.
 - `roadUpkeep` (optional): what a road costs to keep up, against the usual cost.
+- `goals` (optional): the `years` to the deadline, a one-line `summary` for the town picker, a `brief` for the end report, and a `list` of two goals. Each goal has a `name`, the `measure` it reads (`population`, `houseLots`, `denserLots`, `heldBack`, `taxPerThousand`, `roadUpkeepPerThousand`, `funds`, or `standingIn:<district key>` for the buildings in a district that still stand as they were), and either a `gain` to make or an `atLeast` to keep; `prefix` puts a `$` before the number. `proof` is a list of moves that meets both goals, each one of `{"tax": rate}`, `{"card": id}` or `{"paint": district, "from": district, "lots": n}`; `node tools/out/goals.cjs <id>` checks it.
+- `sandbox` (optional): for a town with no goals, a sentence for the town picker saying so.
 
 `node tools/out/opening.cjs <id> map` runs the opening and prints the town, which is the quickest way to see whether a plan works.
 
@@ -194,7 +204,7 @@ A town chooses which of its districts a card changes by naming the card in the d
 
 ## Licence and credits
 
-Plat & Ballot is free software under the GNU General Public License version 3, with the additional terms that micropolisJS carries. See `COPYING` for the licence and `game/LICENSE` for the copyright notice and additional terms. Our own code, town and card data, and any art we draw are released under the same licence.
+CityCode is free software under the GNU General Public License version 3, with the additional terms that micropolisJS carries. See `COPYING` for the licence and `game/LICENSE` for the copyright notice and additional terms. Our own code, town and card data, and any art we draw are released under the same licence.
 
 This is a modified version of micropolisJS and is not the original program. Every micropolisJS file we have changed says so at the top.
 

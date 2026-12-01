@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 
 <!--
- * Plat & Ballot. An addition to micropolisJS by Brendan Babb, November 2026.
+ * CityCode. An addition to micropolisJS by Brendan Babb, November 2026; rewritten for the planning board,
+ * the ghosts and the goals in December 2026.
  *
  * This page is released under the GNU GPL v3, with some additional terms.
  * Please see the files LICENSE and COPYING for details.
@@ -12,16 +13,17 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="How to play Plat &amp; Ballot, a city-building toy about zoning, in seven steps.">
+    <meta name="description" content="How to play CityCode, a zoning toy: you write the rules, and the town builds itself inside them.">
     <link rel="icon" type="image/png" href="images/favicon.png">
     <link rel="apple-touch-icon" href="images/icon-192.png">
     <link rel="stylesheet" media="screen" type="text/css" href="css/style.css">
-    <title>How to play | Plat &amp; Ballot</title>
+    <title>How to play | CityCode</title>
     <style>
       #howtoContainer { max-width: 760px; margin: 0 auto; }
       #howtoContainer h2 { margin: 28px 0 6px 0; }
       #howtoContainer p { margin: 6px 0; line-height: 1.45; }
       #howtoContainer img { display: block; width: 100%; height: auto; margin: 10px 0 0 0; border: 1px solid black; }
+      #howtoContainer img.narrow { width: auto; max-width: 100%; margin: 10px auto 0 auto; }
       #howtoContainer ol.steps { list-style: none; margin: 0; padding: 0; }
       #howtoContainer .lead { font-size: 110%; }
       #howtoContainer .quote { font-family: monospace; background: white; border: 1px solid black; padding: 6px 8px; }
@@ -34,7 +36,7 @@
   <body>
     <header id="aboutHeader" class="chunk border-bottom padding10">
       <div class="left inlineblock">
-        <h1 id="title" class="white fontlarge"><a href="index.html">Plat &amp; Ballot</a></h1>
+        <h1 id="title" class="white fontlarge"><a href="index.html">CityCode</a></h1>
       </div>
       <nav class="white right padding10 inlineblock">
         <ul>
@@ -46,85 +48,96 @@
     <main id="aboutMain">
       <div id="howtoContainer" class="mintcream open padding10">
         <h2 class="alignCenter chunk">How to play</h2>
-        <p class="lead">The town builds itself for twenty years. Then the tools are yours, and you find out what the zoning code will not let you build. Getting refused is the point: each refusal names the rule that stopped you, and an ordinance card can change that rule.</p>
+        <p class="lead">You are the planning board. You never put up a house, a shop or a factory: you write the rules, and the town's builders put up whatever the rules allow and the town wants. Where your rules turn them away, a faint ghost shows what they would have built.</p>
         <p>A toy, not a forecast. The towns are made up. It needs a keyboard and a mouse, and a screen bigger than a phone.</p>
 
         <ol class="steps">
           <li>
             <h2 class="chunk">1. Pick a town</h2>
-            <p>Each of the five towns has its own land and its own zoning. Mill Lakes is a good first town: one house per lot outside downtown. Click a town, then <strong>Play this town</strong>.</p>
-            <img src="images/howto/pick.jpg" alt="The town picker, with Mill Lakes chosen and its map shown" width="880" height="523">
+            <p>Each of the five towns has its own land, its own zoning and its own problem. Four of them give you two goals for the next fifteen years, and the two pull against each other: both can be met, but only just. Pelican Junction has no goals; it is the town to try things in. Mill Lakes is a good first town. Click a town, then <strong>Play this town</strong>.</p>
+            <img src="images/howto/pick.jpg" alt="The town picker, with Mill Lakes chosen, its goals, and its map" width="880" height="523">
           </li>
 
           <li>
             <h2 class="chunk">2. Watch it build</h2>
-            <p>The tools are locked while the town lays streets and fills in, following its own zoning. The line at the top tells you the year and what was just built. It takes about a minute. <strong>Skip to your turn</strong> jumps to the end.</p>
+            <p>Your tools are locked while the town lays streets and fills in for twenty years under its old zoning code. The line at the top tells you the year and what was just built. It takes about a minute. <strong>Skip to your turn</strong> jumps to the end.</p>
             <img src="images/howto/watch.jpg" alt="Mill Lakes part way through building itself, with the tools greyed out" width="880" height="523">
           </li>
 
           <li>
-            <h2 class="chunk">3. Your turn: ask for something</h2>
-            <p>Pick a tool on the right and click the map. The game suggests a first try. In Mill Lakes, pick <strong>Apartments</strong> and click a block of houses.</p>
-            <p class="quote">PERMIT DENIED. This lot is zoned for houses only. You asked for apartments. A rule change could allow it: the card "End one-house-per-lot zoning".</p>
-            <p>Every build, road and bulldoze asks for a permit. The Permits panel keeps count: approved, denied, and denied for which reason. It also counts the lots where the town's own builders were refused.</p>
-            <img src="images/howto/denied.jpg" alt="A permit denied in Mill Lakes: the lot is zoned for houses only" width="880" height="523">
+            <h2 class="chunk">3. Look at the ghosts</h2>
+            <p>The faint buildings are the town that wasn't built: what the builders asked to put up and the rules held back. Point at one to read its story.</p>
+            <p class="quote">In 1920 builders asked to put up apartments here. This lot is zoned for houses only. The card that would change this: End one-house-per-lot zoning.</p>
+            <p>The panel on the right counts the lots the builders asked for, the lots they built on, and the lots held back now. <strong>Hide ghosts</strong> shows the map as the 1989 game drew it.</p>
+            <img src="images/howto/ghosts.jpg" alt="Mill Lakes at the start of the player's turn, with faint ghost buildings and the story of one of them" width="880" height="523">
           </li>
 
           <li>
             <h2 class="chunk">4. See the zones</h2>
-            <p><strong>Show zones</strong> tints the map by district and lists what each district allows. The colours only tell districts apart. Now you can see why that lot was refused, and where the same request would be approved.</p>
-            <p>The arrow keys move the map.</p>
-            <img src="images/howto/zones.jpg" alt="The Zones view, with house lots, shop streets, downtown and lake parks each tinted a different colour" width="880" height="523">
+            <p><strong>Show zones</strong> tints the map by district and lists what each district allows. The colours only tell districts apart. The arrow keys move the map.</p>
+            <img src="images/howto/zones.jpg" alt="The Zones view, with house lots, shop streets, downtown, the mill district and lake parks each tinted a different colour" width="880" height="523">
           </li>
 
           <li>
-            <h2 class="chunk">5. Change the rules</h2>
-            <p>Open <strong>Ordinance cards</strong>. Each card says what it does, who gains, who pays and when, and which real city the idea comes from. Play the card the refusal named. You can take any card back.</p>
+            <h2 class="chunk">5. Paint districts</h2>
+            <p>Under <strong>Paint a district</strong> there is a button for each of the town's districts. Pick one and click the map: each click moves a whole lot into that district, and from then on the builders follow its rules there. Painting costs nothing.</p>
+            <p>The public works are yours too, as in 1989: roads, rail, power, parks, police and fire. The town pays for them.</p>
+            <img src="images/howto/paint.jpg" alt="House lots painted as Downtown, shown with the zones, beside the district buttons with Downtown picked" width="880" height="371">
+          </li>
+
+          <li>
+            <h2 class="chunk">6. Play a card</h2>
+            <p>Open <strong>Ordinance cards</strong>. A card changes the rules in many districts at once. Each says what it does, who gains, who pays and when, and which real city the idea comes from. You can take any card back.</p>
             <img src="images/howto/cards.jpg" alt="The ordinance cards window, showing each card with who gains, who pays and when" width="880" height="523">
           </li>
 
           <li>
-            <h2 class="chunk">6. Try again</h2>
-            <p>Ask for the same thing on the same lot. If something stands there, clear it with the <strong>Bulldozer</strong> first. With the card in play the permit is approved, and from now on the town's own builders may do the same. Let the years run and watch what changes.</p>
-            <img src="images/howto/approved.jpg" alt="The same block after the card was played: the permit for apartments is approved" width="880" height="523">
+            <h2 class="chunk">7. Run the years</h2>
+            <p>Let the town grow. The <strong>Goals</strong> panel shows how each goal stands and how many years are left. The town is counted each January, so the numbers move once a year. <strong>Settings</strong> makes the game run faster.</p>
           </li>
 
           <li>
-            <h2 class="chunk">7. Same card, different town</h2>
-            <p>This table shows what each card does in every town left to build itself for forty years. The same rule plays out differently from town to town. Then pick another town and try its first move.</p>
-            <img src="images/howto/compare.jpg" alt="The comparison table: one card's effect on population, lots, roads, funds and refusals in each town" width="880" height="523">
+            <h2 class="chunk">8. The deadline</h2>
+            <p>Fifteen years after your turn began, the end report sets both goals side by side, and lists who gained and who paid along the way. It does not say whether your rules were good ones. Then <strong>Try this town again</strong>, or keep playing.</p>
+            <img src="images/howto/report.jpg" class="narrow" width="644" height="456" alt="The end report for Mill Lakes: the two goals, the numbers at the start and at the deadline, and who gained and who paid">
+          </li>
+
+          <li>
+            <h2 class="chunk">9. Same card, different town</h2>
+            <p>This table shows what one card does in every town, left to build itself for forty years, and where each town's goals stand at its deadline with that card alone. The same rule plays out differently from town to town.</p>
+            <img src="images/howto/compare.jpg" alt="The comparison table: one card's effect on population, lots, roads, funds and goals in each town" width="880" height="523">
           </li>
         </ol>
 
-        <h2 class="chunk">What to try in each town</h2>
+        <h2 class="chunk">The towns</h2>
         <dl>
           <dt>Alder Bend, the Boundary</dt>
-          <dd>Build houses outside the growth line. Then move the line with the Line tools, or take the card back.</dd>
+          <dd>A growth line was drawn when the town was founded. Make room for 6,000 more people, and keep most of Main Street as it is.</dd>
           <dt>Redbud Flats, the Sprawl</dt>
-          <dd>Put apartments in the Old neighbourhoods. Then try them anywhere else.</dd>
+          <dd>The town spreads thin, and each resident brings in little tax. Raise the taxes taken for each resident, and still make room for more people. The tax rate is in the <strong>Budget</strong> window.</dd>
           <dt>Gullwick, the Old Port</dt>
-          <dd>Bulldoze a building in the old port.</dd>
+          <dd>An island, nearly built out, with an old port where nothing may be replaced. Make room for 6,000 more people, and keep most of the row-house streets as they are.</dd>
           <dt>Mill Lakes, the Grid</dt>
-          <dd>Put apartments on a house lot.</dd>
+          <dd>One house per lot outside downtown. Make room for 3,000 more people, and keep most of the lots of single houses.</dd>
           <dt>Pelican Junction, the Sandbox</dt>
-          <dd>Almost anything goes. Lay out a block with Houses, then use One house until the block is refused a fifth.</dd>
+          <dd>Almost anything is allowed anywhere, so the builders are rarely turned away. No goals and no deadline.</dd>
         </dl>
 
         <h2 class="chunk">Good to know</h2>
         <dl>
           <dt>Save</dt>
-          <dd>Save keeps one game in this browser. Load game on the first screen brings it back.</dd>
+          <dd>Save keeps one game in this browser, with its goals and how far it got. Load game on the first screen brings it back.</dd>
           <dt>A penny for projects</dt>
           <dd>This card is a temporary tax. It collects for eight years, pays for a stadium and a park at a site you pick with the Project site tool, then faces a renewal vote that can fail.</dd>
-          <dt>NOTHING DONE</dt>
-          <dd>The zoning would allow it, but water or a building is in the way. No permit is counted.</dd>
+          <dt>Draw the line</dt>
+          <dd>This card stops new building outside a growth line and allows a step more inside it. The Line tools move the line.</dd>
         </dl>
 
-        <p id="howtoPlay" class="chunk"><a href="index.html">Play Plat &amp; Ballot</a></p>
+        <p id="howtoPlay" class="chunk"><a href="index.html">Play CityCode</a></p>
       </div>
     </main>
     <footer id="aboutFooter" class="alignCenter chunk white padding10">
-        <div id="author" class="open">Plat &amp; Ballot is a modified version of <a href="https://github.com/graememcc/micropolisJS" target="_blank">micropolisJS</a>, which is brought to you by <a rel="author" href="http://www.graememcc.co.uk" target="_blank">Graeme McCutcheon</a> and <a rel="author" href="https://github.com/graememcc/micropolisJS/graphs/contributors" target="_blank">contributors</a>
+        <div id="author" class="open">CityCode is a modified version of <a href="https://github.com/graememcc/micropolisJS" target="_blank">micropolisJS</a>, which is brought to you by <a rel="author" href="http://www.graememcc.co.uk" target="_blank">Graeme McCutcheon</a> and <a rel="author" href="https://github.com/graememcc/micropolisJS/graphs/contributors" target="_blank">contributors</a>
           <div id="build">Build: <%= htmlWebpackPlugin.options.gitHash %></div>
         </div>
         <div class="nameLicense">

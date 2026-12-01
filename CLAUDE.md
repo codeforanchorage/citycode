@@ -4,7 +4,7 @@ A browser city game where the player writes the town's zoning code and the town 
 
 Name: **CityCode**, with a subtitle such as *A Zoning Toy* where the name needs explaining. Owner: Brendan Babb. Project directory: `C:\projects\city`.
 
-The game was first built as **Plat & Ballot**, a version where the player placed buildings and was refused permits. That name still appears in the code, README, About page and credits until the rename step below. Do not reintroduce it in new work.
+The game was first built as **Plat & Ballot**, a version where the player placed buildings and was refused permits. It has been renamed CityCode everywhere, and the repository is now `codeforanchorage/citycode` (published at https://codeforanchorage.org/citycode/). `mock/` keeps the old name, as the prototype of that earlier design. A game saved under the old storage key still loads. Do not reintroduce the old name in new work.
 
 ## What we are making
 
@@ -118,7 +118,7 @@ A one-page prototype built before this project, for the earlier permit-denial de
 
 Built under the earlier design and kept: the fork and static build, the district data and `checkPermit`, the self-building opening, the Zones view, the ordinance cards, all five towns, the comparison view, GitHub Pages and DreamHost publishing, and the How to play page.
 
-Done under this design: steps 1 to 4 and 6 below. Growth refusals are logged as ghosts (`zoning.ts`, `ghostsView.js`). The player paints districts (`districtTool.js`) in place of the tools that zoned homes, shops and industry, and the player's permit counter is gone. The town planner keeps platting lots after the opening (`Opening.follow`), reading each lot's district afresh. Rule editing beyond painting and cards is not built: see step 3. Four towns have goals (`goals` in each town file, `townGoals.ts`): a line on the town picker, the Goals panel, and the end report at the deadline (`endReportWindow.js`), with "Try this town again". `node tools/out/goals.cjs all` (part of `npm run check`) proves each town's goals are possible but tight: doing nothing and every single card fail, the town file's `proof` steps succeed, and leaving out any one step fails. The comparison view shows each town's goals at its deadline. `tools/explore.js` prints what many ways of playing do to every measure, for finding and tuning goals. The How to play page still describes the earlier design.
+Done under this design: steps 1 to 4, 6 and 7 below. Growth refusals are logged as ghosts (`zoning.ts`, `ghostsView.js`). The player paints districts (`districtTool.js`) in place of the tools that zoned homes, shops and industry, and the player's permit counter is gone. The town planner keeps platting lots after the opening (`Opening.follow`), reading each lot's district afresh. Rule editing beyond painting and cards is not built: see step 3. Four towns have goals (`goals` in each town file, `townGoals.ts`): a line on the town picker, the Goals panel, and the end report at the deadline (`endReportWindow.js`), with "Try this town again". `node tools/out/goals.cjs all` (part of `npm run check`) proves each town's goals are possible but tight: doing nothing and every single card fail, the town file's `proof` steps succeed, and leaving out any one step fails. The comparison view shows each town's goals at its deadline. `tools/explore.js` prints what many ways of playing do to every measure, for finding and tuning goals. The README, About page and How to play page describe this design, with screenshots taken again.
 
 ## Suggested order
 
@@ -132,7 +132,7 @@ Done under this design: steps 1 to 4 and 6 below. Growth refusals are logged as 
    - **Redbud Flats:** the draft held. The lever is the tax rate in the Budget window: raising it lifts taxes per resident and slows growth; a density card brings growth back. The proof sets the tax to 10% and plays End one-house-per-lot.
    - **Gullwick:** the town was not shrinking and Loosen preservation left the old port standing, so the pressure is on the row-house streets. Loosen preservation and painting about 8 row-house lots as the old port meets both.
    - **Pelican Junction:** no card or painting changes much there, and floods are random disasters, so it is the sandbox: no goals, no deadline, said on the town picker (`sandbox` in its town file). A floodway district to paint was the other option, if it ever needs goals.
-7. **Rename to CityCode** everywhere: page title, headings, README, About page, How to play, credits, `LICENSE-NOTES.md`, workflow comments, and screenshots in `docs/`. Renaming the GitHub repository and the published web address is Brendan's call; ask first.
+7. **Rename to CityCode** everywhere: page title, headings, README, About page, How to play, credits, `LICENSE-NOTES.md`, workflow comments, and screenshots in `docs/`. (Done, apart from the repository.) Renaming the GitHub repository and the published web address is Brendan's call; ask first.
 
 ## Conventions
 

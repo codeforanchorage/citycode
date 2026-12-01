@@ -32,12 +32,12 @@
       ]
     },
     "end-one-house-per-lot": {
-      "population": 41800,
-      "lots": 114,
-      "denser": 31,
-      "roads": 692,
-      "funds": 42204,
-      "refused": 54
+      "population": 33420,
+      "lots": 95,
+      "denser": 25,
+      "roads": 581,
+      "funds": 41311,
+      "refused": 27
     },
     "loosen-preservation": {
       "changesNothing": true

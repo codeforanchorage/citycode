@@ -14,6 +14,9 @@ import { ModalWindow } from './modalWindow.js';
  * The "same card, different town" window. For one card at a time, it sets each town beside itself: the town
  * left to build itself as it stands, and the same town with that one card played.
  *
+ * A town that was founded with the card is run with the card taken back instead. Its row is turned round, so
+ * that every row reads the same way: the town with the card, and the difference from the town without it.
+ *
  * The numbers are worked out ahead of time by tools/compare.js and kept in data/compare. They are the same
  * every time, because a town with the same rules always builds the same way. They describe made-up towns in
  * a toy, and say nothing about any real place.
@@ -166,11 +169,14 @@ CompareWindow.prototype._fill = function() {
       return;
     }
 
+    var withCard = result.takenBack ? comparison.none : result;
+    var without = result.takenBack ? result : comparison.none;
+
     MEASURES.forEach(function(measure) {
       var cell = $('<td>');
-      $('<span class="compareValue">').text(amount(result[measure.key], measure.money)).appendTo(cell);
+      $('<span class="compareValue">').text(amount(withCard[measure.key], measure.money)).appendTo(cell);
       $('<span class="compareDifference">')
-        .text(difference(result[measure.key] - comparison.none[measure.key], measure.money)).appendTo(cell);
+        .text(difference(withCard[measure.key] - without[measure.key], measure.money)).appendTo(cell);
       cell.appendTo(row);
     });
     row.appendTo(body);
@@ -178,8 +184,8 @@ CompareWindow.prototype._fill = function() {
     // What the town record says, for the cards that keep one, and a note where the town began with the card
     var notes = (result.record || []).slice();
     if (result.takenBack)
-      notes.unshift(town.name + ' was founded with this card in play. Its row shows the card taken back after ' +
-                    years + ' years, against leaving it in play.');
+      notes.unshift(town.name + ' was founded with this card in play. Its row shows the card left in play, against ' +
+                    'taking it back after ' + years + ' years.');
 
     if (notes.length > 0) {
       var item = $('<li>');

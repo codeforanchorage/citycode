@@ -136,6 +136,9 @@
     },
     "S": {
       "name": "Main street",
+      "cards": {
+        "maxDensity": "end-one-house-per-lot"
+      },
       "colour": "#e8601c",
       "zonedFor": "houses and small shops",
       "allows": [

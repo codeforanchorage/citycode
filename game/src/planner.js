@@ -472,7 +472,7 @@ TownPlanner.prototype.year = function() {
 
   if (planted > 0 && !this._parksAnnounced) {
     this._parksAnnounced = true;
-    this._news.events.push('The first trees are planted in the lake parks.');
+    this._news.events.push('The first trees are planted in the parks.');
   }
 };
 

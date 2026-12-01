@@ -180,6 +180,25 @@ Ordinances.prototype.found = function() {
 };
 
 
+// Would this card change nothing in this town? A card of rule changes for named districts does nothing in a
+// town where no district names it.
+Ordinances.prototype.changesNothingHere = function(id) {
+  var card = this._cards[id];
+  if (card === undefined || card.line || card.tax)
+    return false;
+
+  var districts = this._town.districts || {};
+  var named = Object.keys(districts).some(function(key) {
+    var cards = districts[key].cards || {};
+    return Object.keys(cards).some(function(rule) { return cards[rule] === id; });
+  });
+
+  return !named && (card.changes || []).every(function(change) {
+    return change.where === 'named-districts';
+  });
+};
+
+
 // Was the town founded with this card in play?
 Ordinances.prototype.isStartingCard = function(id) {
   return (this._town.startingCards || []).indexOf(id) !== -1;
@@ -218,7 +237,8 @@ Ordinances.prototype.play = function(id, founding) {
   }
 
   if (card.changes && !card.line && !card.tax && !founding)
-    text = 'The new rules are in force.';
+    text = this.changesNothingHere(id) ? 'In play, but no district in ' + this._town.name +
+      ' has the rule it changes. Nothing is different.' : 'The new rules are in force.';
 
   this._inPlay.push(id);
   this._apply();
@@ -412,7 +432,8 @@ Ordinances.prototype.tick = function() {
 Ordinances.prototype.status = function(id) {
   var card = this._cards[id];
   if (!this.isInPlay(id))
-    return 'Not in play.';
+    return this.changesNothingHere(id) ? 'Not in play. It would change nothing here: no district in ' +
+      this._town.name + ' has the rule it changes.' : 'Not in play.';
 
   if (card.line) {
     if (this._lineOrigin === 'hand')

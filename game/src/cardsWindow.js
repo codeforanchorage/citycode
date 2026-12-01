@@ -112,8 +112,9 @@ CardsWindow.prototype._fill = function() {
 
     $('<p class="cardStatus">').text(ordinances.status(card.id)).appendTo(section);
 
-    // Only one growth line at a time
-    var blocked = !inPlay && card.line && lineInPlay !== null;
+    // Only one growth line at a time. And a card that would change nothing here cannot be played: its
+    // status says why
+    var blocked = !inPlay && ((card.line && lineInPlay !== null) || ordinances.changesNothingHere(card.id));
 
     $('<button type="button" class="cardButton">')
       .attr('id', 'cardButton-' + card.id)

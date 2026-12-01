@@ -320,6 +320,12 @@ export class TownZoning {
     return this.plain[key];
   }
 
+  // The rules in force on a district's lots inside the growth line, or null if no line is drawn. For the
+  // key of the Zones view, which says where the line makes a district denser.
+  public districtRulesInsideLine(key: string): DistrictRules | null {
+    return this.line === null ? null : this.inside[key];
+  }
+
   // The district keys, in the order the town file lists them
   public districtKeys(): string[] {
     return this.keys.slice();

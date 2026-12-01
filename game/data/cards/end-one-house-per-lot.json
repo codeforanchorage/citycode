@@ -3,7 +3,7 @@
   "order": 3,
   "name": "End one-house-per-lot zoning",
   "kind": "Zoning change",
-  "what": "Lots zoned for one house may hold apartments too. Nothing has to change: a house stays until its owner builds something else.",
+  "what": "Lots zoned for one house may hold apartments too. So may the shop streets among them, with offices beside the shops. Nothing has to change: a house stays until its owner builds something else.",
   "gains": "People looking for a home they can afford on a street of houses. Owners who want to build more on their lot.",
   "pays": "Neighbours who chose the street for what it was. The streets and parks that serve more people on the same blocks.",
   "when": "Slowly, a lot at a time. Most lots stay as they are for years.",

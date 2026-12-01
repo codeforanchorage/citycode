@@ -28,7 +28,7 @@ Working now, in five towns:
 - Five ordinance cards, which the player can play and take back. Each says who gains, who pays and when, and where the card comes from. A card in play changes the rules for the player and for the town's own growth alike:
   - **Draw the line.** No new building outside a growth line, and one step more density inside it. The first line goes around most of today's town. Two tools redraw it by hand.
   - **A penny for projects.** A temporary tax that collects into its own fund for 8 years, then pays cash for a stadium and a park at a site the player picks. The projects need permits like anything else, so the zoning can refuse them. Then voters renew the tax or end it.
-  - **End one-house-per-lot zoning.** House lots may hold apartments.
+  - **End one-house-per-lot zoning.** House lots may hold apartments, and so may the shop streets among them.
   - **Loosen preservation.** In a preservation district, what stands may be replaced. Only Gullwick has such a district.
   - **Smaller minimum lots.** A block may hold 8 houses where the lot size held it to 4. Only Pelican Junction has such a rule.
 - The growth line and the project site are drawn on the map. The cards in play, the line and the tax's fund are saved with the game.
@@ -57,7 +57,7 @@ A town or card you are still working on can be kept out of the repository. Put i
 
 The comparison is worked out ahead of time by `npm run compare` and kept in `game/data/compare/`. It can be, because a town with the same rules always builds the same way. Run it again after changing a town, a card or the engine; `npm run check` fails if the files are out of date.
 
-![The ordinance cards window: three cards side by side, two of them in play, each with who gains, who pays and when, and the town record below.](docs/cards.jpg)
+![The ordinance cards window: the cards side by side, two of them in play, each with who gains, who pays and when.](docs/cards.jpg)
 
 ### How the penny works in this toy
 

@@ -124,14 +124,18 @@ PermitPanel.prototype._fillKey = function() {
     // Nor is a lot size rule. A block has room for 8 houses, so only a smaller number is a rule
     var lots = district.housesPerBlock < 8 ? '. No more than ' + district.housesPerBlock +
       (district.housesPerBlock === 1 ? ' house' : ' houses') + ' on a block' : '';
-    $('<span>').text(district.name + ': ' + district.zonedFor + preserved + lots).appendTo(item);
+    // Inside a growth line a district may be zoned for more than it is outside
+    var inside = zoning.districtRulesInsideLine(districtKey);
+    var denser = inside !== null && inside.zonedFor !== district.zonedFor ?
+      '. Inside the growth line: ' + inside.zonedFor : '';
+    $('<span>').text(district.name + ': ' + district.zonedFor + denser + preserved + lots).appendTo(item);
     item.appendTo(key);
   });
 
   if (this._ordinances.lineCard() !== null) {
     var line = $('<li>');
     $('<span class="zoneSwatch lineSwatch">').appendTo(line);
-    $('<span>').text('Growth line: nothing new outside it. Inside it, one step denser.').appendTo(line);
+    $('<span>').text('Growth line: nothing new is built outside it.').appendTo(line);
     line.appendTo(key);
   }
 };

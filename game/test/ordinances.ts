@@ -104,9 +104,9 @@ describe("End one-house-per-lot zoning", () => {
     town.setOrdinances([HOUSES], null);
 
     expect(town.districtRules("H").maxDensity).toBe(2);
-    expect(town.districtRules("S").maxDensity).toBe(1);
     expect(town.districtRules("D").maxDensity).toBe(3);
-    expect(checkPermit(town, SHOP_STREET, APARTMENTS).ok).toBe(false);
+    expect(town.districtRules("I").zonedFor).toBe("mills and industry");
+    expect(town.districtRules("P").maxDensity).toBe(0);
     expect(checkPermit(town, HOUSE_LOT, { use: "commercial", density: 1 }).ok).toBe(false);
   });
 
@@ -210,12 +210,26 @@ describe("Draw the line", () => {
     expect(checkPermit(town, { x: 100, y: 30 }, { use: "residential", density: 1 }).ok).toBe(true);
   });
 
+  it("should let apartments on to the shop streets too, with offices beside the shops", () => {
+    const town = mill();
+    expect(checkPermit(town, SHOP_STREET, APARTMENTS).cardThatWouldChangeIt).toEqual(
+      { id: HOUSES, inPlay: false, name: "End one-house-per-lot zoning" });
+
+    town.setOrdinances([HOUSES], null);
+    expect(town.districtRules("S").zonedFor).toBe("apartments, shops and offices");
+    expect(checkPermit(town, SHOP_STREET, APARTMENTS).ok).toBe(true);
+    expect(checkPermit(town, SHOP_STREET, TOWERS).ok).toBe(false);
+  });
+
   it("should show the districts' own rules in the key, with the line left aside", () => {
     const town = mill();
+    expect(town.districtRulesInsideLine("H")).toBeNull();
+
     town.setOrdinances([LINE], westernLine(town));
 
     expect(town.districtRules("H").zonedFor).toBe("houses only");
     expect(town.districtRules("H").newBuilding).toBe(true);
+    expect((town.districtRulesInsideLine("H") as any).zonedFor).toBe("houses and apartments");
   });
 });
 

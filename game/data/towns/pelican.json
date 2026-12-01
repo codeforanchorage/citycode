@@ -5,7 +5,7 @@
   "archetype": "The Sandbox",
   "constraint": "Fast-growing lowland laced with bayous. Few rules about what goes where.",
   "rule": "Any use on any lot, to any height. Only the size of a house lot is fixed.",
-  "firstTry": "Try anything, anywhere: little is refused. Then use One house to put a fifth house on a block that has four.",
+  "firstTry": "Try anything, anywhere: little is refused. Then lay out a block with Houses and add to it with One house: the fifth is refused.",
   "seed": 54,
   "terrain": [
     {

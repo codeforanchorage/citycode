@@ -280,6 +280,7 @@ function Game(gameMap, tileSet, snowTileSet, spriteSheet, difficulty, name, town
   this.goals = new TownGoals(town, this.simulation, this.gameMap);
   if (savedGame)
     this.goals.load(savedGame);
+  this._loadedGame = !!savedGame;
   this._goalsShownAt = null;
   this.endReportWindow = new EndReportWindow(opacityLayerID, 'endReportWindow');
   this.endReportWindow.addEventListener(END_REPORT_CLOSED, this.handleEndReportClosure.bind(this));
@@ -435,6 +436,13 @@ Game.prototype.runOpening = function() {
 };
 
 
+// Can the town be measured against its goals? A loaded game has to wait for its first tax collection in
+// January: until then the simulation has not counted the town's people and taxes again.
+Game.prototype.goalsCounted = function() {
+  return !this._loadedGame || this.simulation.budget.taxCollections > 0;
+};
+
+
 // Shows the town's goals in the panel: the brief while the town builds itself, and then how the town stands
 // against each goal. The town is measured once a game week at most, unless force is true.
 Game.prototype.showGoals = function(force) {
@@ -460,11 +468,13 @@ Game.prototype.showGoals = function(force) {
     'The deadline was ' + this.goals.deadline + '.');
 
   var number = function(n) { return Math.abs(n).toLocaleString('en-US'); };
+  if (!this.goalsCounted()) {
+    $('<li>').text('The town is counted in January.').appendTo(list);
+    return;
+  }
+
   this.goals.status().forEach(function(goal) {
-    var text = goal.gain ?
-      goal.name + ': ' + (goal.now < 0 ? '−' : '+') + number(goal.now) + ' so far. Wanted: +' + number(goal.target) + '.' :
-      goal.name + ': ' + number(goal.now) + '. Keep at least ' + number(goal.target) + '.';
-    $('<li>').text(text).appendTo(list);
+    $('<li>').text(Text.goalLine(goal)).appendTo(list);
   });
 };
 
@@ -968,11 +978,11 @@ var tick = function() {
   this.showGoals(false);
 
   // At the deadline, the end report. It is shown once; the player may keep playing after it.
-  if (this.opening === null && this.goals.isDue() && !this.goals.reported && !this.dialogOpen) {
+  if (this.opening === null && this.goals.isDue() && !this.goals.reported && !this.dialogOpen && this.goalsCounted()) {
     this.goals.reported = true;
     this.dialogOpen = true;
     this._openWindow = 'endReportWindow';
-    this.endReportWindow.open(this.name, this.goals);
+    this.endReportWindow.open(this.name, this.goals, Towns.getTown(this.townId).districts);
   }
 
   // Run this even when paused: you can still build when paused

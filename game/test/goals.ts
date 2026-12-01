@@ -33,7 +33,7 @@ function makeMap(): GoalsMap & { set(x: number, y: number, value: number, zone?:
 
 function makeSimulation(year: number, population: number): GoalsSimulation & { year: number } {
   const simulation = {
-    budget: { roadMaintenanceBudget: 400, totalFunds: 1000 },
+    budget: { roadMaintenanceBudget: 400, taxFund: 100, totalFunds: 1000 },
     evaluation: { cityPop: population },
     getDate: () => ({ year: simulation.year }),
     year,
@@ -146,6 +146,48 @@ describe("A town's goals", () => {
     const saved: { goals?: SavedGoals } = {};
     goals.save(saved);
     expect(saved.goals).toBeUndefined();
+  });
+
+  test("Buildings that still stand are counted against those that stood at the start, and saved", () => {
+    const map = makeMap();
+    // Every lot is in district S
+    (map as any).zoning = { districtKeyAt: () => "S", growthCounts: () => ({ asked: 0, built: 0, heldBack: 0 }) };
+    map.set(3, 3, TileValues.RZB, true);
+    map.set(8, 3, TileValues.RZB, true);
+    map.set(13, 3, TileValues.RZB, true);
+    map.set(3, 8, TileValues.FREEZ, true);
+    const town = { ...millData, goals: { ...millData.goals!, list: [
+      { name: "Main Street as it is", measure: "standingIn:S", atLeast: 2 },
+    ] } };
+    const simulation = makeSimulation(1970, 1000);
+    const goals = new TownGoals(town, simulation, map);
+    goals.start();
+
+    // The empty lot is not a building
+    expect(goals.status()[0]).toMatchObject({ start: 3, now: 3, met: true });
+
+    // One replaced by a taller building, one knocked down
+    map.set(8, 3, TileValues.RZB + 27, true);
+    map.set(13, 3, TileValues.DIRT, false);
+    expect(goals.status()[0]).toMatchObject({ start: 3, now: 1, met: false });
+
+    const saved: { goals?: SavedGoals } = {};
+    goals.save(saved);
+    const loaded = new TownGoals(town, simulation, map);
+    loaded.load(JSON.parse(JSON.stringify(saved)));
+    expect(loaded.status()[0]).toMatchObject({ start: 3, now: 1 });
+
+    // A game saved before buildings were watched counts them from when it is loaded
+    delete saved.goals!.lotsAtStart;
+    const older = new TownGoals(town, simulation, map);
+    older.load(JSON.parse(JSON.stringify(saved)));
+    expect(older.status()[0]).toMatchObject({ start: 2, now: 2 });
+  });
+
+  test("Taxes are counted for every 1,000 residents", () => {
+    const simulation = makeSimulation(1970, 2000);
+    simulation.budget.taxFund = 90;
+    expect(measureTown(simulation, makeMap()).taxPerThousand).toBe(45);
   });
 
   test("A goal that names an unknown measure is an error", () => {

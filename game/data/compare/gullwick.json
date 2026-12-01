@@ -8,7 +8,17 @@
     "denser": 27,
     "roads": 508,
     "funds": 52431,
-    "refused": 41
+    "refused": 41,
+    "goals": [
+      {
+        "now": 860,
+        "met": false
+      },
+      {
+        "now": 21,
+        "met": true
+      }
+    ]
   },
   "cards": {
     "draw-the-line": {
@@ -17,7 +27,17 @@
       "denser": 26,
       "roads": 508,
       "funds": 56924,
-      "refused": 40
+      "refused": 40,
+      "goals": [
+        {
+          "now": 4300,
+          "met": false
+        },
+        {
+          "now": 12,
+          "met": false
+        }
+      ]
     },
     "a-penny-for-projects": {
       "population": 36300,
@@ -26,6 +46,16 @@
       "roads": 508,
       "funds": 64134,
       "refused": 38,
+      "goals": [
+        {
+          "now": -660,
+          "met": false
+        },
+        {
+          "now": 23,
+          "met": true
+        }
+      ],
       "record": [
         "1928. The stadium was refused its permit. This lot is zoned for apartments, shops and offices. You asked for a stadium. A park was planted, for $400. Voters decline to renew the tax, 40 to 60. It ends. The $14288 left in its fund goes to the general fund."
       ]
@@ -36,7 +66,17 @@
       "denser": 27,
       "roads": 508,
       "funds": 52431,
-      "refused": 41
+      "refused": 41,
+      "goals": [
+        {
+          "now": 860,
+          "met": false
+        },
+        {
+          "now": 21,
+          "met": true
+        }
+      ]
     },
     "loosen-preservation": {
       "population": 39900,
@@ -44,7 +84,17 @@
       "denser": 30,
       "roads": 508,
       "funds": 54513,
-      "refused": 38
+      "refused": 38,
+      "goals": [
+        {
+          "now": 4880,
+          "met": false
+        },
+        {
+          "now": 24,
+          "met": true
+        }
+      ]
     },
     "smaller-minimum-lots": {
       "changesNothing": true

@@ -22,10 +22,13 @@
         "atLeast": 22
       }
     ],
-    "proof": {
-      "paint": "D",
-      "houseLotsNearestCentre": 6
-    }
+    "proof": [
+      {
+        "paint": "D",
+        "from": "H",
+        "lots": 6
+      }
+    ]
   },
   "seed": 41,
   "opening": {

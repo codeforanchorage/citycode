@@ -6,6 +6,33 @@
   "constraint": "Built out to the water generations ago. Almost no empty land, and a protected old core.",
   "rule": "In the old port, nothing that stands may be replaced.",
   "firstTry": "Try this first: point at a ghost in the old port to see what the builders wanted there. Then look at the card Loosen preservation.",
+  "goals": {
+    "years": 15,
+    "summary": "In 15 years: room for 6,000 more people, and keep at least 20 of the 34 buildings on the row-house streets as they are.",
+    "brief": "Gullwick is built out to the water, and people still want to live here: make room for 6,000 more in 15 years. The row-house streets give the town its face: keep at least 20 of their 34 buildings as they are.",
+    "list": [
+      {
+        "name": "More people",
+        "measure": "population",
+        "gain": 6000
+      },
+      {
+        "name": "Row-house buildings as they are",
+        "measure": "standingIn:R",
+        "atLeast": 20
+      }
+    ],
+    "proof": [
+      {
+        "card": "loosen-preservation"
+      },
+      {
+        "paint": "P",
+        "from": "R",
+        "lots": 8
+      }
+    ]
+  },
   "seed": 68,
   "terrain": [
     {

@@ -1446,3 +1446,14 @@ nav li {
 #endReportForm button, #endReportForm input {
   margin: 0 6px;
 }
+
+/* The goals in the comparison of towns (CityCode): a line for each goal, met or not, and no colours */
+.compareGoal {
+  display: block;
+  font-size: 12px;
+}
+
+#compareTable td.compareGoals {
+  min-width: 170px;
+  text-align: left;
+}

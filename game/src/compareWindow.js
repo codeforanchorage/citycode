@@ -1,4 +1,5 @@
 /* Plat & Ballot. An addition to micropolisJS by Brendan Babb, November 2026.
+ * CityCode (Brendan Babb, December 2026): how each town's goals stood at its deadline.
  *
  * This code is released under the GNU GPL v3, with some additional terms.
  * Please see the files LICENSE and COPYING for details.
@@ -104,6 +105,32 @@ var difference = function(n, money) {
 };
 
 
+// A town's goals at its deadline, a line each: "More people: +12,440. Met." Nothing is coloured.
+var goalsCell = function(town, goals) {
+  var cell = $('<td class="compareGoals">');
+
+  if (!town.goals) {
+    cell.text('No goals: ' + town.name + ' is the town to try things in.');
+    return cell;
+  }
+
+  if (!goals) {
+    cell.text('Not worked out.');
+    return cell;
+  }
+
+  town.goals.list.forEach(function(goal, i) {
+    var p = goal.prefix || '';
+    var now = goals[i].now;
+    var shown = goal.gain !== undefined ? (now < 0 ? '-' : '+') + p + withCommas(now) : p + String(now);
+    $('<span class="compareGoal">').text(goal.name + ': ' + shown + '. ' + (goals[i].met ? 'Met.' : 'Not met.'))
+      .appendTo(cell);
+  });
+
+  return cell;
+};
+
+
 CompareWindow.prototype._pickCard = function(id) {
   this._cardId = id;
   this._fill();
@@ -141,13 +168,15 @@ CompareWindow.prototype._fill = function() {
   var years = this._comparisons[this._towns[0].id].years;
   $(compareNoteID).text('Each row lets the town build itself for ' + years + ' years, plays only "' + card.name +
     '", and lets the town build for ' + years + ' more with nobody at the tools. The small number is the difference ' +
-    'from the same ' + (2 * years) + ' years without the card. A toy, not a forecast.');
+    'from the same ' + (2 * years) + ' years without the card. The goals are as they stood at each town\'s deadline, ' +
+    'with this card and nothing else. A toy, not a forecast.');
 
   var head = $('<tr>');
   $('<th scope="col">').text('Town').appendTo(head);
   MEASURES.forEach(function(measure) {
     $('<th scope="col">').text(measure.heading).appendTo(head);
   });
+  $('<th scope="col">').text('Goals at the deadline').appendTo(head);
   $('<thead>').append(head).appendTo(table);
 
   var body = $('<tbody>').appendTo(table);
@@ -165,6 +194,7 @@ CompareWindow.prototype._fill = function() {
       $('<td class="compareNothing">').attr('colspan', MEASURES.length)
         .text('This card changes nothing here: no district in ' + town.name + ' has the rule it changes.')
         .appendTo(row);
+      goalsCell(town, comparison.none.goals).appendTo(row);
       row.appendTo(body);
       return;
     }
@@ -179,6 +209,7 @@ CompareWindow.prototype._fill = function() {
         .text(difference(withCard[measure.key] - without[measure.key], measure.money)).appendTo(cell);
       cell.appendTo(row);
     });
+    goalsCell(town, withCard.goals).appendTo(row);
     row.appendTo(body);
 
     // What the town record says, for the cards that keep one, and a note where the town began with the card

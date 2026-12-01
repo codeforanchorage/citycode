@@ -6,6 +6,7 @@
   "constraint": "Fast-growing lowland laced with bayous. Few rules about what goes where.",
   "rule": "Any use on any lot, to any height. Only the size of a house lot is fixed.",
   "firstTry": "Little is refused here: the whole town is one district. Play a card and see what it changes.",
+  "sandbox": "No goals and no deadline. Pelican Junction is the town to try things in: almost any building is allowed anywhere, so the builders are rarely turned away.",
   "seed": 54,
   "terrain": [
     {

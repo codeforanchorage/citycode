@@ -13,7 +13,7 @@
 //   node tools/out/compare.cjs mill       one town only
 //
 // For each town, it lets the town build itself for its opening, then lets it go on building itself for as
-// many years again with nobody at the tools: once as the town stands, and once more for each card, with only
+// many years again with nobody at the tools (noting, for a town with goals, how they stood at its deadline): once as the town stands, and once more for each card, with only
 // that card played at the start of the second stretch. A town that was founded with a card in play is run
 // with that card taken back instead. What it writes is what the game's comparison window shows.
 //
@@ -23,6 +23,7 @@
 import { foundTown, isExtra, isExtraCard, readCards, readTown, townIds } from './data.js';
 import { zoneOfCentreTile } from '../src/permits.ts';
 import * as TileValues from '../src/tileValues.ts';
+import { TownGoals } from '../src/townGoals.ts';
 
 var fs = require('fs');
 var path = require('path');
@@ -89,10 +90,21 @@ var measure = function(run) {
 var runTown = function(town, cardId) {
   var run = foundTown(town, cards);
   var record = [];
+  var goals = null;
+  var atDeadline = null;
 
   var step = function() {
     while (!run.opening.isOver()) {
-      run.opening.run(16);
+      // Up to the deadline one phase at a time, so that the goals are read when the game would read them
+      run.opening.run(goals !== null && atDeadline === null ? 1 : 16);
+
+      // How the town's goals stood at the deadline (CityCode)
+      if (goals !== null && atDeadline === null && goals.isDue()) {
+        atDeadline = goals.status().map(function(goal) {
+          return {now: goal.now, met: goal.met};
+        });
+      }
+
       run.ordinances.tick().forEach(function(news) {
         // The town record names the card, which the comparison window shows anyway
         record.push(run.simulation.getDate().year + '. ' + news.replace(cards[cardId].name + ': ', ''));
@@ -101,6 +113,12 @@ var runTown = function(town, cardId) {
   };
 
   step();
+
+  // The player's turn would begin here, and with it the clock on the town's goals
+  if (town.goals) {
+    goals = new TownGoals(town, run.simulation, run.map);
+    goals.start();
+  }
 
   if (cardId !== null) {
     if (run.ordinances.isInPlay(cardId))
@@ -113,6 +131,8 @@ var runTown = function(town, cardId) {
   step();
 
   var result = measure(run);
+  if (atDeadline !== null)
+    result.goals = atDeadline;
   if (record.length > 0)
     result.record = record;
   return result;

@@ -90,6 +90,8 @@ export interface TownData {
 
   // Optional: the town's two goals and its deadline (see townGoals.ts)
   goals?: GoalsData;
+  // Optional, for a town with no goals: what to say on the town picker instead
+  sandbox?: string;
 
   // Optional: cards that are in play when the town is founded, and the growth line that goes with them
   startingCards?: string[];
@@ -108,6 +110,16 @@ export interface GoalData {
   measure: string;
   gain?: number;
   atLeast?: number;
+  // Written before the number, e.g. "$"
+  prefix?: string;
+}
+
+export interface ProofStep {
+  tax?: number;
+  card?: string;
+  paint?: string;
+  from?: string;
+  lots?: number;
 }
 
 export interface GoalsData {
@@ -118,8 +130,11 @@ export interface GoalsData {
   // The goals in a few sentences, with the reason for them, for the Goals panel and the end report
   brief: string;
   list: GoalData[];
-  // A way to meet both goals, for the check in tools/goals.js
-  proof?: { paint: string, from?: string, houseLotsNearestCentre: number };
+  // A way to meet both goals, for the check in tools/goals.js: steps taken at the start of the turn. A step
+  // sets the tax rate ({"tax": 10}), plays or takes back a card ({"card": "draw-the-line"}), or paints the
+  // built lots of one district nearest the middle of the town as another ({"paint": "D", "from": "H",
+  // "lots": 6}).
+  proof?: ProofStep[];
 }
 
 // One rule change that a card makes

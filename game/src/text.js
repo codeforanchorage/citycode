@@ -10,7 +10,7 @@
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
  * Modified for Plat & Ballot (Brendan Babb, November 2026): added the permit messages and the ordinance tool messages; the welcome names our game.
- * Modified for CityCode (Brendan Babb, December 2026): the turn opens with the player as the planning board.
+ * Modified for CityCode (Brendan Babb, December 2026): the turn opens with the player as the planning board; how a goal stands, in a line.
  *
  */
 
@@ -91,6 +91,24 @@ var toolMessages = {
   lineUnchangedIn: 'This land is already inside the growth line.',
   lineUnchangedOut: 'This land is already outside the growth line.'
 };
+
+// How one of the town's goals stands, for the Goals panel (goal is a GoalStatus: see townGoals.ts). A goal
+// that counts what still stands says out of how many.
+var goalNumber = function(n) {
+  return Math.abs(n).toLocaleString('en-US');
+};
+
+var goalLine = function(goal) {
+  var p = goal.prefix;
+  if (goal.gain)
+    return goal.name + ': ' + (goal.now < 0 ? '\u2212' : '+') + p + goalNumber(goal.now) + ' so far. Wanted: +' +
+           p + goalNumber(goal.target) + '.';
+
+  var now = p + goalNumber(goal.now) + (goal.measure.indexOf('standingIn:') === 0 ? ' of ' + goalNumber(goal.start) : '');
+  var wanted = goal.start >= goal.target ? 'Keep at least ' : 'Wanted: at least ';
+  return goal.name + ': ' + now + '. ' + wanted + p + goalNumber(goal.target) + '.';
+};
+
 
 // Message strings
 var neutralMessages = {};
@@ -182,6 +200,7 @@ messageText[Messages.REACHED_TOWN] = 'Population has reached 2,000';
 var Text = {
   badMessages: badMessages,
   cityClass: cityClass,
+  goalLine: goalLine,
   crimeStrings: crimeStrings,
   densityStrings: densityStrings,
   gameLevel: gameLevel,

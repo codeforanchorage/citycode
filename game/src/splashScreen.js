@@ -116,7 +116,7 @@ SplashScreen.prototype.pickTown = function(id) {
   $('#splashTownName').text(town.name);
   $('#splashTownRule').text(town.archetype + '. ' + (town.constraint || ''));
   $('#splashTownZoning').text(town.rule);
-  $('#splashTownGoals').text(town.goals ? 'Your goals. ' + town.goals.summary : '');
+  $('#splashTownGoals').text(town.goals ? 'Your goals. ' + town.goals.summary : (town.sandbox || ''));
 
   $('.townButton').each(function() {
     var picked = $(this).attr('data-town') === town.id;

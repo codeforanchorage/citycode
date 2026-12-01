@@ -58,8 +58,9 @@ EndReportWindow.prototype.close = function() {
 
 
 // Who gained and who paid, from the town at the start of the player's turn and the town now. Each line names
-// people and a number; none says whether it was worth it.
-var gainsAndCosts = function(townName, startYear, start, end) {
+// people and a number; none says whether it was worth it. status is the goals as they stand; districts are
+// the town's districts, by key, for the names of the streets a goal keeps watch on.
+var gainsAndCosts = function(townName, startYear, start, end, status, districts) {
   var gained = [];
   var paid = [];
 
@@ -83,6 +84,17 @@ var gainsAndCosts = function(townName, startYear, start, end) {
     gained.push('Neighbours who chose a street of houses: there are ' + plural(-houses, 'more lot', 'more lots') +
                 ' of single houses.');
 
+  // The buildings a goal keeps watch on that no longer stand as they did
+  status.forEach(function(goal) {
+    if (goal.measure.indexOf('standingIn:') !== 0)
+      return;
+    var district = districts[goal.measure.slice('standingIn:'.length)];
+    var gone = goal.start - goal.end;
+    if (gone > 0 && district)
+      paid.push('Neighbours of ' + district.name + ': ' + number(gone) + ' of ' + number(goal.start) + ' buildings there ' +
+                (gone === 1 ? 'was' : 'were') + ' replaced or knocked down.');
+  });
+
   if (end.heldBack > 0)
     paid.push('People who would have lived or worked in what the builders wanted: the rules hold building back on ' +
               plural(end.heldBack, 'lot', 'lots') + '.');
@@ -96,6 +108,17 @@ var gainsAndCosts = function(townName, startYear, start, end) {
   else if (after > before)
     paid.push(roads);
 
+  var taxBefore = start.taxPerThousand;
+  var taxAfter = end.taxPerThousand;
+  if (taxBefore !== undefined && taxAfter > 0 && taxAfter !== taxBefore) {
+    var taxes = 'Taxpayers: the town takes $' + taxAfter + ' in taxes a year for every 1,000 residents, ' +
+                (taxAfter < taxBefore ? 'down' : 'up') + ' from $' + taxBefore + '.';
+    if (taxAfter < taxBefore)
+      gained.push(taxes);
+    else
+      paid.push(taxes);
+  }
+
   return {gained: gained, paid: paid};
 };
 
@@ -108,8 +131,8 @@ var fillList = function(id, lines) {
 };
 
 
-// goals is the town's TownGoals
-EndReportWindow.prototype.open = function(townName, goals) {
+// goals is the town's TownGoals; districts are the town's districts, by key
+EndReportWindow.prototype.open = function(townName, goals, districts) {
   this._choice = KEEP_PLAYING;
 
   var end = goals.measure();
@@ -129,13 +152,14 @@ EndReportWindow.prototype.open = function(townName, goals) {
   status.forEach(function(goal) {
     var row = $('<tr>').appendTo(table);
     $('<td>').text(goal.name).appendTo(row);
-    $('<td>').text(goal.gain ? signed(goal.target) : 'at least ' + number(goal.target)).appendTo(row);
-    $('<td>').text(number(goal.start)).appendTo(row);
-    $('<td>').text(number(goal.end) + (goal.gain ? ' (' + signed(goal.now) + ')' : '')).appendTo(row);
+    var p = goal.prefix;
+    $('<td>').text(goal.gain ? signed(goal.target) : 'at least ' + p + number(goal.target)).appendTo(row);
+    $('<td>').text(p + number(goal.start)).appendTo(row);
+    $('<td>').text(p + number(goal.end) + (goal.gain ? ' (' + signed(goal.now) + ')' : '')).appendTo(row);
     $('<td>').text(goal.met ? 'Met' : 'Not met').appendTo(row);
   });
 
-  var lines = gainsAndCosts(townName, goals.startYear, goals.atStart, end);
+  var lines = gainsAndCosts(townName, goals.startYear, goals.atStart, end, status, districts || {});
   fillList('#endReportGained', lines.gained);
   fillList('#endReportPaid', lines.paid);
 

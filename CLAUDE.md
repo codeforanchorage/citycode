@@ -67,11 +67,11 @@ The lesson: the map is shaped by rules, and the same rule plays out differently 
 
 | id | Name | Archetype | Loosely based on | Zoning character | Goals (first draft) |
 |---|---|---|---|---|---|
-| alder | Alder Bend | The Boundary | Portland | Growth line already drawn; denser building allowed inside it | Build nothing outside the line, *and* keep land values in the core under a cap |
-| redbud | Redbud Flats | The Sprawl | Oklahoma City | Almost nothing refused at the edge; thin tax base | Raise tax income per resident, *and* keep growing |
-| gullwick | Gullwick | The Old Port | Boston | Built out; preservation core where nothing may be replaced | Keep the old core standing, *and* stop the population shrinking |
-| mill | Mill Lakes | The Grid | Minneapolis | One house per lot outside downtown | Room for 3,000 more people in 15 years, *and* keep at least 22 of its 30 lots of single houses (tuned; see below) |
-| pelican | Pelican Junction | The Sandbox | Houston | Any lot, any density; the control case with few refusals | Keep growing fast, *and* keep flood losses under a cap (to confirm in play-testing) |
+| alder | Alder Bend | The Boundary | Portland | Growth line already drawn; denser building allowed inside it | Room for 6,000 more people in 15 years, *and* keep at least 14 of Main Street's 17 buildings as they are |
+| redbud | Redbud Flats | The Sprawl | Oklahoma City | Almost nothing refused at the edge; thin tax base | At least $50 of taxes a year for every 1,000 residents, *and* room for 3,000 more people, in 15 years |
+| gullwick | Gullwick | The Old Port | Boston | Built out; preservation core where nothing may be replaced | Room for 6,000 more people in 15 years, *and* keep at least 20 of the 34 buildings on the row-house streets as they are |
+| mill | Mill Lakes | The Grid | Minneapolis | One house per lot outside downtown | Room for 3,000 more people in 15 years, *and* keep at least 22 of its 30 lots of single houses |
+| pelican | Pelican Junction | The Sandbox | Houston | Any lot, any density; the control case with few refusals | None: the sandbox, with no deadline (see below) |
 
 ## Ordinance cards (first set)
 
@@ -118,7 +118,7 @@ A one-page prototype built before this project, for the earlier permit-denial de
 
 Built under the earlier design and kept: the fork and static build, the district data and `checkPermit`, the self-building opening, the Zones view, the ordinance cards, all five towns, the comparison view, GitHub Pages and DreamHost publishing, and the How to play page.
 
-Done under this design: steps 1 to 4 below. Growth refusals are logged as ghosts (`zoning.ts`, `ghostsView.js`). The player paints districts (`districtTool.js`) in place of the tools that zoned homes, shops and industry, and the player's permit counter is gone. The town planner keeps platting lots after the opening (`Opening.follow`), reading each lot's district afresh. Rule editing beyond painting and cards is not built: see step 3. Mill Lakes has goals (`goals` in its town file, `townGoals.ts`): the brief on the town picker, the Goals panel, and the end report at the deadline (`endReportWindow.js`), with "Try this town again". `node tools/out/goals.cjs all` (part of `npm run check`) proves each town with goals is possible but tight. The How to play page still describes the earlier design.
+Done under this design: steps 1 to 4 and 6 below. Growth refusals are logged as ghosts (`zoning.ts`, `ghostsView.js`). The player paints districts (`districtTool.js`) in place of the tools that zoned homes, shops and industry, and the player's permit counter is gone. The town planner keeps platting lots after the opening (`Opening.follow`), reading each lot's district afresh. Rule editing beyond painting and cards is not built: see step 3. Four towns have goals (`goals` in each town file, `townGoals.ts`): a line on the town picker, the Goals panel, and the end report at the deadline (`endReportWindow.js`), with "Try this town again". `node tools/out/goals.cjs all` (part of `npm run check`) proves each town's goals are possible but tight: doing nothing and every single card fail, the town file's `proof` steps succeed, and leaving out any one step fails. The comparison view shows each town's goals at its deadline. `tools/explore.js` prints what many ways of playing do to every measure, for finding and tuning goals. The How to play page still describes the earlier design.
 
 ## Suggested order
 
@@ -126,8 +126,12 @@ Done under this design: steps 1 to 4 below. Growth refusals are logged as ghosts
 2. **Draw the ghost layer** from that log, with the Ghosts toggle and the proposed/built/held-back count.
 3. **Rules-only tools:** turn the zone tools into district painting, keep public works, and remove the player's private building tools and the permit counter. (Done.) Editing a district's rules directly is held back until Brendan decides: free editing would do what the cards do, with no one gaining or paying, and make the goals easy. If built, it should be limited by the town file, for example a range of density per district.
 4. **Goals for Mill Lakes:** brief, deadline and end report; tune until both goals are possible but tight. (Done.) Road upkeep per resident was tried as the second goal and dropped: density adds people without adding streets, so every card lowered road upkeep and grew the town, and one card met both goals. Keeping lots of single houses pulls against growth instead. Measured over 15 years: doing nothing loses about 2,900 people; either zoning card alone adds 11,000 to 12,000 but leaves 11 to 17 lots of houses; painting about 5 to 12 house lots near downtown as Downtown meets both. Road upkeep per 1,000 residents is still shown in the end report.
-5. **Check with Brendan** before going further.
-6. Goals and tuning for the other four towns; update the comparison view to show goal results.
+5. **Check with Brendan** before going further. (Done: Brendan chose houses against growth for Mill Lakes.)
+6. Goals and tuning for the other four towns; update the comparison view to show goal results. (Done.) Most first-draft goals did not hold up in the engine, and Brendan chose these instead:
+   - **Alder Bend:** taking the line back does not grow the town (+1,760 people against +3,980 for doing nothing) and core land values barely move, so the pressure is inside the line: growth against Main Street. Painting about 8 house lots as Downtown meets both.
+   - **Redbud Flats:** the draft held. The lever is the tax rate in the Budget window: raising it lifts taxes per resident and slows growth; a density card brings growth back. The proof sets the tax to 10% and plays End one-house-per-lot.
+   - **Gullwick:** the town was not shrinking and Loosen preservation left the old port standing, so the pressure is on the row-house streets. Loosen preservation and painting about 8 row-house lots as the old port meets both.
+   - **Pelican Junction:** no card or painting changes much there, and floods are random disasters, so it is the sandbox: no goals, no deadline, said on the town picker (`sandbox` in its town file). A floodway district to paint was the other option, if it ever needs goals.
 7. **Rename to CityCode** everywhere: page title, headings, README, About page, How to play, credits, `LICENSE-NOTES.md`, workflow comments, and screenshots in `docs/`. Renaming the GitHub repository and the published web address is Brendan's call; ask first.
 
 ## Conventions

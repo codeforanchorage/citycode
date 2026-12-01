@@ -8,7 +8,17 @@
     "denser": 27,
     "roads": 536,
     "funds": 44041,
-    "refused": 30
+    "refused": 30,
+    "goals": [
+      {
+        "now": 3980,
+        "met": false
+      },
+      {
+        "now": 15,
+        "met": true
+      }
+    ]
   },
   "cards": {
     "draw-the-line": {
@@ -18,6 +28,16 @@
       "roads": 642,
       "funds": 44483,
       "refused": 41,
+      "goals": [
+        {
+          "now": 1760,
+          "met": false
+        },
+        {
+          "now": 11,
+          "met": false
+        }
+      ],
       "takenBack": true
     },
     "a-penny-for-projects": {
@@ -27,6 +47,16 @@
       "roads": 582,
       "funds": 59076,
       "refused": 29,
+      "goals": [
+        {
+          "now": -6180,
+          "met": false
+        },
+        {
+          "now": 10,
+          "met": false
+        }
+      ],
       "record": [
         "1928. The stadium opens, with a park beside it, paid for in cash: $5400. Voters renew the tax, 52 to 48. It collects for another 8 years.",
         "1936. A stadium already stands on the site, so this round of money was for parks. A park was planted, for $50. Voters decline to renew the tax, 46 to 54. It ends. The $19440 left in its fund goes to the general fund."
@@ -38,7 +68,17 @@
       "denser": 28,
       "roads": 536,
       "funds": 52067,
-      "refused": 27
+      "refused": 27,
+      "goals": [
+        {
+          "now": 13000,
+          "met": true
+        },
+        {
+          "now": 4,
+          "met": false
+        }
+      ]
     },
     "loosen-preservation": {
       "changesNothing": true

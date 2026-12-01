@@ -6,6 +6,32 @@
   "constraint": "Flat land in every direction, spread thin, with a small tax base to maintain it.",
   "rule": "Nothing stops the next subdivision.",
   "firstTry": "Try this first: paint some Open range near downtown as Old neighbourhoods, and watch what the builders put up.",
+  "goals": {
+    "years": 15,
+    "summary": "In 15 years: taxes of at least $50 a year for every 1,000 residents, and room for 3,000 more people.",
+    "brief": "Redbud Flats spreads thin, and its taxes barely keep up its roads. In 15 years, bring in at least $50 a year in taxes for every 1,000 residents (about $43 now), and keep growing: room for 3,000 more people. The tax rate is set in the Budget window.",
+    "list": [
+      {
+        "name": "Taxes for every 1,000 residents",
+        "measure": "taxPerThousand",
+        "atLeast": 50,
+        "prefix": "$"
+      },
+      {
+        "name": "More people",
+        "measure": "population",
+        "gain": 3000
+      }
+    ],
+    "proof": [
+      {
+        "tax": 10
+      },
+      {
+        "card": "end-one-house-per-lot"
+      }
+    ]
+  },
   "seed": 38,
   "terrain": [
     {

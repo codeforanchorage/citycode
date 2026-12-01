@@ -76,7 +76,7 @@ Opening.prototype._report = function() {
 
   var refused = this._zoning.refusedGrowthLots;
   if (refused > this._refusedAtLastReport)
-    sentences.push('Builders have now been refused taller buildings on ' + count(refused, 'lot', 'lots') + '.');
+    sentences.push('Builders have now been refused permits on ' + count(refused, 'lot', 'lots') + '.');
   this._refusedAtLastReport = refused;
 
   this.news = sentences.join(' ');

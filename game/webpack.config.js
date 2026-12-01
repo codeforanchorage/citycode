@@ -12,7 +12,7 @@ import webpack from 'webpack';
 // PLAT_EXTRAS=0 in the environment leaves them out even then (see src/towns.js); so does `--env extras=0`, which
 // works in any shell. A build made with PLAT_SITE_URL set to the address the site will be published at gives the page a
 // link preview picture, which has to be named by its full address. The built site is made to sit on a plain static host: every file name in it is lowercase, it holds
-// a .nojekyll file for GitHub Pages, and the build no longer needs a branch called main, or git at all.
+// a .nojekyll file for GitHub Pages, and the build no longer needs a branch called main, or git at all. The How to play page (howto.html) is built like the About page.
 
 // Workaround now this is a module...
 import { fileURLToPath } from 'url';
@@ -109,6 +109,16 @@ function injectBuildIdIntoAbout(gitHash) {
   });
 }
 
+function injectBuildIdIntoHowTo(gitHash) {
+  return new HtmlWebpackPlugin({
+    gitHash,
+    inject: false,
+    hash: true,
+    template: './howto.html',
+    filename: 'howto.html'
+  });
+}
+
 function injectBuildIdIntoNameLicense(gitHash) {
   return new HtmlWebpackPlugin({
     gitHash,
@@ -190,6 +200,7 @@ function commonOptions(env) {
       addNoJekyllFile(),
       injectBundleIntoHTML(buildId),
       injectBuildIdIntoAbout(buildId),
+      injectBuildIdIntoHowTo(buildId),
       injectBuildIdIntoNameLicense(buildId),
     ],
   };

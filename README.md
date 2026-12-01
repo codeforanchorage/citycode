@@ -44,7 +44,7 @@ Working now, in five towns:
 | Town | Archetype | Its zoning |
 |---|---|---|
 | Alder Bend | The Boundary | Founded with a growth line already drawn: nothing new outside it, one step denser inside. The card "Draw the line" is in play from the start and can be taken back |
-| Redbud Flats | The Sprawl | Houses, shops and workshops almost anywhere at the edge, up to mid-rise. The town leaps over open land as it grows, so it has more road to keep up for each resident |
+| Redbud Flats | The Sprawl | Houses, shops and workshops almost anywhere at the edge, to any height. The town leaps over open land as it grows, so it has more road to keep up for each resident |
 | Gullwick | The Old Port | An island, nearly built out. In the old port at its centre nothing that stands may be replaced. That rule begins when the player's turn does, so the port is built first and then protected |
 | Mill Lakes | The Grid | One house per lot outside downtown |
 | Pelican Junction | The Sandbox | One district: any lot, any use, any height. The control case, with almost no refusals |
@@ -100,6 +100,7 @@ Other commands, all run from `game/`:
 | Path | What is in it |
 |---|---|
 | `game/` | The game: micropolisJS plus our changes |
+| `game/howto.html` | The How to play page, linked from the game's header. Its screenshots are in `game/images/howto/`, taken from a build without extras |
 | `game/data/towns/` | One file per town: its terrain, its districts and their rules, the district map, and the plan for its opening. |
 | `game/data/compare/` | What `npm run compare` worked out, one file per town |
 | `game/data/cards/` | One file per ordinance card: its words, and the rule changes it makes |

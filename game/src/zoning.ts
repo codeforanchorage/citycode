@@ -210,7 +210,8 @@ export class TownZoning {
   // How many lots the engine has wanted to build up, and been refused
   public refusedGrowthLots = 0;
 
-  private readonly refusedGrowth: { [lot: string]: boolean } = {};
+  // For each such lot, the few words that name the rule which refused it. Empty if nobody recorded them
+  private readonly refusedGrowth: { [lot: string]: string } = {};
   private readonly keys: string[];
   private readonly grid: number[];
 
@@ -325,17 +326,38 @@ export class TownZoning {
   }
 
   // The lots where the town's own growth has been refused, for saving with a game
-  public getRefusedGrowth(): string[] {
-    return Object.keys(this.refusedGrowth);
+  public getRefusedGrowth(): { [lot: string]: string } {
+    return { ...this.refusedGrowth };
   }
 
-  public setRefusedGrowth(lots: string[]): void {
-    for (const lot of lots) {
-      if (!this.refusedGrowth[lot]) {
-        this.refusedGrowth[lot] = true;
+  // Takes what getRefusedGrowth gave. An older saved game kept a plain list of lots, with no reasons
+  public setRefusedGrowth(lots: string[] | { [lot: string]: string }): void {
+    const reasons: { [lot: string]: string } = {};
+    if (Array.isArray(lots)) {
+      lots.forEach((lot) => reasons[lot] = "");
+    } else {
+      Object.keys(lots).forEach((lot) => reasons[lot] = typeof lots[lot] === "string" ? lots[lot] : "");
+    }
+
+    for (const lot of Object.keys(reasons)) {
+      if (!this.refusedGrowth.hasOwnProperty(lot)) {
+        this.refusedGrowth[lot] = reasons[lot];
         this.refusedGrowthLots++;
       }
     }
+  }
+
+  // How many lots the town's own growth was refused on for each reason, by the few words that name it
+  public refusedGrowthReasons(): { [reason: string]: number } {
+    const counts: { [reason: string]: number } = {};
+    for (const lot of Object.keys(this.refusedGrowth)) {
+      const reason = this.refusedGrowth[lot];
+      if (reason !== "") {
+        counts[reason] = (counts[reason] || 0) + 1;
+      }
+    }
+
+    return counts;
   }
 
   public districtKeyAt(x: number, y: number): string | null {
@@ -364,11 +386,12 @@ export class TownZoning {
     return id !== undefined && this.cards.hasOwnProperty(id) ? this.cards[id] : null;
   }
 
-  // Records that the town's own growth was refused a permit on the lot centred on (x, y)
-  public noteRefusedGrowth(x: number, y: number): void {
+  // Records that the town's own growth was refused a permit on the lot centred on (x, y), and why. A lot
+  // is counted once, under the first rule that refused it
+  public noteRefusedGrowth(x: number, y: number, reason: string | null = null): void {
     const lot = x + "," + y;
-    if (!this.refusedGrowth[lot]) {
-      this.refusedGrowth[lot] = true;
+    if (!this.refusedGrowth.hasOwnProperty(lot)) {
+      this.refusedGrowth[lot] = reason === null ? "" : reason;
       this.refusedGrowthLots++;
     }
   }

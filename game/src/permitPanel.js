@@ -71,8 +71,25 @@ PermitPanel.prototype.setGrowthRefused = function(lots) {
   this._growthRefused = lots;
 
   var text = lots === 0 ? 'The town\'s own builders have not been refused yet.' :
-    'The town\'s own builders were refused permits on ' + lots + (lots === 1 ? ' lot.' : ' lots.');
+    'The town\'s own builders were refused permits on ' + lots + (lots === 1 ? ' lot' : ' lots') + ':';
   $('#permitsGrowth').text(text);
+
+  // By reason, as the player's own denials are, so that the number says which rule did the refusing
+  var list = $('#permitsGrowthReasons').empty();
+  var reasons = this._zoning.refusedGrowthReasons();
+  var named = 0;
+  Object.keys(reasons).sort(function(a, b) {
+    return (reasons[b] - reasons[a]) || (a < b ? -1 : 1);
+  }).forEach(function(reason) {
+    named += reasons[reason];
+    $('<li>').text(reasons[reason] + ' × ' + reason).appendTo(list);
+  });
+
+  // A game saved by an older version of the game kept the lots and not the reasons
+  if (lots > named && named > 0)
+    $('<li>').text((lots - named) + ' × Reason not recorded').appendTo(list);
+  else if (lots > 0 && named === 0)
+    $('#permitsGrowth').text(text.slice(0, -1) + '.');
 };
 
 

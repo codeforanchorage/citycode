@@ -9,6 +9,9 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
+ * Modified for Plat & Ballot (Brendan Babb, November 2026): when the ground is not clear, the tool notes the
+ * tiles it would have built on, so that the permit office can still say whether the zoning allows the building.
+ *
  */
 
 import { ConnectingTool } from './connectingTool.js';
@@ -48,6 +51,20 @@ BuildingTool.prototype.putBuilding = function(leftX, topY) {
       baseTile++;
     }
   }
+};
+
+
+// Every tile the building would cover, as {x, y, value}: the same list that a permit check is given
+BuildingTool.prototype.siteTiles = function(leftX, topY) {
+  var tiles = [];
+  var baseTile = this.centreTile - this.size - 1;
+
+  for (var dy = 0; dy < this.size; dy++) {
+    for (var dx = 0; dx < this.size; dx++)
+      tiles.push({x: leftX + dx, y: topY + dy, value: baseTile++});
+  }
+
+  return tiles;
 };
 
 
@@ -97,7 +114,12 @@ BuildingTool.prototype.buildBuilding = function(x, y) {
   x--;
   y--;
 
+  this.blockedSite = null;
+
   var prepareResult = this.prepareBuildingSite(x, y);
+  if (prepareResult === this.TOOLRESULT_NEEDS_BULLDOZE)
+    this.blockedSite = this.siteTiles(x, y);
+
   if (prepareResult !== this.TOOLRESULT_OK)
     return prepareResult;
 

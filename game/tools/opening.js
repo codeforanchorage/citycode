@@ -121,6 +121,7 @@ var run = function(batch, quiet) {
     lots: opening.lots().length,
     population: simulation.evaluation.cityPop,
     refused: map.zoning.refusedGrowthLots,
+    refusedWhy: map.zoning.refusedGrowthReasons(),
     unpowered: unpowered,
     violations: violations,
     year: simulation.getDate().year
@@ -142,7 +143,10 @@ var checkTown = function(id, quiet) {
     console.log('  ' + first.counts[key] + ' x ' + key);
   });
   console.log('  Zones without power: ' + first.unpowered.length + ' ' + first.unpowered.join(' '));
-  console.log('  Lots where the engine was refused taller buildings: ' + first.refused);
+  console.log('  Lots where the town\'s own builders were refused: ' + first.refused);
+  Object.keys(first.refusedWhy).sort().forEach(function(reason) {
+    console.log('    ' + first.refusedWhy[reason] + ' x ' + reason);
+  });
   console.log('  Zones the zoning forbids: ' + first.violations.length);
 
   var second = run(1000, true);

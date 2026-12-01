@@ -228,10 +228,16 @@ describe("Redbud Flats", () => {
     const EDGE = { x: 100, y: 20 };
 
     for (const use of ["residential", "commercial", "industrial"]) {
-      expect(checkPermit(town, EDGE, { use, density: 2 }).ok).toBe(true);
+      expect(checkPermit(town, EDGE, { use, density: 3 }).ok).toBe(true);
     }
+  });
 
-    expect(checkPermit(town, EDGE, { use: "residential", density: 3 }).ok).toBe(false);
+  it("should still hold its old neighbourhoods to houses", () => {
+    const town = zoning("redbud");
+    const OLD = { x: 62, y: 38 };
+
+    expect(checkPermit(town, OLD, { use: "residential", density: 1 }).ok).toBe(true);
+    expect(checkPermit(town, OLD, { use: "residential", density: 2 }).ok).toBe(false);
   });
 });
 

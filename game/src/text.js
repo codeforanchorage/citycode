@@ -68,13 +68,13 @@ var toolMessages = {
   // A click that changed nothing, for a reason that has nothing to do with the zoning
   nothingDone: 'NOTHING DONE. That tool cannot be used on this spot. No permit was asked for.',
   nothingToClear: 'NOTHING DONE. There is nothing to clear on this spot.',
-  nothingNeedsClearing: 'NOTHING DONE. This spot is not clear ground: there is water or something else in the way. No permit was asked for.',
+  nothingNeedsClearing: 'NOTHING DONE. The zoning would allow that here, but the ground is not clear: there is water or something built in the way. Bulldoze it first.',
   nothingNoLot: 'NOTHING DONE. A single house needs an empty lot on a block laid out with the Houses tool. No permit was asked for.',
   nothingNoMoney: 'NOTHING DONE. The town cannot afford that.',
   // firstTry is the town's own suggestion for a first build, one that shows the player its zoning at work
   openingOver: function(year, firstTry) {
     return 'YOUR TURN. It is ' + year + '. ' + (firstTry || 'Pick a tool and click the map.') +
-      ' Every build needs a permit.';
+      ' Every build needs a permit. The arrow keys move the map.';
   },
   openingRunning: function(townName, year, lastYear, news) {
     return 'WATCH IT BUILD. ' + townName + ', ' + year + '. Your turn comes in ' + lastYear + '. ' + news;

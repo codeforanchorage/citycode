@@ -114,7 +114,7 @@
     "O": {
       "name": "Open range",
       "colour": "#ffe95c",
-      "zonedFor": "homes, shops and workshops, up to mid-rise",
+      "zonedFor": "homes, shops and workshops of any height",
       "allows": [
         "residential",
         "commercial",
@@ -125,7 +125,7 @@
         "park",
         "civic"
       ],
-      "maxDensity": 2,
+      "maxDensity": 3,
       "replaceExisting": true,
       "newBuilding": true
     },

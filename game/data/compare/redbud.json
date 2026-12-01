@@ -3,41 +3,41 @@
   "name": "Redbud Flats",
   "years": 20,
   "none": {
-    "population": 25700,
-    "lots": 97,
-    "denser": 8,
-    "roads": 632,
-    "funds": 27466,
-    "refused": 51
+    "population": 27040,
+    "lots": 80,
+    "denser": 10,
+    "roads": 587,
+    "funds": 32156,
+    "refused": 18
   },
   "cards": {
     "draw-the-line": {
-      "population": 39460,
-      "lots": 107,
-      "denser": 33,
-      "roads": 617,
-      "funds": 36814,
-      "refused": 46
+      "population": 36480,
+      "lots": 94,
+      "denser": 27,
+      "roads": 571,
+      "funds": 38707,
+      "refused": 20
     },
     "a-penny-for-projects": {
-      "population": 26580,
-      "lots": 93,
-      "denser": 8,
-      "roads": 606,
-      "funds": 27433,
-      "refused": 43,
+      "population": 24260,
+      "lots": 77,
+      "denser": 10,
+      "roads": 581,
+      "funds": 35463,
+      "refused": 18,
       "record": [
-        "1928. The stadium opens, with a park beside it, paid for in cash: $5375. Voters renew the tax, 58 to 42. It collects for another 8 years.",
-        "1936. A stadium already stands on the site, so this round of money was for parks. Nothing was built. Voters decline to renew the tax, 44 to 56. It ends. The $6109 left in its fund goes to the general fund."
+        "1928. The stadium opens, with a park beside it, paid for in cash: $5405. Voters renew the tax, 54 to 46. It collects for another 8 years.",
+        "1936. A stadium already stands on the site, so this round of money was for parks. A park was planted, for $280. Voters decline to renew the tax, 44 to 56. It ends. The $9287 left in its fund goes to the general fund."
       ]
     },
     "end-one-house-per-lot": {
-      "population": 41740,
-      "lots": 112,
-      "denser": 32,
-      "roads": 684,
-      "funds": 34781,
-      "refused": 60
+      "population": 36280,
+      "lots": 92,
+      "denser": 27,
+      "roads": 626,
+      "funds": 37079,
+      "refused": 19
     },
     "loosen-preservation": {
       "changesNothing": true

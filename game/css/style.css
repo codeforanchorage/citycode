@@ -963,7 +963,7 @@ nav li {
   padding: 0;
 }
 
-#permitReasons li {
+#permitReasons li, #permitsGrowthReasons li {
   padding-left: 12px;
 }
 
@@ -1031,6 +1031,7 @@ nav li {
   max-height: calc(100vh - 470px);
   min-height: 150px;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .ordinanceTool:disabled {

@@ -10,13 +10,15 @@
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
  * Modified for Plat & Ballot (Brendan Babb, November 2026): every tool asks for a permit before it changes the map.
+ * A building that the zoning forbids is refused its permit even where the ground is not clear, so that a click on
+ * a lot that is built on already still gets the permit office's answer.
  *
  */
 
 import { MiscUtils } from './miscUtils.js';
 import { checkTool } from './permits.ts';
 import { TileUtils } from './tileUtils.js';
-import { DIRT, HBRIDGE, LASTTINYEXP, TINYEXP } from "./tileValues.ts";
+import { DIRT, HBRIDGE, LASTTINYEXP, TINYEXP, WATER_HIGH, WATER_LOW } from "./tileValues.ts";
 import { WorldEffects } from './worldEffects.js';
 
 var init = function(cost, map, shouldAutoBulldoze, isDraggable) {
@@ -25,6 +27,7 @@ var init = function(cost, map, shouldAutoBulldoze, isDraggable) {
   this.result = null;
   this.permit = null;
   this.permitRequest = null;
+  this.blockedSite = null;
   this.isDraggable = isDraggable;
   this._shouldAutoBulldoze = shouldAutoBulldoze;
   this._map = map;
@@ -66,6 +69,24 @@ var apply = function(budget) {
 
 var modifyIfEnoughFunding = function(budget) {
   this.permit = null;
+
+  // The ground is not clear, so nothing can be built yet. Ask the permit office all the same: if the zoning
+  // forbids the building, that is the answer the player gets, and clearing the lot would not have helped.
+  // Open water is left out, as a district's rules mean nothing there until someone fills it in.
+  if (this.result === this.TOOLRESULT_NEEDS_BULLDOZE && this.permitRequest !== null && this.blockedSite) {
+    var map = this._map;
+    var land = this.blockedSite.filter(function(tile) {
+      var value = map.getTileValue(tile.x, tile.y);
+      return value < WATER_LOW || value > WATER_HIGH;
+    });
+
+    var permit = checkTool(map, this.permitRequest, land);
+    if (!permit.ok) {
+      this.permit = permit;
+      this.result = this.TOOLRESULT_PERMIT_DENIED;
+    }
+  }
+  this.blockedSite = null;
 
   if (this.result !== this.TOOLRESULT_OK) {
     this.clear();

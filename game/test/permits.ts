@@ -242,6 +242,20 @@ describe("lot size", () => {
     expect(town.refusedGrowthLots).toBe(0);
     expect(checkHouse(blockWith(town, 4), 11, 11, 10, 10).ok).toBe(false);
     expect(town.refusedGrowthLots).toBe(1);
+    expect(town.refusedGrowthReasons()).toEqual({ "Lot size: Test": 1 });
+  });
+
+  it("should count a lot once, and take back what it saved, with or without reasons", () => {
+    const town = townWithLots();
+    town.noteRefusedGrowth(1, 1, "Zoned for houses only");
+    town.noteRefusedGrowth(1, 1, "Lot size: Lots");
+    expect(town.refusedGrowthLots).toBe(1);
+
+    const loaded = townWithLots();
+    loaded.setRefusedGrowth(town.getRefusedGrowth());
+    loaded.setRefusedGrowth(["1,1", "2,2"]);
+    expect(loaded.refusedGrowthLots).toBe(2);
+    expect(loaded.refusedGrowthReasons()).toEqual({ "Zoned for houses only": 1 });
   });
 });
 

@@ -11,7 +11,7 @@
  *
  * Modified for Plat & Ballot (Brendan Babb, November 2026): a game belongs to a town, whose zoning is attached to the map; permit results are shown to the player;
  * a new game opens with the town building itself while the player's tools are locked; the Zones view and
- * the permit panel; the ordinance cards, their window and their tools; the comparison of towns.
+ * the permit panel; the ordinance cards, their window and their tools; the comparison of towns; the view opens on the middle of the town.
  *
  */
 
@@ -98,6 +98,10 @@ function Game(gameMap, tileSet, snowTileSet, spriteSheet, difficulty, name, town
   // Note: must init canvas before inputStatus
   this.gameCanvas = new GameCanvas('canvasContainer');
   this.gameCanvas.init(this.gameMap, this.tileSet, spriteSheet);
+
+  // Open the view on the middle of the town, which is not always the middle of the map
+  if (town.opening && town.opening.centre)
+    this.gameCanvas.centreOn(town.opening.centre[0], town.opening.centre[1]);
   this.inputStatus = new InputStatus(this.gameMap, tileSet.tileWidth);
   addOrdinanceTools(this.inputStatus.gameTools, this.ordinances);
 

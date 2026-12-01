@@ -1377,3 +1377,72 @@ nav li {
     font-size: 12px;
   }
 }
+
+/* The town's goals (CityCode, December 2026). Nothing here is coloured by result: a goal is met or it is not. */
+#goalsPanel {
+  border-bottom: 1px solid black;
+  margin-bottom: 6px;
+  padding-bottom: 4px;
+}
+
+#goalsList li {
+  margin-top: 3px;
+}
+
+#splashTownGoals {
+  text-align: center;
+  margin: 2px 0;
+  font-weight: 600;
+}
+
+/* Room on the town picker for a line of goals (CityCode) */
+#splash {
+  height: 525px;
+}
+
+#splashTowns, #splashContainer, #splashButtonContainer {
+  top: 205px;
+}
+
+#endReportWindow {
+  width: 640px;
+  max-width: calc(100% - 40px);
+  max-height: calc(100% - 40px);
+  overflow-y: auto;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+#endReportHeader {
+  background-color: black;
+}
+
+#endReportGoals {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 8px 0;
+}
+
+#endReportGoals th, #endReportGoals td {
+  border: 1px solid black;
+  padding: 4px 6px;
+  text-align: left;
+}
+
+#endReportWindow h3 {
+  margin: 10px 0 2px 0;
+  font-size: 14px;
+}
+
+#endReportWindow ul {
+  margin: 2px 0;
+  padding-left: 18px;
+}
+
+.endReportToy {
+  font-style: italic;
+}
+
+#endReportForm button, #endReportForm input {
+  margin: 0 6px;
+}

@@ -16,7 +16,7 @@
     "preview": "node tools/preview.js",
     "watch": "webpack --watch --mode development",
     "test": "jest",
-    "check": "webpack --config tools/webpack.headless.config.js && node tools/out/growth.cjs 30 && node tools/out/opening.cjs all && node tools/out/cards.cjs mill && node tools/out/compare.cjs verify",
+    "check": "webpack --config tools/webpack.headless.config.js && node tools/out/growth.cjs 30 && node tools/out/opening.cjs all && node tools/out/cards.cjs mill && node tools/out/goals.cjs all && node tools/out/compare.cjs verify",
     "icon": "node tools/icon.js",
     "compare": "webpack --config tools/webpack.headless.config.js && node tools/out/compare.cjs",
     "test:watch": "jest --watch",

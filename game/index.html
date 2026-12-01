@@ -15,7 +15,8 @@
  * Modified for Plat & Ballot (Brendan Babb, November 2026). Plat & Ballot is a modified version of
  * micropolisJS; this page is not the original.
  * Modified for CityCode (Brendan Babb, December 2026): the Ghosts switch and count; district tools in place
- * of the tools that zone homes, shops and industry; no count of the player's permits.
+ * of the tools that zone homes, shops and industry; no count of the player's permits;
+ * the town's goals, its brief on the town picker, and the end report.
  *
  * -->
 
@@ -64,6 +65,7 @@
           <h2 id="splashTownName" class="chunk alignCenter">Welcome!</h2>
           <p id="splashTownRule"></p>
           <p id="splashTownZoning"></p>
+          <p id="splashTownGoals"></p>
           <div id="splashTowns"></div>
           <div id="splashContainer"></div>
           <div id="splashButtonContainer">
@@ -146,6 +148,11 @@
           </div>
         </div>
         <div id="permitPanel" class="controlShadow mintcream z1 initialHidden rightedge open">
+          <div id="goalsPanel" class="hidden">
+            <h2 class="chunk alignCenter">Goals</h2>
+            <p id="goalsDeadline"></p>
+            <ul id="goalsList"></ul>
+          </div>
           <h2 class="chunk alignCenter">Rules</h2>
           <button id="cardsRequest" class="miscButton">Ordinance cards</button>
           <button id="zonesToggle" class="miscButton" aria-pressed="false">Show zones</button>
@@ -382,6 +389,24 @@
           <p id="cardsUpkeep"></p>
           <form id="cardsForm" class="alignCenter margin10">
             <input type="submit" id="cardsOK" class="cancel width140" value="Back to the map">
+          </form>
+        </div>
+      </div>
+      <div class="hidden modal shadow" id="endReportWindow">
+        <header id="endReportHeader" class="endReportHeader white padding10 chunk alignCenter">
+           The deadline
+        </header>
+        <div id="endReportContainer" class="padding10 open">
+          <p id="endReportSummary"></p>
+          <table id="endReportGoals"></table>
+          <h3>Who gained</h3>
+          <ul id="endReportGained"></ul>
+          <h3>Who paid</h3>
+          <ul id="endReportPaid"></ul>
+          <p class="endReportToy">A toy, not a forecast. The town is made up, and so are its numbers.</p>
+          <form id="endReportForm" class="alignCenter margin10">
+            <button type="button" id="endReportAgain" class="cancel width140">Try this town again</button>
+            <input type="submit" id="endReportOK" class="cancel width140" value="Keep playing">
           </form>
         </div>
       </div>

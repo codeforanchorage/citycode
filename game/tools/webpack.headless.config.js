@@ -25,6 +25,7 @@ export default {
     opening: path.resolve(here, 'opening.js'),
     cards: path.resolve(here, 'cards.js'),
     compare: path.resolve(here, 'compare.js'),
+    goals: path.resolve(here, 'goals.js'),
   },
   resolve: {
     extensions: ['.ts', '.tsx', '.js'],

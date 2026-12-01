@@ -88,6 +88,9 @@ export interface TownData {
   // Optional: the town's own terrain, painted over what the map generator makes (see mapGenerator.js)
   terrain?: Array<DistrictShape & { paint: string }>;
 
+  // Optional: the town's two goals and its deadline (see townGoals.ts)
+  goals?: GoalsData;
+
   // Optional: cards that are in play when the town is founded, and the growth line that goes with them
   startingCards?: string[];
   growthLine?: DistrictShape[];
@@ -96,6 +99,27 @@ export interface TownData {
     default: string;
     shapes: DistrictShape[];
   };
+}
+
+// One of a town's goals. It names a measure (see townGoals.ts) and either a gain over the start of the player's
+// turn or a floor.
+export interface GoalData {
+  name: string;
+  measure: string;
+  gain?: number;
+  atLeast?: number;
+}
+
+export interface GoalsData {
+  // Game years from the start of the player's turn to the deadline
+  years: number;
+  // The goals in one line, for the town picker
+  summary: string;
+  // The goals in a few sentences, with the reason for them, for the Goals panel and the end report
+  brief: string;
+  list: GoalData[];
+  // A way to meet both goals, for the check in tools/goals.js
+  proof?: { paint: string, from?: string, houseLotsNearestCentre: number };
 }
 
 // One rule change that a card makes

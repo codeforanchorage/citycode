@@ -13,7 +13,8 @@
  * a new game opens with the town building itself while the player's tools are locked; the Zones view and
  * the permit panel; the ordinance cards, their window and their tools; the comparison of towns; the view opens on the middle of the town.
  * Modified for CityCode (Brendan Babb, December 2026): the Ghosts view, and the year that the zoning's ghosts are dated by;
- * the district tools; the town's builders carry on platting lots after the opening; no count of the player's permits.
+ * the district tools; the town's builders carry on platting lots after the opening; no count of the player's permits;
+ * the town's goals, shown in the panel, and the end report at the deadline.
  *
  */
 
@@ -27,6 +28,7 @@ import { Config } from './config.js';
 import { CongratsWindow } from './congratsWindow.js';
 import { DebugWindow } from './debugWindow.js';
 import { DisasterWindow } from './disasterWindow.js';
+import { EndReportWindow, END_REPORT_CLOSED, TRY_AGAIN } from './endReportWindow.js';
 import { EvaluationWindow } from './evaluationWindow.js';
 import { GameCanvas } from './gameCanvas.js';
 import { GameMap } from './gameMap.js';
@@ -52,6 +54,7 @@ import { Simulation } from './simulation.js';
 import { Storage } from './storage.js';
 import { Text } from './text.js';
 import { TouchWarnWindow } from './touchWarnWindow.js';
+import { TownGoals } from './townGoals.ts';
 import { Towns } from './towns.js';
 import { ZonesView } from './zonesView.js';
 
@@ -273,6 +276,14 @@ function Game(gameMap, tileSet, snowTileSet, spriteSheet, difficulty, name, town
   this.compareWindow.addEventListener(COMPARE_WINDOW_CLOSED, this.genericDialogClosure);
   $('#compareRequest').click(this.handleCompareRequest.bind(this));
 
+  // The town's two goals. Their clock starts when the player's turn does; a saved game brings it back.
+  this.goals = new TownGoals(town, this.simulation, this.gameMap);
+  if (savedGame)
+    this.goals.load(savedGame);
+  this._goalsShownAt = null;
+  this.endReportWindow = new EndReportWindow(opacityLayerID, 'endReportWindow');
+  this.endReportWindow.addEventListener(END_REPORT_CLOSED, this.handleEndReportClosure.bind(this));
+
   // A new game opens with the town building itself. The player's tools stay locked until it has finished.
   // The town's builders (this.builders) then carry on platting lots under the player's rules. A saved game
   // has had its opening, so its builders take the town up as it was left.
@@ -416,7 +427,58 @@ Game.prototype.runOpening = function() {
 
     // Preservation comes into force as the opening ends, so the key to the zones has a rule to add
     this.permitPanel.refresh();
+
+    // The player's turn begins, and with it the clock on the town's goals
+    this.goals.start();
+    this.showGoals(true);
   }
+};
+
+
+// Shows the town's goals in the panel: the brief while the town builds itself, and then how the town stands
+// against each goal. The town is measured once a game week at most, unless force is true.
+Game.prototype.showGoals = function(force) {
+  if (!this.goals.exist())
+    return;
+
+  var cityTime = this.simulation.getCityTime();
+  if (!force && cityTime === this._goalsShownAt)
+    return;
+  this._goalsShownAt = cityTime;
+
+  $('#goalsPanel').removeClass('hidden');
+  var list = $('#goalsList').empty();
+
+  if (!this.goals.hasStarted()) {
+    $('#goalsDeadline').text('They start when your turn does. ' + this.goals.brief());
+    return;
+  }
+
+  var left = this.goals.yearsLeft();
+  $('#goalsDeadline').text(left > 0 ?
+    'By ' + this.goals.deadline + ': ' + left + (left === 1 ? ' year' : ' years') + ' left.' :
+    'The deadline was ' + this.goals.deadline + '.');
+
+  var number = function(n) { return Math.abs(n).toLocaleString('en-US'); };
+  this.goals.status().forEach(function(goal) {
+    var text = goal.gain ?
+      goal.name + ': ' + (goal.now < 0 ? '−' : '+') + number(goal.now) + ' so far. Wanted: +' + number(goal.target) + '.' :
+      goal.name + ': ' + number(goal.now) + '. Keep at least ' + number(goal.target) + '.';
+    $('<li>').text(text).appendTo(list);
+  });
+};
+
+
+Game.prototype.handleEndReportClosure = function(choice) {
+  this.dialogOpen = false;
+  this._openWindow = null;
+
+  if (choice !== TRY_AGAIN)
+    return;
+
+  // Back to the town picker, with this town picked
+  window.location.hash = 'town=' + this.townId;
+  window.location.reload();
 };
 
 
@@ -426,6 +488,7 @@ Game.prototype.save = function() {
   this.permitPanel.save(saveData);
   saveData.ghosts = this.gameMap.zoning.getGhostLog();
   saveData.districts = this.gameMap.zoning.getPaintedDistricts();
+  this.goals.save(saveData);
   this.ordinances.save(saveData);
   this.simulation.save(saveData);
 
@@ -902,6 +965,15 @@ var tick = function() {
   if (news.length > 0)
     $('#permitStatusText').text(news.join(' '));
   this.showOrdinances();
+  this.showGoals(false);
+
+  // At the deadline, the end report. It is shown once; the player may keep playing after it.
+  if (this.opening === null && this.goals.isDue() && !this.goals.reported && !this.dialogOpen) {
+    this.goals.reported = true;
+    this.dialogOpen = true;
+    this._openWindow = 'endReportWindow';
+    this.endReportWindow.open(this.name, this.goals);
+  }
 
   // Run this even when paused: you can still build when paused
   this.mouse = this.calculateMouseForPaint();

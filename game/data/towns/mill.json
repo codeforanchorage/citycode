@@ -6,6 +6,27 @@
   "constraint": "Block after block of single houses on identical lots, between the lakes.",
   "rule": "One house per lot outside downtown.",
   "firstTry": "Try this first: point at a ghost to see what the builders wanted. Then paint a few House lots as Downtown and run a few years.",
+  "goals": {
+    "years": 15,
+    "summary": "In 15 years: room for 3,000 more people, and keep at least 22 of its 30 lots of single houses.",
+    "brief": "Mill Lakes is losing people: young families cannot find a home they can afford. In 15 years, make room for 3,000 more people. The streets of single houses are what many neighbours chose the town for: keep at least 22 of its 30 lots of houses standing.",
+    "list": [
+      {
+        "name": "More people",
+        "measure": "population",
+        "gain": 3000
+      },
+      {
+        "name": "Lots of single houses",
+        "measure": "houseLots",
+        "atLeast": 22
+      }
+    ],
+    "proof": {
+      "paint": "D",
+      "houseLotsNearestCentre": 6
+    }
+  },
   "seed": 41,
   "opening": {
     "years": 20,

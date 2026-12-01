@@ -30,6 +30,10 @@ import { WireTool } from './wireTool.js';
  * The planner only lays streets and zones lots. What gets built on a lot, and how tall, is up to the engine.
  * Everything the planner does goes through the same tools as the player, so it needs the same permits.
  *
+ * The planner goes on platting lots after the opening, through the player's turn: the player sets the rules
+ * and never zones a lot. It looks at each lot's district afresh every time, so a lot the player paints into
+ * another district is platted for what that district allows.
+ *
  */
 
 // The planner is not short of money: what the town spent on its past is not the player's concern
@@ -78,6 +82,7 @@ function TownPlanner(map, plan) {
   this._parksAnnounced = false;
   this._lotsAtLastCivic = 0;
   this._slots = this._findSlots();
+  this._rulesVersion = this._zoning.rulesVersion;
   this._parkTiles = this._findParkTiles();
 }
 
@@ -147,13 +152,11 @@ TownPlanner.prototype._findSlots = function() {
         if (!this._map.testBounds(x - 1, y - 1) || !this._map.testBounds(x + 1, y + 1))
           continue;
 
-        var district = this._zoning.districtAt(x, y);
         slots.push({
           x: x,
           y: y,
           blockX: lineX,
           blockY: lineY,
-          allows: district === null ? [] : district.allows,
           distance: ((x - centre[0]) * (x - centre[0]) + (y - centre[1]) * (y - centre[1])) *
                     (1 - scatter * blockNoise(lineX, lineY)),
           used: false,
@@ -293,10 +296,12 @@ TownPlanner.prototype._connectPower = function(left, top, size) {
 
 // Puts a 3x3 building or zone on a free lot. Returns the lot used, or null if there is nowhere for it.
 TownPlanner.prototype._placeOnLot = function(toolName, use) {
+  this._noticeRuleChanges();
+
   for (var i = 0; i < this._slots.length; i++) {
     var slot = this._slots[i];
 
-    if (slot.used || slot.failed[toolName] || slot.allows.indexOf(use) === -1)
+    if (slot.used || slot.failed[toolName] || !this._allows(slot, use))
       continue;
 
     // Build only where the power network reaches, so the town grows outward in one piece
@@ -316,6 +321,72 @@ TownPlanner.prototype._placeOnLot = function(toolName, use) {
   }
 
   return null;
+};
+
+
+// Does the district the lot is in now allow this use? The player may have painted it into another district,
+// or a card may have changed its rules, since the planner last looked.
+TownPlanner.prototype._allows = function(slot, use) {
+  var district = this._zoning.districtAt(slot.x, slot.y);
+  return district !== null && district.allows.indexOf(use) !== -1;
+};
+
+
+// A lot that was refused before may be allowed now that the rules have changed, so try every lot again
+TownPlanner.prototype._noticeRuleChanges = function() {
+  if (this._rulesVersion === this._zoning.rulesVersion)
+    return;
+
+  this._rulesVersion = this._zoning.rulesVersion;
+  this._slots.forEach(function(slot) {
+    slot.failed = {};
+  });
+};
+
+
+// The 3x3 lot of the street grid that holds (x, y), as {x, y} for its centre, or null if (x, y) is on a street
+// or in a block that holds no lots
+TownPlanner.prototype.lotContaining = function(x, y) {
+  for (var i = 0; i < this._slots.length; i++) {
+    var slot = this._slots[i];
+    if (Math.abs(slot.x - x) <= 1 && Math.abs(slot.y - y) <= 1)
+      return {x: slot.x, y: slot.y};
+  }
+
+  return null;
+};
+
+
+// Takes up the town as a saved game left it: the lots that are built on or zoned already, the power plants
+// already standing, and the parks already planted. Call instead of start.
+TownPlanner.prototype.resume = function() {
+  var map = this._map;
+
+  this._slots.forEach(function(slot) {
+    var centre = map.getTileValue(slot.x, slot.y);
+    if (centre === TileValues.DIRT || (centre >= TileValues.TREEBASE && centre <= TileValues.WOODS_HIGH))
+      return;
+
+    slot.used = true;
+    if (centre === TileValues.COMCLR || (centre >= TileValues.COMBASE && centre < TileValues.INDBASE))
+      this.lots.push({x: slot.x, y: slot.y, use: 'commercial'});
+    else if (centre >= TileValues.INDBASE && centre < TileValues.PORTBASE)
+      this.lots.push({x: slot.x, y: slot.y, use: 'industrial'});
+    else if (centre >= TileValues.RESBASE && centre < TileValues.COMBASE)
+      this.lots.push({x: slot.x, y: slot.y, use: 'residential'});
+  }, this);
+
+  this._powerPlantsBuilt = this._plan.powerPlants.filter(function(site) {
+    var value = map.getTileValue(site[0], site[1]);
+    return value >= TileValues.COALBASE && value <= TileValues.LASTPOWERPLANT;
+  }).length;
+
+  this._lotsAtLastCivic = this.lots.length;
+  this._parkTiles = this._parkTiles.filter(function(tile) {
+    var value = map.getTileValue(tile.x, tile.y);
+    return value === TileValues.DIRT || (value >= TileValues.TREEBASE && value <= TileValues.WOODS_HIGH);
+  });
+  this._parksAnnounced = true;
 };
 
 

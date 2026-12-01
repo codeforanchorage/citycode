@@ -345,6 +345,41 @@ describe("the district map", () => {
     expect(mill.districtKeyAt(0, 0)).toBe("H");
   });
 
+  it("should let the planning board paint lots into another district, and then hold them to its rules", () => {
+    const town = new TownZoning(millData);
+    const map = makeMap(town, { [HOUSE_LOT.x + "," + HOUSE_LOT.y]: TileValues.FREEZ });
+    expect(checkGrowth(map, HOUSE_LOT.x, HOUSE_LOT.y, TileValues.RZB).ok).toBe(false);
+
+    const version = town.rulesVersion;
+    expect(town.paintDistrict(HOUSE_LOT.x - 1, HOUSE_LOT.y - 1, HOUSE_LOT.x + 1, HOUSE_LOT.y + 1, "D")).toBe(9);
+    expect(town.rulesVersion).toBeGreaterThan(version);
+    expect(town.districtKeyAt(HOUSE_LOT.x, HOUSE_LOT.y)).toBe("D");
+    expect(checkGrowth(map, HOUSE_LOT.x, HOUSE_LOT.y, TileValues.RZB).ok).toBe(true);
+
+    // Painting a lot the colour it already is changes nothing
+    const unchanged = town.rulesVersion;
+    expect(town.paintDistrict(HOUSE_LOT.x, HOUSE_LOT.y, HOUSE_LOT.x, HOUSE_LOT.y, "D")).toBe(0);
+    expect(town.rulesVersion).toBe(unchanged);
+  });
+
+  it("should save and load what the planning board painted", () => {
+    const town = new TownZoning(millData);
+    town.paintDistrict(0, 0, 2, 2, "D");
+
+    const loaded = new TownZoning(millData);
+    loaded.setPaintedDistricts(JSON.parse(JSON.stringify(town.getPaintedDistricts())));
+    expect(loaded.districtKeyAt(1, 1)).toBe("D");
+    expect(loaded.districtKeyAt(3, 3)).toBe("H");
+
+    // A district the town no longer has is left out
+    loaded.setPaintedDistricts({ "5,5": "nowhere" });
+    expect(loaded.districtKeyAt(5, 5)).toBe("H");
+  });
+
+  it("should refuse to paint a district the town does not have", () => {
+    expect(() => new TownZoning(millData).paintDistrict(0, 0, 1, 1, "nowhere")).toThrow();
+  });
+
   it("should paint circles", () => {
     expect(mill.districtKeyAt(78, 63)).toBe("P");
     expect(mill.districtKeyAt(78, 71)).toBe("P");

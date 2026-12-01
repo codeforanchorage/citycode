@@ -12,12 +12,12 @@
   },
   "cards": {
     "draw-the-line": {
-      "population": 35060,
-      "lots": 81,
+      "population": 32940,
+      "lots": 93,
       "denser": 26,
-      "roads": 536,
-      "funds": 44053,
-      "refused": 34,
+      "roads": 642,
+      "funds": 44483,
+      "refused": 41,
       "takenBack": true
     },
     "a-penny-for-projects": {

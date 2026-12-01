@@ -12,7 +12,8 @@
  * Modified for Plat & Ballot (Brendan Babb, November 2026): a game belongs to a town, whose zoning is attached to the map; permit results are shown to the player;
  * a new game opens with the town building itself while the player's tools are locked; the Zones view and
  * the permit panel; the ordinance cards, their window and their tools; the comparison of towns; the view opens on the middle of the town.
- * Modified for CityCode (Brendan Babb, December 2026): the Ghosts view, and the year that the zoning's ghosts are dated by.
+ * Modified for CityCode (Brendan Babb, December 2026): the Ghosts view, and the year that the zoning's ghosts are dated by;
+ * the district tools; the town's builders carry on platting lots after the opening; no count of the player's permits.
  *
  */
 
@@ -39,6 +40,7 @@ import { addOrdinanceTools, showOrdinanceTools } from './ordinanceTools.js';
 import { Ordinances } from './ordinances.js';
 import { PermitPanel } from './permitPanel.js';
 import { GhostsView } from './ghostsView.js';
+import { addDistrictButtons, addDistrictTools } from './districtTool.js';
 import { QueryWindow } from './queryWindow.js';
 import { Random } from './random.ts';
 import { RCI } from './rci.js';
@@ -72,6 +74,8 @@ function Game(gameMap, tileSet, snowTileSet, spriteSheet, difficulty, name, town
   // simulation can both ask for permits.
   this.townId = Towns.getTown(savedGame ? savedGame.townId : townId).id;
   this.gameMap.zoning = Towns.getZoning(this.townId, this.gameMap);
+  if (savedGame && savedGame.districts)
+    this.gameMap.zoning.setPaintedDistricts(savedGame.districts);
 
   this.tileSet = tileSet;
   this.snowTileSet = snowTileSet;
@@ -104,8 +108,13 @@ function Game(gameMap, tileSet, snowTileSet, spriteSheet, difficulty, name, town
   // Open the view on the middle of the town, which is not always the middle of the map
   if (town.opening && town.opening.centre)
     this.gameCanvas.centreOn(town.opening.centre[0], town.opening.centre[1]);
+  // The planning board paints districts. Its buttons must be in the palette before the palette is wired up.
+  addDistrictButtons(this.gameMap.zoning);
   this.inputStatus = new InputStatus(this.gameMap, tileSet.tileWidth);
   addOrdinanceTools(this.inputStatus.gameTools, this.ordinances);
+  addDistrictTools(this.inputStatus.gameTools, this.gameMap.zoning, function(x, y) {
+    return this.builders ? this.builders.lotContaining(x, y) : null;
+  }.bind(this));
 
   this.dialogOpen = false;
   this._openWindow = null;
@@ -264,16 +273,16 @@ function Game(gameMap, tileSet, snowTileSet, spriteSheet, difficulty, name, town
   this.compareWindow.addEventListener(COMPARE_WINDOW_CLOSED, this.genericDialogClosure);
   $('#compareRequest').click(this.handleCompareRequest.bind(this));
 
-  // Each press of the mouse on the map is one request, however many tiles it is dragged across. This is not
-  // bound with jQuery, because inputStatus removes every jQuery mousedown handler when the mouse leaves the map.
-  document.querySelector(this.inputStatus.canvasID).addEventListener(
-    'mousedown', this.permitPanel.newPress.bind(this.permitPanel), true);
-
   // A new game opens with the town building itself. The player's tools stay locked until it has finished.
+  // The town's builders (this.builders) then carry on platting lots under the player's rules. A saved game
+  // has had its opening, so its builders take the town up as it was left.
   this.opening = null;
+  this.builders = null;
   this.toolsLocked = false;
-  if (!savedGame && Towns.getTown(this.townId).opening)
+  if (!savedGame && town.opening)
     this.startOpening();
+  else if (savedGame && town.opening)
+    this.builders = new Opening(this.simulation, this.gameMap, town, true);
 
   // Listen for touches, so we can warn tablet users
   this.touchListener = touchListener.bind(this);
@@ -352,6 +361,7 @@ Game.prototype.startOpening = function() {
   var town = Towns.getTown(this.townId);
 
   this.opening = new Opening(this.simulation, this.gameMap, town);
+  this.builders = this.opening;
   this._openingTown = town;
   this._openingLastYear = this.simulation.getDate().year + town.opening.years;
   this._openingLastFrame = null;
@@ -415,6 +425,7 @@ Game.prototype.save = function() {
   BaseTool.save(saveData);
   this.permitPanel.save(saveData);
   saveData.ghosts = this.gameMap.zoning.getGhostLog();
+  saveData.districts = this.gameMap.zoning.getPaintedDistricts();
   this.ordinances.save(saveData);
   this.simulation.save(saveData);
 
@@ -650,10 +661,11 @@ Game.prototype.handleTool = function(data) {
       $('#toolOutput').html('Tools');
   }
 
-  // Tell the player what the permit office said, and keep count
-  if (tool.permit !== null && tool.result !== tool.TOOLRESULT_NO_MONEY)
-    this.permitPanel.record(tool.permit);
+  // Painting a district: show the districts, so the player sees what they painted
+  if (tool.paintsDistricts && tool.result === tool.TOOLRESULT_OK)
+    this.permitPanel.showZones(true);
 
+  // Tell the player what the permit office said about their public works
   if (tool.result === tool.TOOLRESULT_PERMIT_DENIED) {
     var message = Text.toolMessages.permitDenied + ' ' + tool.permit.reason;
     var card = tool.permit.cardThatWouldChangeIt;
@@ -680,8 +692,6 @@ Game.prototype.handleTool = function(data) {
       nothing = Text.toolMessages.nothingNeedsClearing;
     else if (tool.permitRequest.use === 'bulldoze')
       nothing = Text.toolMessages.nothingToClear;
-    else if (tool.permitRequest.addsHouse)
-      nothing = Text.toolMessages.nothingNoLot;
     $('#permitStatusText').text(nothing);
   }
 };
@@ -879,6 +889,9 @@ var tick = function() {
       this.runOpening();
     else
       this.simulation.simTick();
+
+    if (this.opening === null && this.builders !== null)
+      this.builders.follow();
   }
 
   this.permitPanel.setGrowthRefused(this.gameMap.zoning.refusedGrowthLots);

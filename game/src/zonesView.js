@@ -52,15 +52,20 @@ function ZonesView(gameCanvas, gameCanvasID, zoning, tileWidth, ordinances, game
 
 
 // The colour of each district, by key
-ZonesView.prototype.colours = function() {
+var districtColours = function(zoning) {
   var colours = {};
-  var districts = this._zoning.town.districts;
+  var districts = zoning.town.districts;
 
-  this._zoning.districtKeys().forEach(function(key, i) {
+  zoning.districtKeys().forEach(function(key, i) {
     colours[key] = districts[key].colour || SPARE_COLOURS[i % SPARE_COLOURS.length];
   });
 
   return colours;
+};
+
+
+ZonesView.prototype.colours = function() {
+  return districtColours(this._zoning);
 };
 
 
@@ -102,7 +107,8 @@ ZonesView.prototype.paint = function() {
   var origin = this._gameCanvas.getTileOrigin();
   var width = this._source.width;
   var height = this._source.height;
-  var painted = [showing, this._visible, origin.x, origin.y, width, height, this._ordinances.version].join(',');
+  var painted = [showing, this._visible, origin.x, origin.y, width, height, this._ordinances.version,
+                 this._zoning.rulesVersion].join(',');
 
   if (painted === this._lastPainted)
     return;
@@ -259,4 +265,4 @@ ZonesView.prototype._paintSite = function(ctx, origin, site) {
 };
 
 
-export { ZonesView };
+export { districtColours, ZonesView };

@@ -11,6 +11,9 @@
 //
 // Ordinance cards are data too: see data/cards/<id>.json. A card in play changes the rules of some districts,
 // or of the lots on one side of a growth line. setOrdinances works out the rules that are then in force.
+//
+// The player is the planning board: they may paint lots into another of the town's districts (paintDistrict).
+// The district map is then the town file's map with the player's painting over it.
 
 // The rules of one district
 export interface DistrictRules {
@@ -252,6 +255,13 @@ export class TownZoning {
 
   // Tells the game year. Set by the game; a town with no clock stays in year 0
   private clock: () => number = () => 0;
+
+  // The lots the player has painted into another district, by lot, with the key of the district
+  private painted: { [lot: string]: string } = {};
+
+  // Goes up whenever the rules in force anywhere may have changed: a card played or taken back, or a
+  // district painted
+  public rulesVersion = 0;
   private readonly keys: string[];
   private readonly grid: number[];
 
@@ -292,6 +302,7 @@ export class TownZoning {
   // Puts ordinance cards in play, replacing any that were. line is the growth line, for a card that draws
   // one: an entry for every lot, row by row, true if the lot is inside. Cards are applied in the order given.
   public setOrdinances(cardIds: string[], line: boolean[] | null): void {
+    this.rulesVersion++;
     this.inPlay = cardIds.filter((id) => this.card(id) !== null);
     this.line = line !== null && line.length === this.width * this.height ? line : null;
     this.plain = {};
@@ -439,6 +450,44 @@ export class TownZoning {
     if (!this.refusedGrowth.hasOwnProperty(lot)) {
       this.refusedGrowth[lot] = reason === null ? "" : reason;
       this.refusedGrowthLots++;
+    }
+  }
+
+  // The planning board puts the lots from (left, top) to (right, bottom), inclusive, into a district.
+  // Returns how many lots changed district.
+  public paintDistrict(left: number, top: number, right: number, bottom: number, key: string): number {
+    const index = this.indexOfDistrict(key);
+    let changed = 0;
+
+    for (let y = Math.max(top, 0); y <= Math.min(bottom, this.height - 1); y++) {
+      for (let x = Math.max(left, 0); x <= Math.min(right, this.width - 1); x++) {
+        if (this.grid[y * this.width + x] !== index) {
+          this.grid[y * this.width + x] = index;
+          this.painted[x + "," + y] = key;
+          changed++;
+        }
+      }
+    }
+
+    if (changed > 0) {
+      this.rulesVersion++;
+    }
+
+    return changed;
+  }
+
+  // The lots the player has painted, for saving with a game
+  public getPaintedDistricts(): { [lot: string]: string } {
+    return { ...this.painted };
+  }
+
+  // Takes what getPaintedDistricts gave. A district this version of the town does not have is left out
+  public setPaintedDistricts(painted: { [lot: string]: string }): void {
+    for (const lot of Object.keys(painted)) {
+      const [x, y] = lot.split(",").map(Number);
+      if (this.keys.indexOf(painted[lot]) !== -1) {
+        this.paintDistrict(x, y, x, y, painted[lot]);
+      }
     }
   }
 

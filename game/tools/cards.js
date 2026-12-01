@@ -21,7 +21,7 @@
 
 import { foundTown, readCards, readTown } from './data.js';
 import { BuildingTool } from '../src/buildingTool.js';
-import { mapChecksum } from '../src/opening.js';
+import { mapChecksum, Opening } from '../src/opening.js';
 import { Ordinances } from '../src/ordinances.js';
 import { PermitRequests } from '../src/permitRequests.js';
 import { checkPermit, zoneOfCentreTile } from '../src/permits.ts';
@@ -66,7 +66,8 @@ var start = function() {
     tools[name].permitRequest = PermitRequests[name];
   });
 
-  return {map: map, simulation: simulation, tools: tools, news: [], ordinances: founded.ordinances};
+  return {map: map, simulation: simulation, tools: tools, news: [], ordinances: founded.ordinances,
+          opening: founded.opening};
 };
 
 
@@ -313,6 +314,51 @@ var drawTheLine = function() {
 };
 
 
+// ---- The planning board (CityCode)
+
+// The player paints some house lots as Downtown, then lets the town run on at the game's own pace. The
+// builders should go on platting lots, and build up what the new district allows.
+var planningBoard = function() {
+  var years = 8;
+  console.log('\nThe planning board paints house lots as Downtown, then the town runs on ' + years + ' years');
+  var game = start();
+  var builders = game.opening;
+  var lotsBefore = builders.lots().length;
+
+  var painted = survey(game).filter(function(zone) {
+    return zone.use === 'residential' && zone.district === 'H';
+  }).slice(0, 16);
+  painted.forEach(function(zone) {
+    game.map.zoning.paintDistrict(zone.x - 1, zone.y - 1, zone.x + 1, zone.y + 1, 'D');
+  });
+  console.log('  Painted ' + painted.length + ' house lots as Downtown');
+
+  // As the game runs it after the opening: a phase at a time, with the builders following on
+  var endYear = game.simulation.getDate().year + years;
+  while (game.simulation.getDate().year < endYear) {
+    game.simulation.stepPhase();
+    builders.follow();
+  }
+
+  var denser = painted.filter(function(zone) {
+    var now = zoneOfCentreTile(game.map.getTileValue(zone.x, zone.y));
+    return now !== null && now.use === 'residential' && now.density >= 2;
+  }).length;
+
+  console.log('  ' + summary(game) + '. Lots: ' + lotsBefore + ' before, ' + builders.lots().length + ' after. ' +
+              denser + ' of the painted lots have apartments or towers');
+  check('The builders carry on platting lots after the opening', builders.lots().length > lotsBefore);
+  check('Some of the painted lots have been built up as Downtown allows', denser > 0);
+  check('Nothing stands where the rules now in force forbid it', violations(game).length === 0);
+
+  // A saved game has no planner of its own: a new one takes up the lots as they stand
+  var resumed = new Opening(game.simulation, game.map, town, true);
+  console.log('  A resumed planner finds ' + resumed.lots().length + ' lots');
+  check('A saved game\'s builders take up the lots as they stand',
+        Math.abs(resumed.lots().length - builders.lots().length) <= builders.lots().length / 10);
+};
+
+
 // ---- A penny for projects
 
 // expect is what should become of the stadium: 'built', 'refused' or 'no land'. site is where the player puts
@@ -398,6 +444,8 @@ var builtUp = (function() {
 
 if (builtUp !== null)
   penny('at a built-up site downtown', builtUp, 'no land');
+
+planningBoard();
 
 console.log(failures.length > 0 ? '\nFAILED: ' + failures.length + ' of the checks' : '\nOK');
 process.exit(failures.length > 0 ? 1 : 0);

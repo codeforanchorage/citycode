@@ -12,7 +12,8 @@ import { makeSeededSource } from './seededRandom.ts';
 /*
  *
  * The opening of a game: the town builds itself for a set number of years while the player watches. A
- * TownPlanner lays streets and zones lots, and the simulation fills them in.
+ * TownPlanner lays streets and zones lots, and the simulation fills them in. When the opening is over, the
+ * planner carries on through the player's turn (see follow).
  *
  * The opening drives the simulation itself, one phase at a time, so that it can run much faster than the
  * game's top speed. The result does not depend on how fast it is run or how the phases are batched: the same
@@ -26,11 +27,12 @@ var TICKS_PER_MONTH = 4;
 var TICKS_PER_YEAR = 48;
 
 
-function Opening(simulation, map, town) {
+// resumed is true for a saved game: the opening is over already, and the planner takes the town up as it is
+function Opening(simulation, map, town, resumed) {
   this._simulation = simulation;
   this._zoning = map.zoning;
   this._plan = town.opening;
-  this._totalPhases = this._plan.years * TICKS_PER_YEAR * PHASES_PER_TICK;
+  this._totalPhases = resumed ? 0 : this._plan.years * TICKS_PER_YEAR * PHASES_PER_TICK;
   this._phasesRun = 0;
   this._ticksRun = 0;
   this._lastCityTime = simulation.getCityTime();
@@ -38,6 +40,12 @@ function Opening(simulation, map, town) {
 
   // What happened lately, in a sentence or two
   this.news = '';
+
+  if (resumed) {
+    this._planner = new TownPlanner(map, this._plan);
+    this._planner.resume();
+    return;
+  }
 
   // Preservation protects what stands when the player arrives, so it waits until the opening is over
   this._zoning.setOpeningRunning(true);
@@ -94,21 +102,47 @@ Opening.prototype.run = function(phases) {
       continue;
 
     this._lastCityTime = cityTime;
-    this._ticksRun++;
-
-    if (this._ticksRun % TICKS_PER_MONTH === 0)
-      this._planner.month(this._simulation.getDemand());
-
-    if (this._ticksRun % TICKS_PER_YEAR === 0) {
-      this._planner.year();
-      this._report();
-    }
+    this._afterTick();
   }
 
   if (this.isOver())
     this._zoning.setOpeningRunning(false);
 
   return this.isOver();
+};
+
+
+// After each unit of city time: the planner plats lots monthly and plants parks yearly
+Opening.prototype._afterTick = function() {
+  this._ticksRun++;
+
+  if (this._ticksRun % TICKS_PER_MONTH === 0)
+    this._planner.month(this._simulation.getDemand());
+
+  if (this._ticksRun % TICKS_PER_YEAR === 0) {
+    this._planner.year();
+    this._report();
+  }
+};
+
+
+// Once the opening is over the game runs the simulation at its own pace. Call this after each of the game's
+// ticks: the town's builders go on platting lots, under whatever rules the player has set.
+Opening.prototype.follow = function() {
+  var cityTime = this._simulation.getCityTime();
+  while (this._lastCityTime < cityTime) {
+    this._lastCityTime++;
+    this._afterTick();
+  }
+
+  // A saved game loaded over this one may have wound the clock back
+  this._lastCityTime = cityTime;
+};
+
+
+// The 3x3 lot of the street grid that holds (x, y), or null: see TownPlanner.lotContaining
+Opening.prototype.lotContaining = function(x, y) {
+  return this._planner.lotContaining(x, y);
 };
 
 

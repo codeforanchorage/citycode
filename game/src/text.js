@@ -10,6 +10,7 @@
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
  * Modified for Plat & Ballot (Brendan Babb, November 2026): added the permit messages and the ordinance tool messages; the welcome names our game.
+ * Modified for CityCode (Brendan Babb, December 2026): the turn opens with the player as the planning board.
  *
  */
 
@@ -69,12 +70,11 @@ var toolMessages = {
   nothingDone: 'NOTHING DONE. That tool cannot be used on this spot. No permit was asked for.',
   nothingToClear: 'NOTHING DONE. There is nothing to clear on this spot.',
   nothingNeedsClearing: 'NOTHING DONE. The zoning would allow that here, but the ground is not clear: there is water or something built in the way. Bulldoze it first.',
-  nothingNoLot: 'NOTHING DONE. A single house needs an empty lot on a block laid out with the Houses tool. No permit was asked for.',
   nothingNoMoney: 'NOTHING DONE. The town cannot afford that.',
   // firstTry is the town's own suggestion for a first build, one that shows the player its zoning at work
   openingOver: function(year, firstTry) {
-    return 'YOUR TURN. It is ' + year + '. ' + (firstTry || 'Pick a tool and click the map.') +
-      ' Every build needs a permit. The arrow keys move the map.';
+    return 'YOUR TURN. It is ' + year + '. You are the planning board now: the builders follow your rules. ' +
+      (firstTry || 'Paint a district or play a card.') + ' The arrow keys move the map.';
   },
   openingRunning: function(townName, year, lastYear, news) {
     return 'WATCH IT BUILD. ' + townName + ', ' + year + '. Your turn comes in ' + lastYear + '. ' + news;

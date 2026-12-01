@@ -116,13 +116,15 @@ A one-page prototype built before this project, for the earlier permit-denial de
 
 ## Where things stand
 
-Built under the earlier design and kept: the fork and static build, the district data and `checkPermit`, the self-building opening, the Zones view, the ordinance cards, all five towns, the comparison view, GitHub Pages and DreamHost publishing, and the How to play page. The player's building tools and the permit counter belong to the earlier design and are replaced by the steps below.
+Built under the earlier design and kept: the fork and static build, the district data and `checkPermit`, the self-building opening, the Zones view, the ordinance cards, all five towns, the comparison view, GitHub Pages and DreamHost publishing, and the How to play page.
+
+Done under this design: steps 1 to 3 below. Growth refusals are logged as ghosts (`zoning.ts`, `ghostsView.js`). The player paints districts (`districtTool.js`) in place of the tools that zoned homes, shops and industry, and the player's permit counter is gone. The town planner keeps platting lots after the opening (`Opening.follow`), reading each lot's district afresh. Rule editing beyond painting and cards is not built: see step 3. The How to play page still describes the earlier design.
 
 ## Suggested order
 
 1. **Record growth refusals** in Mill Lakes: route the engine's growth step through `checkPermit` and log each refusal.
 2. **Draw the ghost layer** from that log, with the Ghosts toggle and the proposed/built/held-back count.
-3. **Rules-only tools:** turn the zone tools into district painting, add rule editing, keep public works, and remove the player's private building tools and the permit counter.
+3. **Rules-only tools:** turn the zone tools into district painting, keep public works, and remove the player's private building tools and the permit counter. (Done.) Editing a district's rules directly is held back until Brendan decides: free editing would do what the cards do, with no one gaining or paying, and make the goals easy. If built, it should be limited by the town file, for example a range of density per district.
 4. **Goals for Mill Lakes:** brief, deadline and end report; tune until both goals are possible but tight.
 5. **Check with Brendan** before going further.
 6. Goals and tuning for the other four towns; update the comparison view to show goal results.

@@ -5,7 +5,7 @@
   "archetype": "The Boundary",
   "constraint": "A compact river town ringed by farmland it has promised to keep.",
   "rule": "Starts with a growth line already drawn.",
-  "firstTry": "Try this first: build houses outside the growth line.",
+  "firstTry": "Try this first: paint some House lots as Downtown, inside the growth line and outside it, and see where the builders come.",
   "seed": 11,
   "startingCards": [
     "draw-the-line"

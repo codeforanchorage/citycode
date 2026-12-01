@@ -14,7 +14,8 @@
  *
  * Modified for Plat & Ballot (Brendan Babb, November 2026). Plat & Ballot is a modified version of
  * micropolisJS; this page is not the original.
- * Modified for CityCode (Brendan Babb, December 2026): the Ghosts switch and count.
+ * Modified for CityCode (Brendan Babb, December 2026): the Ghosts switch and count; district tools in place
+ * of the tools that zone homes, shops and industry; no count of the player's permits.
  *
  * -->
 
@@ -59,7 +60,7 @@
         <div class="hidden" id="opaque"></div>
         <div data-hasscript="false" id="loadingBanner" class="alignCenter padding10 mintcream chunk shadow centred">Loading</div>
         <div id="splash" class="mintcream awaitGeneration open shadow padding10 centred">
-          <p id="splashIntro">Pick a town and watch it build itself. Then the tools are yours: try to build, and find out what the zoning code will not allow. An ordinance card changes the rules.</p>
+          <p id="splashIntro">Pick a town and watch it build itself. Then you are the planning board: paint districts and play ordinance cards, and watch what the town's builders put up, and what your rules hold back.</p>
           <h2 id="splashTownName" class="chunk alignCenter">Welcome!</h2>
           <p id="splashTownRule"></p>
           <p id="splashTownZoning"></p>
@@ -122,13 +123,12 @@
         <div id="RCIContainer" class="controlShadow leftedge width140 padding10 mintcream z1 initialHidden"></div>
         <div id="controls" class="controlShadow mintcream z1 initialHidden rightedge open">
           <div id="toolInfo" class="alignCenter"><span id="toolOutput">Tools</span></div>
+          <p id="districtHeading" class="alignCenter">Paint a district</p>
+          <div id="districtButtons"></div>
+          <p id="worksHeading" class="alignCenter">Public works</p>
           <div id="buttons">
-            <button id="residentialButton" data-size="3" data-tool="residential" data-colour="lime" class="toolButton unselected">Houses $100</button>
-            <button id="apartmentsButton" data-size="3" data-tool="apartments" data-colour="seagreen" class="toolButton unselected">Apartments $200</button>
             <button id="nuclearButton" data-size="4" data-tool="nuclear" data-colour="mistyrose" class="toolButton unselected">Nuclear $5000</button>
-            <button id="commercialButton" data-size="3" data-tool="commercial" data-colour="blue" class="toolButton unselected">Commercial $100</button>
             <button id="coalButton" data-size="4" data-tool="coal" data-colour="gray" class="toolButton unselected">Coal $3000</button>
-            <button id="industrialButton" data-size="3" data-tool="industrial" data-colour="yellow" class="toolButton unselected">Industrial $100</button>
             <button id="policeButton" data-size="3" data-tool="police" data-colour="darkblue" class="toolButton unselected">Police $500</button>
             <button id="roadButton" data-size="1" data-tool="road" data-colour="black" class="toolButton unselected">Road $10</button>
             <button id="fireButton" data-size="3" data-tool="fire" data-colour="red" class="toolButton unselected">Fire $500</button>
@@ -140,20 +140,17 @@
             <button id="airportButton" data-size="6" data-tool="airport" data-colour="violet" class="toolButton unselected">Airport $10000</button>
             <button id="queryButton" data-size="1" data-tool="query" data-colour="cyan" class="toolButton unselected">Query</button>
             <button id="parkButton" data-size="1" data-tool="park" data-colour="darkgreen" class="toolButton unselected">Park $10</button>
-            <button id="houseButton" data-size="1" data-tool="house" data-colour="lime" class="toolButton unselected" title="Adds a single house to an empty lot on a block of houses.">One house $25</button>
             <button id="siteButton" data-size="4" data-tool="site" data-colour="yellow" class="toolButton ordinanceTool unselected" title="Pick where the projects go. Needs the card A penny for projects." disabled>Project site</button>
             <button id="lineInButton" data-size="3" data-tool="linein" data-colour="yellow" class="toolButton ordinanceTool unselected" title="Growth line: take land in. Needs the card Draw the line." disabled>Line: take in</button>
             <button id="lineOutButton" data-size="3" data-tool="lineout" data-colour="black" class="toolButton ordinanceTool unselected" title="Growth line: leave land out. Needs the card Draw the line." disabled>Line: leave out</button>
           </div>
         </div>
         <div id="permitPanel" class="controlShadow mintcream z1 initialHidden rightedge open">
-          <h2 class="chunk alignCenter">Permits</h2>
+          <h2 class="chunk alignCenter">Rules</h2>
           <button id="cardsRequest" class="miscButton">Ordinance cards</button>
           <button id="zonesToggle" class="miscButton" aria-pressed="false">Show zones</button>
           <button id="ghostsToggle" class="miscButton" aria-pressed="true" title="Faint buildings show what the town's builders wanted and the rules held back. Point at one to see why.">Hide ghosts</button>
           <button id="compareRequest" class="miscButton">Same card, different town</button>
-          <p>Yours: <span id="permitsApproved">0</span> approved, <span id="permitsDenied">0</span> denied</p>
-          <ul id="permitReasons"></ul>
           <p id="ghostCount"></p>
           <p id="permitsGrowth"></p>
           <ul id="permitsGrowthReasons"></ul>
@@ -176,7 +173,7 @@
             <button id="debugRequest">Debug</button>
           </div>
         </div>
-        <div id="permitStatus" class="initialHidden mintcream z1 alignCenter padding10 controlShadow" role="status" aria-live="polite"><span id="permitStatusText">Pick a tool and click the map. Every build needs a permit.</span> <button id="openingSkip" class="hidden">Skip to your turn</button></div>
+        <div id="permitStatus" class="initialHidden mintcream z1 alignCenter padding10 controlShadow" role="status" aria-live="polite"><span id="permitStatusText">Paint a district or play a card. The town's builders follow your rules.</span> <button id="openingSkip" class="hidden">Skip to your turn</button></div>
         <div id="notifications" class="initialHidden neutral z1 rightedge alignCenter elided padding10 controlShadow"></div>
         <div id="tooSmall" data-hasscript="false" class="mintcream open"><div id="tooSmallInner" class="alignCenter padding10"><h2 class="chunk">This screen is too small</h2><p>Plat &amp; Ballot needs room for the map and its tools. Try a tablet, a laptop, or a wider and taller window.</p><p>Meanwhile, you can read <a href="howto.html">how to play</a> or <a href="about.html">about the game</a>.</p></div></div>
         <noscript>
@@ -378,7 +375,7 @@
            Ordinance cards
         </header>
         <div id="cardsContainer" class="padding10 open">
-          <p id="cardsIntro">Play a card to change the rules, then try your permits again. Take a card back to undo it. A toy, not a forecast.</p>
+          <p id="cardsIntro">Play a card to change the rules, then run some years and watch what the builders do. Take a card back to undo it. A toy, not a forecast.</p>
           <div id="cardsList"></div>
           <h3 id="cardsRecordHeading">Town record</h3>
           <ul id="cardsRecord"></ul>

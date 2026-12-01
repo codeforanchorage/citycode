@@ -9,12 +9,11 @@ import $ from "jquery";
 
 /*
  *
- * The permit panel keeps the running count of the player's permits: how many were approved, how many were
- * denied, and the denials by reason. It also shows how many lots the town's own builders were refused on,
- * and holds the switch and the key for the Zones view.
+ * The rules panel shows how many lots the town's own builders were refused on, by reason, and holds the
+ * switch and the key for the Zones view.
  *
- * Dragging a road across the map uses the road tool once for every tile. That is one request, not fifty, so
- * the panel counts each outcome once for each press of the mouse.
+ * Modified for CityCode (Brendan Babb, December 2026): the player sets rules and no longer asks for permits
+ * to build homes, shops or industry, so the running count of the player's own permits is gone.
  *
  */
 
@@ -22,46 +21,13 @@ function PermitPanel(zonesView, zoning, ordinances) {
   this._zonesView = zonesView;
   this._zoning = zoning;
   this._ordinances = ordinances;
-
-  this.approved = 0;
-  this.denied = 0;
-
-  // How many permits were denied for each reason, by the few words that name it
-  this.reasons = {};
-
-  this._countedThisPress = {};
   this._growthRefused = -1;
 
   $('#zonesToggle').click(this.toggleZones.bind(this));
 
   this._fillKey();
-  this._show();
   this.setGrowthRefused(zoning.refusedGrowthLots);
 }
-
-
-// Call when the player presses the mouse on the map: what follows is a new request
-PermitPanel.prototype.newPress = function() {
-  this._countedThisPress = {};
-};
-
-
-// Call with the result of each permit the player's tools asked for
-PermitPanel.prototype.record = function(permit) {
-  var outcome = permit.ok ? 'approved' : permit.category;
-  if (this._countedThisPress[outcome])
-    return;
-  this._countedThisPress[outcome] = true;
-
-  if (permit.ok) {
-    this.approved++;
-  } else {
-    this.denied++;
-    this.reasons[permit.category] = (this.reasons[permit.category] || 0) + 1;
-  }
-
-  this._show();
-};
 
 
 // Call with the number of lots on which the town's own growth has been refused
@@ -90,22 +56,6 @@ PermitPanel.prototype.setGrowthRefused = function(lots) {
     $('<li>').text((lots - named) + ' × Reason not recorded').appendTo(list);
   else if (lots > 0 && named === 0)
     $('#permitsGrowth').text(text.slice(0, -1) + '.');
-};
-
-
-PermitPanel.prototype._show = function() {
-  $('#permitsApproved').text(this.approved);
-  $('#permitsDenied').text(this.denied);
-
-  var list = $('#permitReasons').empty();
-  var reasons = this.reasons;
-
-  // Most frequent first, and in alphabetical order among equals
-  Object.keys(reasons).sort(function(a, b) {
-    return (reasons[b] - reasons[a]) || (a < b ? -1 : 1);
-  }).forEach(function(reason) {
-    $('<li>').text(reasons[reason] + ' × ' + reason).appendTo(list);
-  });
 };
 
 
@@ -148,7 +98,14 @@ PermitPanel.prototype.refresh = function() {
 
 
 PermitPanel.prototype.toggleZones = function() {
-  var visible = !this._zonesView.isVisible();
+  this.showZones(!this._zonesView.isVisible());
+};
+
+
+PermitPanel.prototype.showZones = function(visible) {
+  if (visible === this._zonesView.isVisible())
+    return;
+
   this._zonesView.setVisible(visible);
   $('#zonesToggle').text(visible ? 'Hide zones' : 'Show zones').attr('aria-pressed', visible ? 'true' : 'false');
   $('#zonesKey').toggleClass('hidden', !visible);
@@ -156,22 +113,15 @@ PermitPanel.prototype.toggleZones = function() {
 
 
 PermitPanel.prototype.save = function(saveData) {
-  saveData.permits = {approved: this.approved, denied: this.denied, reasons: this.reasons};
   saveData.refusedGrowth = this._zoning.getRefusedGrowth();
 };
 
 
+// A game saved by an older version also kept a count of the player's own permits. It is no longer shown.
 PermitPanel.prototype.load = function(saveData) {
-  if (saveData.permits) {
-    this.approved = saveData.permits.approved;
-    this.denied = saveData.permits.denied;
-    this.reasons = saveData.permits.reasons;
-  }
-
   if (saveData.refusedGrowth)
     this._zoning.setRefusedGrowth(saveData.refusedGrowth);
 
-  this._show();
   this.setGrowthRefused(this._zoning.refusedGrowthLots);
 };
 

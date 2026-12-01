@@ -5,7 +5,7 @@
   "archetype": "The Grid",
   "constraint": "Block after block of single houses on identical lots, between the lakes.",
   "rule": "One house per lot outside downtown.",
-  "firstTry": "Try this first: put apartments on a house lot.",
+  "firstTry": "Try this first: point at a ghost to see what the builders wanted. Then paint a few House lots as Downtown and run a few years.",
   "seed": 41,
   "opening": {
     "years": 20,

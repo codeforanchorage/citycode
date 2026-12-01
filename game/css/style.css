@@ -1024,16 +1024,6 @@ nav li {
   text-align: center;
 }
 
-#apartmentsButton {
-  background-color: seagreen;
-  color: white;
-}
-
-#houseButton {
-  background-color: lime;
-  color: black;
-}
-
 #title {
   display: inline-block;
 }
@@ -1046,15 +1036,21 @@ nav li {
 
 /* Ordinance cards (Plat & Ballot) */
 
-/* Room for the ordinance tools below the engine's own */
+/* Room for the district tools above the public works, and the ordinance tools below them (CityCode) */
 #controls {
-  height: 275px;
+  height: 330px;
+}
+
+#districtHeading, #worksHeading {
+  margin: 2px 0;
+  font-size: 12px;
+  font-weight: bold;
 }
 
 #permitPanel {
-  top: 330px;
+  top: 385px;
   /* On a short screen the Zones key scrolls inside the panel, and does not run under the footer */
-  max-height: calc(100vh - 470px);
+  max-height: calc(100vh - 525px);
   min-height: 150px;
   overflow-y: auto;
   overflow-x: hidden;

@@ -14,7 +14,8 @@
  * the permit panel; the ordinance cards, their window and their tools; the comparison of towns; the view opens on the middle of the town.
  * Modified for CityCode (Brendan Babb, December 2026): the Ghosts view, and the year that the zoning's ghosts are dated by;
  * the district tools; the town's builders carry on platting lots after the opening; no count of the player's permits;
- * the town's goals, shown in the panel, and the end report at the deadline.
+ * the town's goals, shown in the panel, and the end report at the deadline; the cards the player had in play can
+ * be taken from the end report to another town, and go into play when the turn begins there.
  *
  */
 
@@ -28,7 +29,7 @@ import { Config } from './config.js';
 import { CongratsWindow } from './congratsWindow.js';
 import { DebugWindow } from './debugWindow.js';
 import { DisasterWindow } from './disasterWindow.js';
-import { EndReportWindow, END_REPORT_CLOSED, TRY_AGAIN } from './endReportWindow.js';
+import { EndReportWindow, END_REPORT_CLOSED, TRY_AGAIN, CARRY_CARDS } from './endReportWindow.js';
 import { EvaluationWindow } from './evaluationWindow.js';
 import { GameCanvas } from './gameCanvas.js';
 import { GameMap } from './gameMap.js';
@@ -61,7 +62,8 @@ import { ZonesView } from './zonesView.js';
 var disasterTimeout = 20 * 1000;
 
 
-function Game(gameMap, tileSet, snowTileSet, spriteSheet, difficulty, name, townId) {
+// carriedCards (optional) are the ids of cards the player took from another town's end report
+function Game(gameMap, tileSet, snowTileSet, spriteSheet, difficulty, name, townId, carriedCards) {
   difficulty = difficulty || 0;
   var savedGame;
 
@@ -282,6 +284,8 @@ function Game(gameMap, tileSet, snowTileSet, spriteSheet, difficulty, name, town
     this.goals.load(savedGame);
   this._loadedGame = !!savedGame;
   this._goalsShownAt = null;
+  this._carriedCards = savedGame ? [] : (carriedCards || []);
+  this._reportCards = [];
   this.endReportWindow = new EndReportWindow(opacityLayerID, 'endReportWindow');
   this.endReportWindow.addEventListener(END_REPORT_CLOSED, this.handleEndReportClosure.bind(this));
 
@@ -426,6 +430,11 @@ Game.prototype.runOpening = function() {
     $('#openingSkip').addClass('hidden').off('click');
     this.setToolsLocked(false);
 
+    // Cards brought from another town go into play as the turn begins
+    var carried = this.playCarriedCards();
+    if (carried !== '')
+      $('#permitStatusText').text(status + ' ' + carried);
+
     // Preservation comes into force as the opening ends, so the key to the zones has a rule to add
     this.permitPanel.refresh();
 
@@ -433,6 +442,41 @@ Game.prototype.runOpening = function() {
     this.goals.start();
     this.showGoals(true);
   }
+};
+
+
+// Plays the cards the player brought from another town's end report, wherever they change something here.
+// Returns a sentence saying what became of them, or '' if none were brought.
+Game.prototype.playCarriedCards = function() {
+  var played = [];
+  var already = [];
+  var nothing = [];
+  var cards = {};
+  this.ordinances.cards().forEach(function(card) { cards[card.id] = card; });
+
+  this._carriedCards.forEach(function(id) {
+    var card = cards[id];
+    if (card === undefined)
+      return;
+    if (this.ordinances.isInPlay(id))
+      already.push(card.name);
+    else if (this.ordinances.changesNothingHere(id) || this.ordinances.play(id) === null)
+      nothing.push(card.name);
+    else
+      played.push(card.name);
+  }, this);
+
+  this._carriedCards = [];
+  this.showOrdinances();
+  return Text.carriedCards.turn(played, already, nothing);
+};
+
+
+// The cards the player has in play, apart from those the town was founded with
+Game.prototype.playerCards = function() {
+  return this.ordinances.cards().filter(function(card) {
+    return this.ordinances.isInPlay(card.id) && !this.ordinances.isStartingCard(card.id);
+  }, this);
 };
 
 
@@ -458,7 +502,9 @@ Game.prototype.showGoals = function(force) {
   var list = $('#goalsList').empty();
 
   if (!this.goals.hasStarted()) {
-    $('#goalsDeadline').text('They start when your turn does. ' + this.goals.brief());
+    // A game saved before its town had goals waits for its first count
+    $('#goalsDeadline').text((this.opening === null ? 'They start when the town is counted in January. ' :
+      'They start when your turn does. ') + this.goals.brief());
     return;
   }
 
@@ -467,7 +513,6 @@ Game.prototype.showGoals = function(force) {
     'By ' + this.goals.deadline + ': ' + left + (left === 1 ? ' year' : ' years') + ' left.' :
     'The deadline was ' + this.goals.deadline + '.');
 
-  var number = function(n) { return Math.abs(n).toLocaleString('en-US'); };
   if (!this.goalsCounted()) {
     $('<li>').text('The town is counted in January.').appendTo(list);
     return;
@@ -483,12 +528,15 @@ Game.prototype.handleEndReportClosure = function(choice) {
   this.dialogOpen = false;
   this._openWindow = null;
 
-  if (choice !== TRY_AGAIN)
-    return;
-
-  // Back to the town picker, with this town picked
-  window.location.hash = 'town=' + this.townId;
-  window.location.reload();
+  if (choice === TRY_AGAIN) {
+    // Back to the town picker, with this town picked
+    window.location.hash = 'town=' + this.townId;
+    window.location.reload();
+  } else if (choice === CARRY_CARDS) {
+    // Back to the town picker, with the cards to take to the next town
+    window.location.hash = 'cards=' + this._reportCards.join(',');
+    window.location.reload();
+  }
 };
 
 
@@ -975,6 +1023,12 @@ var tick = function() {
   if (news.length > 0)
     $('#permitStatusText').text(news.join(' '));
   this.showOrdinances();
+  // A game saved before its town had goals starts the clock at its first count after loading, so that the
+  // goals are measured against a town that has been counted
+  if (this.opening === null && this.goals.exist() && !this.goals.hasStarted() && this.goalsCounted()) {
+    this.goals.start();
+    this._goalsShownAt = null;
+  }
   this.showGoals(false);
 
   // At the deadline, the end report. It is shown once; the player may keep playing after it.
@@ -982,7 +1036,11 @@ var tick = function() {
     this.goals.reported = true;
     this.dialogOpen = true;
     this._openWindow = 'endReportWindow';
-    this.endReportWindow.open(this.name, this.goals, Towns.getTown(this.townId).districts);
+    this.showGoals(true);
+    var cards = this.playerCards();
+    this._reportCards = cards.map(function(card) { return card.id; });
+    this.endReportWindow.open(this.name, this.goals, Towns.getTown(this.townId).districts,
+                              cards.map(function(card) { return card.name; }));
   }
 
   // Run this even when paused: you can still build when paused

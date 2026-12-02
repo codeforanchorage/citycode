@@ -14,7 +14,7 @@ CityCode is a modified version of [micropolisJS](https://github.com/graememcc/mi
 2. **Watch it build.** The town builds itself for 20 game years, in about a minute, under its old zoning code while your tools are locked. A town planner lays streets and plats lots as demand appears, and the engine fills them in.
 3. **Your turn: set the rules.** You are the planning board. You never place a home, shop or factory. You paint districts, play and withdraw ordinance cards, and lay public works (roads, rail, power, parks, police, fire), as the 1989 game let you.
 4. **Run the years.** The town's builders try to build on every lot. Where the rules allow it and the town wants it, the building goes up. Where the rules refuse, a faint ghost of the building appears, with its story in one sentence: *"In 1920 builders asked to put up apartments here. This lot is zoned for houses only. The card that would change this: End one-house-per-lot zoning."*
-5. **Reach the deadline.** The end report sets both goals side by side and lists who gained and who paid. It never says whether the choices were good ones. Then try the town again, or keep playing.
+5. **Reach the deadline.** The end report sets both goals side by side and lists who gained and who paid. It never says whether the choices were good ones. Then try the town again, take the same cards to another town (they go into play there when the turn begins), or keep playing.
 6. **Compare.** A "Same card, different town" table shows how each card plays out in every town, goals included.
 
 The How to play page (`game/howto.html`, linked from the game) walks through it with pictures. `CLAUDE.md` is the full brief.

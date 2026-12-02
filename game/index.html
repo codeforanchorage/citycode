@@ -16,7 +16,8 @@
  * micropolisJS; this page is not the original.
  * Modified for CityCode (Brendan Babb, December 2026): the Ghosts switch and count; district tools in place
  * of the tools that zone homes, shops and industry; no count of the player's permits;
- * the town's goals, its brief on the town picker, and the end report; the game is called CityCode.
+ * the town's goals, its brief on the town picker, and the end report; the game is called CityCode; the end
+ * report can take the player's cards to another town.
  *
  * -->
 
@@ -404,8 +405,10 @@
           <h3>Who paid</h3>
           <ul id="endReportPaid"></ul>
           <p class="endReportToy">A toy, not a forecast. The town is made up, and so are its numbers.</p>
+          <p id="endReportCards"></p>
           <form id="endReportForm" class="alignCenter margin10">
             <button type="button" id="endReportAgain" class="cancel width140">Try this town again</button>
+            <button type="button" id="endReportCarry" class="cancel hidden">Take these cards to another town</button>
             <input type="submit" id="endReportOK" class="cancel width140" value="Keep playing">
           </form>
         </div>

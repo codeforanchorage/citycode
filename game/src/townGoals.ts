@@ -21,6 +21,10 @@ import { GoalsData, TownData, TownZoning } from "./zoning";
  * how many of the buildings that stood in that district at the start of the turn still stand, with the same
  * use at the same density. Nothing here says whether a result is good: a goal is met or it is not.
  *
+ * Lots are counted from the map once a year, at the turn of the year, as the simulation counts people and
+ * taxes once a year. Counted every week, a lot at the edge of town that gains a house and loses it again would
+ * make the count go up and down by one from week to week.
+ *
  * This file has no browser code, so that the command-line check (tools/goals.js) measures the town exactly as
  * the game does.
  *
@@ -90,6 +94,9 @@ export interface SavedGoals {
 }
 
 const STANDING = "standingIn:";
+
+// The measures counted from the map, which are counted once a year (as well as each "standingIn:" measure)
+const COUNTED_YEARLY = ["houseLots", "denserLots", "heldBack"];
 
 function isHouse(value: number): boolean {
   return value >= TileValues.LHTHR && value <= TileValues.HHTHR;
@@ -190,6 +197,9 @@ export class TownGoals {
 
   private plan: GoalsData | null;
 
+  // The lots as counted at the turn of the year
+  private counted: { year: number, measures: { [measure: string]: number } } | null = null;
+
   constructor(town: TownData, private simulation: GoalsSimulation, private map: GoalsMap) {
     this.plan = town.goals || null;
   }
@@ -208,6 +218,7 @@ export class TownGoals {
     this.startYear = this.simulation.getDate().year;
     this.deadline = this.startYear + this.plan.years;
     this.takeStock();
+    this.counted = null;
     this.atStart = this.measure();
     this.reported = false;
   }
@@ -227,10 +238,25 @@ export class TownGoals {
     return this.startYear !== null;
   }
 
+  // The town as it stands: people, taxes and funds as the simulation last counted them, and the lots as
+  // counted at the turn of this year
   public measure(): TownMeasures {
+    const year = this.simulation.getDate().year;
     const measures = measureTown(this.simulation, this.map);
-    for (const district of Object.keys(this.lotsAtStart)) {
-      measures[STANDING + district] = stillStanding(this.map, this.lotsAtStart[district]);
+
+    if (this.counted === null || this.counted.year !== year) {
+      const lots: { [measure: string]: number } = {};
+      for (const measure of COUNTED_YEARLY) {
+        lots[measure] = measures[measure];
+      }
+      for (const district of Object.keys(this.lotsAtStart)) {
+        lots[STANDING + district] = stillStanding(this.map, this.lotsAtStart[district]);
+      }
+      this.counted = { year, measures: lots };
+    }
+
+    for (const measure of Object.keys(this.counted.measures)) {
+      measures[measure] = this.counted.measures[measure];
     }
     return measures;
   }
@@ -290,14 +316,10 @@ export class TownGoals {
                        lotsAtStart: this.lotsAtStart, reported: this.reported };
   }
 
-  // A game saved before goals were kept starts its clock now
+  // A game saved before goals were kept is left with its clock stopped: the game starts it once the loaded
+  // town has been counted (see game.js), so that the goals are measured against true numbers
   public load(saveData: { goals?: SavedGoals }): void {
-    if (!this.exist()) {
-      return;
-    }
-
-    if (!saveData.goals) {
-      this.start();
+    if (!this.exist() || !saveData.goals) {
       return;
     }
 
@@ -305,6 +327,7 @@ export class TownGoals {
     this.deadline = saveData.goals.deadline;
     this.atStart = saveData.goals.atStart;
     this.reported = !!saveData.goals.reported;
+    this.counted = null;
 
     // A game saved before the goals kept watch on buildings: they are counted from now
     this.lotsAtStart = saveData.goals.lotsAtStart || {};
@@ -312,6 +335,7 @@ export class TownGoals {
       this.lotsAtStart[goal.measure.slice(STANDING.length)] === undefined);
     if (missing.length > 0) {
       this.takeStock();
+      this.counted = null;
       const now = this.measure();
       for (const goal of missing) {
         this.atStart[goal.measure] = now[goal.measure];

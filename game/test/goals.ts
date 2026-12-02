@@ -100,9 +100,11 @@ describe("A town's goals", () => {
     expect(goals.yearsLeft()).toBe(5);
     expect(goals.isDue()).toBe(false);
 
-    // Two lots of houses built over: the floor is no longer met
+    // Two lots of houses built over. The lots are counted once a year, so this shows at the turn of the year.
     map.set(3, 2, TileValues.DIRT);
     map.set(6, 2, TileValues.DIRT);
+    expect(goals.status()[1]).toMatchObject({ now: 6, met: true });
+    simulation.year = 1981;
     expect(goals.status()[1]).toMatchObject({ now: 4, met: false });
     expect(goals.allMet()).toBe(false);
 
@@ -130,9 +132,12 @@ describe("A town's goals", () => {
     expect(loaded.reported).toBe(true);
   });
 
-  test("A game saved before goals were kept starts the clock when loaded", () => {
+  test("A game saved before goals were kept leaves the clock stopped until the game starts it", () => {
     const goals = new TownGoals(millData, makeSimulation(1974, 20000), makeMap());
     goals.load({});
+    expect(goals.hasStarted()).toBe(false);
+    expect(goals.isDue()).toBe(false);
+    goals.start();
     expect(goals.startYear).toBe(1974);
     expect(goals.atStart!.population).toBe(20000);
   });
@@ -166,9 +171,11 @@ describe("A town's goals", () => {
     // The empty lot is not a building
     expect(goals.status()[0]).toMatchObject({ start: 3, now: 3, met: true });
 
-    // One replaced by a taller building, one knocked down
+    // One replaced by a taller building, one knocked down: counted at the turn of the year
     map.set(8, 3, TileValues.RZB + 27, true);
     map.set(13, 3, TileValues.DIRT, false);
+    expect(goals.status()[0]).toMatchObject({ start: 3, now: 3 });
+    simulation.year = 1971;
     expect(goals.status()[0]).toMatchObject({ start: 3, now: 1, met: false });
 
     const saved: { goals?: SavedGoals } = {};

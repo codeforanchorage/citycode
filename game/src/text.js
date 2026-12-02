@@ -10,7 +10,7 @@
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
  * Modified for CityCode (Brendan Babb, November 2026): added the permit messages and the ordinance tool messages; the welcome names our game.
- * Modified for CityCode (Brendan Babb, December 2026): the turn opens with the player as the planning board; how a goal stands, in a line.
+ * Modified for CityCode (Brendan Babb, December 2026): the turn opens with the player as the planning board; how a goal stands, in a line; what happens to cards taken to another town.
  *
  */
 
@@ -110,6 +110,35 @@ var goalLine = function(goal) {
 };
 
 
+// "A", "A and B", "A, B and C"
+var listOf = function(names) {
+  if (names.length <= 1)
+    return names.join('');
+  return names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
+};
+
+
+// Cards taken from the end report to another town: on the town picker, and when the player's turn begins
+var carriedCards = {
+  picker: function(names) {
+    return 'You are taking ' + (names.length === 1 ? 'this card' : 'these cards') + ' to another town: ' +
+      listOf(names) + '. Pick a town and play it. ' + (names.length === 1 ? 'The card goes' : 'The cards go') +
+      ' into play when your turn begins, wherever ' + (names.length === 1 ? 'it changes' : 'they change') + ' something.';
+  },
+  turn: function(played, already, nothing) {
+    var parts = [];
+    if (played.length > 0)
+      parts.push(listOf(played) + (played.length === 1 ? ' is' : ' are') + ' now in play');
+    if (already.length > 0)
+      parts.push(listOf(already) + (already.length === 1 ? ' was' : ' were') + ' in play already');
+    if (nothing.length > 0)
+      parts.push(listOf(nothing) + ' would change nothing here, so ' + (nothing.length === 1 ? 'it stays' : 'they stay') +
+                 ' out of play');
+    return parts.length === 0 ? '' : 'Your cards from the last town: ' + parts.join('; ') + '.';
+  }
+};
+
+
 // Message strings
 var neutralMessages = {};
 neutralMessages[Messages.FIRE_STATION_NEEDS_FUNDING] = true;
@@ -199,6 +228,7 @@ messageText[Messages.REACHED_TOWN] = 'Population has reached 2,000';
 
 var Text = {
   badMessages: badMessages,
+  carriedCards: carriedCards,
   cityClass: cityClass,
   goalLine: goalLine,
   crimeStrings: crimeStrings,

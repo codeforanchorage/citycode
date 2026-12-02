@@ -123,6 +123,8 @@ var goalsCell = function(town, goals) {
     var p = goal.prefix || '';
     var now = goals[i].now;
     var shown = goal.gain !== undefined ? (now < 0 ? '-' : '+') + p + withCommas(now) : p + String(now);
+    if (goals[i].of !== undefined)
+      shown += ' of ' + withCommas(goals[i].of);
     $('<span class="compareGoal">').text(goal.name + ': ' + shown + '. ' + (goals[i].met ? 'Met.' : 'Not met.'))
       .appendTo(cell);
   });

@@ -1,3 +1,4 @@
+// The prototype of CityCode, from when the game was called Plat & Ballot. Kept as it was: see CLAUDE.md.
 /* ---------- toy simulation: deterministic, no forecasts ---------- */
 const W = 28, H = 18, YEARS = 20;
 const T = { WATER: 0, LAND: 1, HILL: 2, RESERVE: 3 };

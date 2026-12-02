@@ -101,7 +101,11 @@ var runTown = function(town, cardId) {
       // How the town's goals stood at the deadline (CityCode)
       if (goals !== null && atDeadline === null && goals.isDue()) {
         atDeadline = goals.status().map(function(goal) {
-          return {now: goal.now, met: goal.met};
+          // A goal that counts what still stands also notes how many stood at the start
+          var at = {now: goal.now, met: goal.met};
+          if (goal.measure.indexOf('standingIn:') === 0)
+            at.of = goal.start;
+          return at;
         });
       }
 

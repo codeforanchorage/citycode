@@ -13,13 +13,14 @@ import { ModalWindow } from './modalWindow.js';
  *
  * The end report, shown when a town reaches its deadline: both goals side by side, how close the town came to
  * each, and who gained and who paid along the way. It never ranks the player's choices or calls a result good
- * or bad. The player can try the town again or keep playing.
+ * or bad. The player can try the town again, take the cards they played to another town, or keep playing.
  *
  */
 
 var END_REPORT_CLOSED = 'End report closed';
 var TRY_AGAIN = 'try again';
 var KEEP_PLAYING = 'keep playing';
+var CARRY_CARDS = 'carry cards';
 
 var number = function(n) {
   return Math.abs(n).toLocaleString('en-US');
@@ -46,6 +47,12 @@ var EndReportWindow = ModalWindow(function() {
   $('#endReportAgain').on('click', function(e) {
     e.preventDefault();
     this._choice = TRY_AGAIN;
+    this.close();
+  }.bind(this));
+
+  $('#endReportCarry').on('click', function(e) {
+    e.preventDefault();
+    this._choice = CARRY_CARDS;
     this.close();
   }.bind(this));
 }, '#endReportOK');
@@ -131,8 +138,9 @@ var fillList = function(id, lines) {
 };
 
 
-// goals is the town's TownGoals; districts are the town's districts, by key
-EndReportWindow.prototype.open = function(townName, goals, districts) {
+// goals is the town's TownGoals; districts are the town's districts, by key; cards are the names of the cards
+// the player has in play, which they may take to another town
+EndReportWindow.prototype.open = function(townName, goals, districts, cards) {
   this._choice = KEEP_PLAYING;
 
   var end = goals.measure();
@@ -163,9 +171,15 @@ EndReportWindow.prototype.open = function(townName, goals, districts) {
   fillList('#endReportGained', lines.gained);
   fillList('#endReportPaid', lines.paid);
 
+  cards = cards || [];
+  $('#endReportCards').text(cards.length === 0 ? '' : 'Your cards in play: ' + cards.join(', ') + '.')
+    .toggleClass('hidden', cards.length === 0);
+  $('#endReportCarry').toggleClass('hidden', cards.length === 0)
+    .text(cards.length === 1 ? 'Take this card to another town' : 'Take these cards to another town');
+
   this._toggleDisplay();
   $(this._windowID).scrollTop(0);
 };
 
 
-export { EndReportWindow, END_REPORT_CLOSED, TRY_AGAIN, KEEP_PLAYING };
+export { EndReportWindow, END_REPORT_CLOSED, TRY_AGAIN, KEEP_PLAYING, CARRY_CARDS };

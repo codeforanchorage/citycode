@@ -10,7 +10,8 @@
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
  * Modified for CityCode (Brendan Babb, November 2026): the game starts in a town the player picks from a list, on that town's own map, rather than on a random map; the N key hides any extra towns.
- * Modified for CityCode (Brendan Babb, December 2026): the town's goals are shown with it; "Try this town again" comes back here with the town picked.
+ * Modified for CityCode (Brendan Babb, December 2026): the town's goals are shown with it; "Try this town again" comes back here with the town picked;
+ * cards taken from the end report to another town are named here and handed to the new game.
  *
  */
 
@@ -20,6 +21,7 @@ import { Game } from './game.js';
 import { Simulation } from './simulation.js';
 import { SplashCanvas } from './splashCanvas.js';
 import { Storage } from './storage.js';
+import { Text } from './text.js';
 import { Towns } from './towns.js';
 
 /*
@@ -63,6 +65,15 @@ function SplashScreen(tileSet, snowTileSet, spriteSheet) {
   var again = /town=([a-z0-9-]+)/.exec(window.location.hash);
   if (again !== null && Towns.list().some(function(town) { return town.id === again[1]; }))
     this.townId = again[1];
+
+  // "Take these cards to another town" reloads the page with the cards in the address (#cards=a,b)
+  var allCards = Towns.getCards();
+  var carried = /cards=([a-z0-9,-]+)/.exec(window.location.hash);
+  this.carriedCards = carried === null ? [] : carried[1].split(',').filter(function(id, i, ids) {
+    return allCards.hasOwnProperty(id) && allCards[id].what !== undefined && ids.indexOf(id) === i;
+  });
+  if (this.carriedCards.length > 0)
+    $('#splashIntro').text(Text.carriedCards.picker(this.carriedCards.map(function(id) { return allCards[id].name; })));
   this.map = null;
   this.listTowns();
 
@@ -134,6 +145,17 @@ var handleExtrasKey = function(e) {
 };
 
 
+// The town or cards in the address have done their work once a game starts: reloading the page then goes back
+// to a plain town picker
+var forgetAddress = function() {
+  try {
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  } catch (err) {
+    // Some pages opened from a file refuse this. The address keeps its hash, which does no harm.
+  }
+};
+
+
 // Fetches game data from the storage manager, and launches the game. We won't return from here
 var handleLoad = function(e) {
   e.preventDefault();
@@ -150,6 +172,7 @@ var handleLoad = function(e) {
 
   // Hide the splashscreen UI
   $('#splash').toggle();
+  forgetAddress();
 
   // Launch. The saved game remembers which town it was played in
   var g = new Game(savedGame, this.tileSet, this.snowTileSet, this.spriteSheet, Simulation.LEVEL_EASY);
@@ -168,9 +191,11 @@ var play = function(e) {
   // Get rid of the splash screen
   $('#splash').toggle();
 
+  forgetAddress();
+
   var town = Towns.getTown(this.townId);
   var g = new Game(this.map, this.tileSet, this.snowTileSet, this.spriteSheet, Simulation.LEVEL_EASY, town.name,
-                   this.townId);
+                   this.townId, this.carriedCards);
 };
 
 

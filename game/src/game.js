@@ -60,6 +60,8 @@ import { Towns } from './towns.js';
 import { ZonesView } from './zonesView.js';
 
 var disasterTimeout = 20 * 1000;
+// How long a message stays in the line at the top of the map before the standing line comes back (CityCode)
+var STATUS_SECONDS = 8;
 
 
 // carriedCards (optional) are the ids of cards the player took from another town's end report
@@ -284,6 +286,10 @@ function Game(gameMap, tileSet, snowTileSet, spriteSheet, difficulty, name, town
     this.goals.load(savedGame);
   this._loadedGame = !!savedGame;
   this._goalsShownAt = null;
+  // The line at the top of the map: a message stays until this time (by the clock on the wall, not the
+  // game's), and then the standing line of town, year and deadline comes back
+  this._statusUntil = 0;
+  this._standingStatus = '';
   this._carriedCards = savedGame ? [] : (carriedCards || []);
   this._reportCards = [];
   this.endReportWindow = new EndReportWindow(opacityLayerID, 'endReportWindow');
@@ -362,12 +368,36 @@ Game.prototype.showOrdinances = function() {
 };
 
 
+// Puts a message in the line at the top of the map for a few seconds, after which the standing line returns
+Game.prototype.setStatus = function(text, seconds) {
+  $('#permitStatusText').text(text);
+  this._statusUntil = Date.now() + (seconds || STATUS_SECONDS) * 1000;
+  this._standingStatus = '';
+};
+
+
+// Once the player's turn has begun and the last message has had its time: the town, the year and the deadline
+Game.prototype.showStandingStatus = function() {
+  if (this.opening !== null || Date.now() < this._statusUntil)
+    return;
+
+  var timed = this.goals.exist() && this.goals.hasStarted();
+  var status = Text.toolMessages.standing(this.name, this.simulation.getDate().year,
+    timed ? this.goals.deadline : null, timed ? this.goals.yearsLeft() : null);
+
+  if (status !== this._standingStatus) {
+    this._standingStatus = status;
+    $('#permitStatusText').text(status);
+  }
+};
+
+
 Game.prototype.handleCardsWindowClosure = function(message) {
   this.dialogOpen = false;
   this._openWindow = null;
 
   if (message)
-    $('#permitStatusText').text(message);
+    this.setStatus(message);
 
   this.showOrdinances();
 };
@@ -431,9 +461,9 @@ Game.prototype.runOpening = function() {
     this.setToolsLocked(false);
 
     // Cards brought from another town go into play as the turn begins
+    // The first words of the player's turn stay up longer than other messages
     var carried = this.playCarriedCards();
-    if (carried !== '')
-      $('#permitStatusText').text(status + ' ' + carried);
+    this.setStatus(carried !== '' ? status + ' ' + carried : status, 30);
 
     // Preservation comes into force as the opening ends, so the key to the zones has a rule to add
     this.permitPanel.refresh();
@@ -794,15 +824,15 @@ Game.prototype.handleTool = function(data) {
       message += ' ' + Text.toolMessages.permitCardInPlay(card.name, !!Towns.getCards()[card.id].line);
     else if (card !== null)
       message += ' ' + Text.toolMessages.permitCard(card.name);
-    $('#permitStatusText').text(message);
+    this.setStatus(message);
   } else if (tool.result === tool.TOOLRESULT_OK && tool.permit !== null) {
-    $('#permitStatusText').text(Text.toolMessages.permitApproved);
+    this.setStatus(Text.toolMessages.permitApproved);
 
     // The Zones view leaves water untinted, and this build may have filled some in
     this.zonesView.refresh();
   } else if (tool.message) {
     // The ordinance tools build nothing and need no permit. They say what they did instead.
-    $('#permitStatusText').text(tool.message);
+    this.setStatus(tool.message);
   } else if (tool.permitRequest !== null && tool.result !== tool.TOOLRESULT_OK) {
     // The click changed nothing and never reached the permit office. Say so, or the last permit's answer
     // stays on screen and reads as the answer to this click.
@@ -813,7 +843,7 @@ Game.prototype.handleTool = function(data) {
       nothing = Text.toolMessages.nothingNeedsClearing;
     else if (tool.permitRequest.use === 'bulldoze')
       nothing = Text.toolMessages.nothingToClear;
-    $('#permitStatusText').text(nothing);
+    this.setStatus(nothing);
   }
 };
 
@@ -1021,7 +1051,8 @@ var tick = function() {
   // Once a year the ordinance cards in play do their work: a tax collects, projects open, a vote is held
   var news = this.ordinances.tick();
   if (news.length > 0)
-    $('#permitStatusText').text(news.join(' '));
+    this.setStatus(news.join(' '), 12);
+  this.showStandingStatus();
   this.showOrdinances();
   // A game saved before its town had goals starts the clock at its first count after loading, so that the
   // goals are measured against a town that has been counted

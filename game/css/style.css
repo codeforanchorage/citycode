@@ -1379,14 +1379,35 @@ nav li {
 }
 
 /* The town's goals (CityCode, December 2026). Nothing here is coloured by result: a goal is met or it is not. */
+/* Set apart from the rules below it so the player finds it: a heading band, a warm ground and a heavier edge.
+   The colours mark the panel, never how a goal stands. */
 #goalsPanel {
-  border-bottom: 1px solid black;
-  margin-bottom: 6px;
-  padding-bottom: 4px;
+  border: 2px solid darkslategray;
+  background-color: #fff6cc;
+  margin: 0 0 10px 0;
+  padding: 0 8px 6px 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+
+#goalsPanel h2 {
+  background-color: darkslategray;
+  color: white;
+  font-size: 18px;
+  margin: 0 -8px 6px -8px;
+  padding: 4px 0;
+  letter-spacing: 1px;
+}
+
+#goalsDeadline {
+  font-weight: 700;
+}
+
+#goalsList {
+  font-size: 14px;
 }
 
 #goalsList li {
-  margin-top: 3px;
+  margin-top: 4px;
 }
 
 #splashTownGoals {

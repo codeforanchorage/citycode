@@ -89,7 +89,17 @@ var toolMessages = {
   lineTakenIn: 'GROWTH LINE REDRAWN. This land is now inside the line. Building is allowed here, one step denser.',
   lineLeftOut: 'GROWTH LINE REDRAWN. This land is now outside the line. Nothing new gets built here.',
   lineUnchangedIn: 'This land is already inside the growth line.',
-  lineUnchangedOut: 'This land is already outside the growth line.'
+  lineUnchangedOut: 'This land is already outside the growth line.',
+  // The line at the top of the map once a message has had its moment. yearsLeft is null for a town with
+  // no deadline.
+  standing: function(townName, year, deadline, yearsLeft) {
+    var clock = '';
+    if (yearsLeft !== null && yearsLeft > 0)
+      clock = ' ' + yearsLeft + (yearsLeft === 1 ? ' year' : ' years') + ' to the goals in ' + deadline + '.';
+    else if (yearsLeft !== null)
+      clock = ' The goals were due in ' + deadline + '.';
+    return townName + ', ' + year + '.' + clock + ' Paint a district or play a card. The builders follow your rules.';
+  }
 };
 
 // How one of the town's goals stands, for the Goals panel (goal is a GoalStatus: see townGoals.ts). A goal

@@ -8,27 +8,27 @@
   "firstTry": "Try this first: paint some Open range near downtown as Old neighbourhoods, and watch what the builders put up.",
   "goals": {
     "years": 15,
-    "summary": "In 15 years: taxes of at least $50 a year for every 1,000 residents, and room for 3,000 more people.",
-    "brief": "Redbud Flats spreads thin, and its taxes barely keep up its roads. In 15 years, bring in at least $50 a year in taxes for every 1,000 residents (about $43 now), and keep growing: room for 3,000 more people. The tax rate is set in the Budget window.",
+    "summary": "In 15 years: taxes of at least $38 a year for every 1,000 residents, and room for 2,500 more people.",
+    "brief": "Redbud Flats spreads thin, and its taxes barely keep up its roads. In 15 years, bring in at least $38 a year in taxes for every 1,000 residents (about $35 now), and keep growing: room for 2,500 more people. The tax rate is set in the Budget window.",
     "list": [
       {
         "name": "Taxes for every 1,000 residents",
         "measure": "taxPerThousand",
-        "atLeast": 50,
+        "atLeast": 38,
         "prefix": "$"
       },
       {
         "name": "More people",
         "measure": "population",
-        "gain": 3000
+        "gain": 2500
       }
     ],
     "proof": [
       {
-        "tax": 10
+        "tax": 8
       },
       {
-        "card": "end-one-house-per-lot"
+        "card": "draw-the-line"
       }
     ]
   },

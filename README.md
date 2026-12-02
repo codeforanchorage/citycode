@@ -32,9 +32,10 @@ The How to play page (`game/howto.html`, linked from the game) walks through it 
   - **End one-house-per-lot zoning.** House lots may hold apartments, and so may the shop streets among them.
   - **Loosen preservation.** In a preservation district, what stands may be replaced. Only Gullwick has such a district.
   - **Smaller minimum lots.** A block may hold 8 houses where the lot size held it to 4. Only Pelican Junction has such a rule.
-- **Goals with two pressures**, a deadline 15 years after the player's turn begins, a Goals panel that shows how each stands, and the end report. `npm run check` proves for each town that the goals are possible but tight: doing nothing fails, every card played alone fails, and a set of moves written in the town file succeeds, but not if any one of them is left out.
+- **Goals with two pressures**, a deadline 15 years after the player's turn begins, a Goals panel that shows how each stands, and the end report. `npm run check` proves for each town that the goals are possible but tight: doing nothing fails, every card played alone fails, and a set of moves written in the town file succeeds, but not if any one of them is left out. The engine is chancy, so each way of playing is played four times with the random numbers seeded afresh and judged on the average: the same moves can end a little over or under a goal in any one game.
 - **Same card, different town.** For one card at a time, each town left to build itself for 40 years as it stands, beside the same 40 years with that card played: plain numbers, nothing marked as better or worse, and each town's goals at its deadline.
 - **A static site:** one folder of files that runs from any web host, in any subfolder, and fetches nothing from anywhere else. See "Put it on the web" below.
+- **Road traffic works.** In micropolisJS no trip ever reached a road, so no road was ever busy. That is fixed (`game/src/traffic.js`): busy roads show cars again. Busy roads pollute a fifth of what they did in 1989 (`game/src/blockMapUtils.js`), so that traffic does not empty the towns.
 - Upstream's appeals for donations, its social media link and the window that asked for a donation after half an hour of play are taken out. Its authors are still credited on every page. The engine's news banner is one colour for all news.
 - The game needs a screen about 600 pixels wide and tall, as upstream does, so it does not run on a phone; a phone gets a plain notice saying so.
 
@@ -42,10 +43,10 @@ The How to play page (`game/howto.html`, linked from the game) walks through it 
 
 | Town | Archetype | Its zoning | Its goals in 15 years |
 |---|---|---|---|
-| Alder Bend | The Boundary | Founded with a growth line already drawn: nothing new outside it, one step denser inside | Room for 6,000 more people, and keep at least 14 of Main Street's 17 buildings as they are |
-| Redbud Flats | The Sprawl | Houses, shops and workshops almost anywhere at the edge, to any height. The town leaps over open land as it grows | At least $50 of taxes a year for every 1,000 residents, and room for 3,000 more people. The tax rate is in the Budget window |
-| Gullwick | The Old Port | An island, nearly built out. In the old port nothing that stands may be replaced, from the start of the player's turn | Room for 6,000 more people, and keep at least 20 of the 34 buildings on the row-house streets as they are |
-| Mill Lakes | The Grid | One house per lot outside downtown | Room for 3,000 more people, and keep at least 22 of its 30 lots of single houses |
+| Alder Bend | The Boundary | Founded with a growth line already drawn: nothing new outside it, one step denser inside | Room for 2,500 more people, and keep at least 14 of Main Street's 17 buildings as they are |
+| Redbud Flats | The Sprawl | Houses, shops and workshops almost anywhere at the edge, to any height. The town leaps over open land as it grows | At least $38 of taxes a year for every 1,000 residents, and room for 2,500 more people. The tax rate is in the Budget window |
+| Gullwick | The Old Port | An island, nearly built out. In the old port nothing that stands may be replaced, from the start of the player's turn | Room for 4,500 more people, and keep at least 13 of the 25 buildings on the row-house streets as they are |
+| Mill Lakes | The Grid | One house per lot outside downtown | Room for 5,000 more people, and keep at least 22 of its 28 lots of single houses |
 | Pelican Junction | The Sandbox | One district: any lot, any use, any height | None: the town to try things in, with no deadline |
 
 ![The town picker: five towns listed beside a small map of the one chosen, with its goals.](docs/towns.jpg)
@@ -95,7 +96,7 @@ Other commands, all run from `game/`:
 | `node tools/out/cards.cjs mill` | After `npm run check`: plays each card in Mill Lakes and prints what happened |
 | `node tools/out/opening.cjs mill map` | After `npm run check`: runs Mill Lakes' opening and prints the finished town as text. Any town's id works; `all` checks every town |
 | `node tools/out/terrain.cjs mill` | After `npm run check`: prints a town's terrain and districts as text |
-| `node tools/out/goals.cjs mill` | After `npm run check`: plays a town to its deadline doing nothing, with each card alone, and with the moves in its town file, and says whether its goals are possible but tight. `all` checks every town |
+| `node tools/out/goals.cjs mill` | After `npm run check`: plays a town to its deadline doing nothing, with each card alone, and with the moves in its town file, four times each, and says whether its goals are possible but tight on average. `all` checks every town |
 | `node tools/out/explore.cjs mill` | After `npm run check`: prints what many ways of playing a town (cards, pairs of cards, tax rates, painting) do to every measure a goal could use, for finding and tuning goals. An optional number of years and a filter follow the town |
 
 ## What is where

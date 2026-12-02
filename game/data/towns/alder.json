@@ -8,13 +8,13 @@
   "firstTry": "Try this first: paint some House lots as Downtown, inside the growth line and outside it, and see where the builders come.",
   "goals": {
     "years": 15,
-    "summary": "In 15 years: room for 6,000 more people, and keep at least 14 of Main Street's 17 buildings as they are.",
-    "brief": "Alder Bend promised its farmland a growth line, and the line holds. Inside it, more people need homes: make room for 6,000 more in 15 years. Main Street is where the town shops and meets: keep at least 14 of its 17 buildings as they are.",
+    "summary": "In 15 years: room for 2,500 more people, and keep at least 14 of Main Street's 17 buildings as they are.",
+    "brief": "Alder Bend promised its farmland a growth line, and the line holds. Inside it, more people need homes: make room for 2,500 more in 15 years. Main Street is where the town shops and meets: keep at least 14 of its 17 buildings as they are.",
     "list": [
       {
         "name": "More people",
         "measure": "population",
-        "gain": 6000
+        "gain": 2500
       },
       {
         "name": "Main Street buildings as they are",
@@ -26,7 +26,7 @@
       {
         "paint": "D",
         "from": "H",
-        "lots": 8
+        "lots": 12
       }
     ]
   },

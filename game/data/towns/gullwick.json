@@ -8,18 +8,18 @@
   "firstTry": "Try this first: point at a ghost in the old port to see what the builders wanted there. Then look at the card Loosen preservation.",
   "goals": {
     "years": 15,
-    "summary": "In 15 years: room for 6,000 more people, and keep at least 20 of the 34 buildings on the row-house streets as they are.",
-    "brief": "Gullwick is built out to the water, and people still want to live here: make room for 6,000 more in 15 years. The row-house streets give the town its face: keep at least 20 of their 34 buildings as they are.",
+    "summary": "In 15 years: room for 4,500 more people, and keep at least 13 of the 25 buildings on the row-house streets as they are.",
+    "brief": "Gullwick is built out to the water, and people still want to live here: make room for 4,500 more in 15 years. The row-house streets give the town its face: keep at least 13 of their 25 buildings as they are.",
     "list": [
       {
         "name": "More people",
         "measure": "population",
-        "gain": 6000
+        "gain": 4500
       },
       {
         "name": "Row-house buildings as they are",
         "measure": "standingIn:R",
-        "atLeast": 20
+        "atLeast": 13
       }
     ],
     "proof": [
@@ -29,7 +29,7 @@
       {
         "paint": "P",
         "from": "R",
-        "lots": 8
+        "lots": 12
       }
     ]
   },

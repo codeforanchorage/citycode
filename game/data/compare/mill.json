@@ -3,78 +3,78 @@
   "name": "Mill Lakes",
   "years": 20,
   "none": {
-    "population": 27340,
-    "lots": 96,
-    "denser": 8,
-    "roads": 602,
-    "funds": 33113,
-    "refused": 28,
+    "population": 23500,
+    "lots": 106,
+    "denser": 10,
+    "roads": 639,
+    "funds": 32472,
+    "refused": 33,
     "goals": [
       {
-        "now": -2880,
+        "now": 2460,
         "met": false
       },
       {
-        "now": 29,
+        "now": 27,
         "met": true
       }
     ]
   },
   "cards": {
     "draw-the-line": {
-      "population": 39580,
-      "lots": 94,
-      "denser": 30,
-      "roads": 594,
-      "funds": 44413,
-      "refused": 41,
+      "population": 34220,
+      "lots": 97,
+      "denser": 26,
+      "roads": 619,
+      "funds": 39777,
+      "refused": 40,
       "goals": [
         {
-          "now": 11680,
+          "now": 8140,
           "met": true
         },
         {
-          "now": 11,
+          "now": 13,
           "met": false
         }
       ]
     },
     "a-penny-for-projects": {
-      "population": 28360,
-      "lots": 101,
-      "denser": 8,
-      "roads": 615,
-      "funds": 36029,
-      "refused": 25,
+      "population": 31440,
+      "lots": 103,
+      "denser": 11,
+      "roads": 627,
+      "funds": 39388,
+      "refused": 24,
       "goals": [
         {
-          "now": -8740,
+          "now": -4820,
           "met": false
         },
         {
-          "now": 10,
+          "now": 9,
           "met": false
         }
       ],
       "record": [
-        "1928. The stadium opens, with a park beside it, paid for in cash: $5196. Voters renew the tax, 53 to 47. It collects for another 8 years.",
-        "1936. A stadium already stands on the site, so this round of money was for parks. Nothing was built. Voters decline to renew the tax, 43 to 57. It ends. The $9248 left in its fund goes to the general fund."
+        "1928. The stadium opens, with a park beside it, paid for in cash: $5196. Voters renew the tax, 52 to 48. It collects for another 8 years.",
+        "1936. A stadium already stands on the site, so this round of money was for parks. Nothing was built. Voters decline to renew the tax, 43 to 57. It ends. The $12322 left in its fund goes to the general fund."
       ]
     },
     "end-one-house-per-lot": {
-      "population": 33420,
-      "lots": 95,
-      "denser": 25,
-      "roads": 581,
-      "funds": 41311,
+      "population": 33340,
+      "lots": 102,
+      "denser": 23,
+      "roads": 639,
+      "funds": 38813,
       "refused": 27,
       "goals": [
         {
-          "now": 12440,
+          "now": 12240,
           "met": true
         },
         {
-          "now": 17,
+          "now": 11,
           "met": false
         }
       ]

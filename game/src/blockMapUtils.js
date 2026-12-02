@@ -9,6 +9,9 @@
  * (Micropolis Corporation, the "licensor") and is licensed here to the authors/publishers of the "Micropolis"
  * city simulation game and its source code (the project or "licensee(s)") as a courtesy of the owner.
  *
+ * Modified for CityCode (Brendan Babb, December 2026): busy roads pollute a fifth of what they did in 1989, so
+ * that traffic, once it worked, did not empty the towns.
+ *
  */
 
 import { BlockMap } from './blockMap.ts';
@@ -18,6 +21,11 @@ import { MiscUtils } from './miscUtils.js';
 import { Random } from './random.ts';
 import { Residential } from './residential.js';
 import * as TileValues from "./tileValues.ts";
+
+// How much a road tile with light or heavy traffic adds to the pollution around it: a fifth of what it was in
+// 1989 (50 and 75)
+var LIGHT_TRAFFIC_POLLUTION = 10;
+var HEAVY_TRAFFIC_POLLUTION = 15;
 
 // Smoothing styles for map smoothing
 var SMOOTH_NEIGHBOURS_THEN_BLOCK = 0;
@@ -118,11 +126,11 @@ var getPollutionValue = function(tileValue) {
 
     // Heavy traffic is bad
     if (tileValue >= TileValues.HTRFBASE)
-      return 75;
+      return HEAVY_TRAFFIC_POLLUTION;
 
     // Low traffic not so much
     if (tileValue >= TileValues.LTRFBASE)
-      return 50;
+      return LIGHT_TRAFFIC_POLLUTION;
 
     if (tileValue <  TileValues.ROADBASE) {
       // Fire = carbon monoxide = a bad score for you

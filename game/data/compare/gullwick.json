@@ -3,96 +3,101 @@
   "name": "Gullwick",
   "years": 20,
   "none": {
-    "population": 36140,
-    "lots": 88,
-    "denser": 27,
-    "roads": 508,
-    "funds": 52431,
-    "refused": 41,
+    "population": 23120,
+    "lots": 81,
+    "denser": 18,
+    "roads": 470,
+    "funds": 35542,
+    "refused": 29,
     "goals": [
       {
-        "now": 860,
+        "now": 4180,
         "met": false
       },
       {
-        "now": 21,
-        "met": true
+        "now": 18,
+        "met": true,
+        "of": 25
       }
     ]
   },
   "cards": {
     "draw-the-line": {
-      "population": 40580,
-      "lots": 87,
-      "denser": 26,
-      "roads": 508,
-      "funds": 56924,
-      "refused": 40,
+      "population": 27200,
+      "lots": 78,
+      "denser": 17,
+      "roads": 470,
+      "funds": 37460,
+      "refused": 33,
       "goals": [
         {
-          "now": 4300,
-          "met": false
+          "now": 5600,
+          "met": true
         },
         {
-          "now": 12,
-          "met": false
+          "now": 8,
+          "met": false,
+          "of": 25
         }
       ]
     },
     "a-penny-for-projects": {
-      "population": 36300,
-      "lots": 87,
-      "denser": 25,
-      "roads": 508,
-      "funds": 64134,
-      "refused": 38,
+      "population": 25860,
+      "lots": 78,
+      "denser": 19,
+      "roads": 464,
+      "funds": 43716,
+      "refused": 29,
       "goals": [
         {
-          "now": -660,
+          "now": 1860,
           "met": false
         },
         {
-          "now": 23,
-          "met": true
+          "now": 15,
+          "met": true,
+          "of": 25
         }
       ],
       "record": [
-        "1928. The stadium was refused its permit. This lot is zoned for apartments, shops and offices. You asked for a stadium. A park was planted, for $400. Voters decline to renew the tax, 40 to 60. It ends. The $14288 left in its fund goes to the general fund."
+        "1928. The stadium was refused its permit. This lot is zoned for apartments, shops and offices. You asked for a stadium. A park was planted, for $400. Voters decline to renew the tax, 41 to 59. It ends. The $8870 left in its fund goes to the general fund."
       ]
     },
     "end-one-house-per-lot": {
-      "population": 36140,
-      "lots": 88,
-      "denser": 27,
-      "roads": 508,
-      "funds": 52431,
-      "refused": 41,
+      "population": 23120,
+      "lots": 81,
+      "denser": 18,
+      "roads": 470,
+      "funds": 35542,
+      "refused": 29,
       "goals": [
         {
-          "now": 860,
+          "now": 4180,
           "met": false
         },
         {
-          "now": 21,
-          "met": true
+          "now": 18,
+          "met": true,
+          "of": 25
         }
       ]
     },
     "loosen-preservation": {
-      "population": 39900,
-      "lots": 86,
-      "denser": 30,
-      "roads": 508,
-      "funds": 54513,
-      "refused": 38,
+      "population": 24780,
+      "lots": 79,
+      "denser": 18,
+      "roads": 451,
+      "funds": 34788,
+      "refused": 24,
       "goals": [
         {
-          "now": 4880,
+          "now": 2680,
           "met": false
         },
         {
-          "now": 24,
-          "met": true
+          "now": 20,
+          "met": true,
+          "of": 25
         }
       ]
     },

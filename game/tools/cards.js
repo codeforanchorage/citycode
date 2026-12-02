@@ -325,9 +325,12 @@ var planningBoard = function() {
   var builders = game.opening;
   var lotsBefore = builders.lots().length;
 
+  // The house lots nearest the middle of the town, where the builders want to build denser
+  var centre = town.opening.centre;
+  var away = function(zone) { return Math.abs(zone.x - centre[0]) + Math.abs(zone.y - centre[1]); };
   var painted = survey(game).filter(function(zone) {
     return zone.use === 'residential' && zone.district === 'H';
-  }).slice(0, 16);
+  }).sort(function(a, b) { return away(a) - away(b); }).slice(0, 16);
   painted.forEach(function(zone) {
     game.map.zoning.paintDistrict(zone.x - 1, zone.y - 1, zone.x + 1, zone.y + 1, 'D');
   });

@@ -3,32 +3,32 @@
   "name": "Pelican Junction",
   "years": 20,
   "none": {
-    "population": 31200,
-    "lots": 75,
-    "denser": 20,
-    "roads": 488,
-    "funds": 51072,
-    "refused": 28
+    "population": 21000,
+    "lots": 61,
+    "denser": 13,
+    "roads": 432,
+    "funds": 36363,
+    "refused": 19
   },
   "cards": {
     "draw-the-line": {
-      "population": 31200,
-      "lots": 75,
-      "denser": 20,
-      "roads": 488,
-      "funds": 51072,
-      "refused": 28
+      "population": 21920,
+      "lots": 59,
+      "denser": 13,
+      "roads": 403,
+      "funds": 37839,
+      "refused": 19
     },
     "a-penny-for-projects": {
-      "population": 37600,
-      "lots": 79,
-      "denser": 24,
-      "roads": 505,
-      "funds": 70614,
-      "refused": 28,
+      "population": 22240,
+      "lots": 59,
+      "denser": 14,
+      "roads": 409,
+      "funds": 51349,
+      "refused": 19,
       "record": [
-        "1928. The stadium opens, with a park beside it, paid for in cash: $5168. Voters renew the tax, 51 to 49. It collects for another 8 years.",
-        "1936. A stadium already stands on the site, so this round of money was for parks. Nothing was built. Voters decline to renew the tax, 46 to 54. It ends. The $24900 left in its fund goes to the general fund."
+        "1928. The stadium opens, with a park beside it, paid for in cash: $5178. Voters renew the tax, 53 to 47. It collects for another 8 years.",
+        "1936. A stadium already stands on the site, so this round of money was for parks. Nothing was built. Voters decline to renew the tax, 46 to 54. It ends. The $16324 left in its fund goes to the general fund."
       ]
     },
     "end-one-house-per-lot": {
@@ -38,12 +38,12 @@
       "changesNothing": true
     },
     "smaller-minimum-lots": {
-      "population": 32320,
-      "lots": 75,
-      "denser": 20,
-      "roads": 493,
-      "funds": 51397,
-      "refused": 28
+      "population": 23200,
+      "lots": 61,
+      "denser": 13,
+      "roads": 431,
+      "funds": 36941,
+      "refused": 19
     }
   }
 }

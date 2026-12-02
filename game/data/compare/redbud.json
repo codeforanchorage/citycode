@@ -3,79 +3,79 @@
   "name": "Redbud Flats",
   "years": 20,
   "none": {
-    "population": 27040,
-    "lots": 80,
+    "population": 21020,
+    "lots": 86,
     "denser": 10,
-    "roads": 587,
-    "funds": 32156,
+    "roads": 600,
+    "funds": 23083,
     "refused": 18,
     "goals": [
       {
-        "now": 39.9,
+        "now": 33.3,
         "met": false
       },
       {
-        "now": 1180,
+        "now": 1840,
         "met": false
       }
     ]
   },
   "cards": {
     "draw-the-line": {
-      "population": 36480,
-      "lots": 94,
-      "denser": 27,
-      "roads": 571,
-      "funds": 38707,
-      "refused": 20,
+      "population": 23440,
+      "lots": 89,
+      "denser": 14,
+      "roads": 593,
+      "funds": 22843,
+      "refused": 17,
       "goals": [
         {
-          "now": 38.1,
+          "now": 28.9,
           "met": false
         },
         {
-          "now": 11640,
-          "met": true
+          "now": 2080,
+          "met": false
         }
       ]
     },
     "a-penny-for-projects": {
-      "population": 24260,
-      "lots": 77,
+      "population": 25420,
+      "lots": 81,
       "denser": 10,
-      "roads": 581,
-      "funds": 35463,
-      "refused": 18,
+      "roads": 587,
+      "funds": 26241,
+      "refused": 16,
       "goals": [
         {
-          "now": 51.6,
+          "now": 50.3,
           "met": true
         },
         {
-          "now": -9580,
+          "now": -8240,
           "met": false
         }
       ],
       "record": [
-        "1928. The stadium opens, with a park beside it, paid for in cash: $5405. Voters renew the tax, 54 to 46. It collects for another 8 years.",
-        "1936. A stadium already stands on the site, so this round of money was for parks. A park was planted, for $280. Voters decline to renew the tax, 44 to 56. It ends. The $9287 left in its fund goes to the general fund."
+        "1928. The stadium opens, with a park beside it, paid for in cash: $5405. Voters renew the tax, 57 to 43. It collects for another 8 years.",
+        "1936. A stadium already stands on the site, so this round of money was for parks. A park was planted, for $150. Voters decline to renew the tax, 44 to 56. It ends. The $6938 left in its fund goes to the general fund."
       ]
     },
     "end-one-house-per-lot": {
-      "population": 36280,
-      "lots": 92,
-      "denser": 27,
-      "roads": 626,
-      "funds": 37079,
-      "refused": 19,
+      "population": 21780,
+      "lots": 88,
+      "denser": 14,
+      "roads": 613,
+      "funds": 22888,
+      "refused": 16,
       "goals": [
         {
-          "now": 41.8,
+          "now": 30.9,
           "met": false
         },
         {
-          "now": 10300,
-          "met": true
+          "now": 1480,
+          "met": false
         }
       ]
     },

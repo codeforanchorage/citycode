@@ -19,14 +19,22 @@
 //   - no single card meets both goals;
 //   - the steps named in the town file ("proof") meet both, and leaving out any one of them does not.
 // Exits with status 1 if any check fails.
+//
+// The engine is chancy: the same plan, played again with the random numbers a little out of step, can end a few
+// thousand people apart. So each way of playing is played REPLAYS times: once as the game plays it, and then with
+// the random numbers seeded afresh as the turn begins, and judged on the average of what it measured. A goal met only by luck
+// does not count, and neither does one missed only by bad luck.
 
 import { foundTown, isExtra, isExtraCard, readCards, readTown, townIds } from './data.js';
 import { zoneOfCentreTile } from '../src/permits.ts';
+import { Random } from '../src/random.ts';
+import { makeSeededSource } from '../src/seededRandom.ts';
 import { TownGoals } from '../src/townGoals.ts';
 
 var only = process.argv.slice(2);
 var cards = readCards();
 var failures = [];
+var REPLAYS = 4;
 
 var check = function(what, passed) {
   console.log('  ' + (passed ? 'ok    ' : 'FAILED') + ' ' + what);
@@ -101,16 +109,29 @@ var describe = function(town, step) {
 // Plays from the start of the turn to the deadline, taking the given steps first. Returns whether all the
 // goals were met.
 var play = function(town, name, steps) {
-  var game = start(town);
-  steps.forEach(function(step) { takeStep(game, town, step); });
+  var game;
+  var measured = [];
 
-  while (!game.goals.isDue()) {
-    game.simulation.stepPhase();
-    game.opening.follow();
-    game.ordinances.tick();
+  for (var replay = 0; replay < REPLAYS; replay++) {
+    game = start(town);
+    steps.forEach(function(step) { takeStep(game, town, step); });
+    if (replay > 0)
+      Random.setSource(makeSeededSource(town.seed * 1000 + replay));
+
+    while (!game.goals.isDue()) {
+      game.simulation.stepPhase();
+      game.opening.follow();
+      game.ordinances.tick();
+    }
+    measured.push(game.goals.measure());
   }
 
-  var now = game.goals.measure();
+  // The average of each measure over the replays. The town at the start of the turn is the same in all of them.
+  var now = {};
+  Object.keys(measured[0]).forEach(function(key) {
+    var total = measured.reduce(function(sum, m) { return sum + m[key]; }, 0);
+    now[key] = Math.round(total / REPLAYS * 10) / 10;
+  });
   var status = game.goals.status(now);
   console.log('    ' + name.padEnd(34) + status.map(function(goal) {
     return goal.name + ' ' + (goal.gain && goal.now >= 0 ? '+' : '') + goal.now + ' (' + (goal.gain ? '+' : '') +

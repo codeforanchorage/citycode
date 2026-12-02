@@ -3,80 +3,84 @@
   "name": "Alder Bend",
   "years": 20,
   "none": {
-    "population": 34540,
-    "lots": 81,
-    "denser": 27,
+    "population": 28820,
+    "lots": 80,
+    "denser": 22,
     "roads": 536,
-    "funds": 44041,
-    "refused": 30,
+    "funds": 35577,
+    "refused": 23,
     "goals": [
       {
-        "now": 3980,
+        "now": 2440,
         "met": false
       },
       {
-        "now": 15,
-        "met": true
+        "now": 13,
+        "met": false,
+        "of": 17
       }
     ]
   },
   "cards": {
     "draw-the-line": {
-      "population": 32940,
-      "lots": 93,
-      "denser": 26,
+      "population": 29140,
+      "lots": 92,
+      "denser": 21,
       "roads": 642,
-      "funds": 44483,
-      "refused": 41,
+      "funds": 35636,
+      "refused": 37,
       "goals": [
         {
-          "now": 1760,
+          "now": 500,
           "met": false
         },
         {
-          "now": 11,
-          "met": false
+          "now": 8,
+          "met": false,
+          "of": 17
         }
       ],
       "takenBack": true
     },
     "a-penny-for-projects": {
-      "population": 38800,
-      "lots": 90,
-      "denser": 28,
-      "roads": 582,
-      "funds": 59076,
-      "refused": 29,
+      "population": 35960,
+      "lots": 88,
+      "denser": 26,
+      "roads": 536,
+      "funds": 46173,
+      "refused": 22,
       "goals": [
         {
-          "now": -6180,
+          "now": -7980,
           "met": false
         },
         {
-          "now": 10,
-          "met": false
+          "now": 11,
+          "met": false,
+          "of": 17
         }
       ],
       "record": [
-        "1928. The stadium opens, with a park beside it, paid for in cash: $5400. Voters renew the tax, 52 to 48. It collects for another 8 years.",
-        "1936. A stadium already stands on the site, so this round of money was for parks. A park was planted, for $50. Voters decline to renew the tax, 46 to 54. It ends. The $19440 left in its fund goes to the general fund."
+        "1928. The stadium opens, with a park beside it, paid for in cash: $5400. Voters renew the tax, 54 to 46. It collects for another 8 years.",
+        "1936. A stadium already stands on the site, so this round of money was for parks. A park was planted, for $50. Voters decline to renew the tax, 46 to 54. It ends. The $14249 left in its fund goes to the general fund."
       ]
     },
     "end-one-house-per-lot": {
-      "population": 46180,
-      "lots": 81,
-      "denser": 28,
+      "population": 35480,
+      "lots": 80,
+      "denser": 22,
       "roads": 536,
-      "funds": 52067,
-      "refused": 27,
+      "funds": 39324,
+      "refused": 16,
       "goals": [
         {
-          "now": 13000,
+          "now": 6940,
           "met": true
         },
         {
-          "now": 4,
-          "met": false
+          "now": 9,
+          "met": false,
+          "of": 17
         }
       ]
     },

@@ -600,6 +600,17 @@ export class TownZoning {
     return [];
   }
 
+  // The districts whose rules in force would allow this use at this density, by key, in the order the town file
+  // lists them. With a growth line, only the lots inside it count. For a refusal of public works, to say
+  // where the thing asked for may go.
+  public districtsAllowing(use: string, density: number | undefined): string[] {
+    return this.keys.filter((key) => {
+      const rules = this.line !== null ? this.inside[key] : this.plain[key];
+      return rules.newBuilding && rules.allows.indexOf(use) !== -1 &&
+        (density === undefined || density <= rules.maxDensity);
+    });
+  }
+
   // The districts the planning board may edit, in the order the town file lists them
   public editableDistricts(): string[] {
     return this.keys.filter((key) => EDITABLE_RULES.some((rule) => this.editChoices(key, rule).length > 0));

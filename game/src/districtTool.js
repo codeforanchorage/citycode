@@ -55,7 +55,8 @@ DistrictTool.prototype.doTool = function(x, y) {
 
   this.result = this.TOOLRESULT_OK;
   this.message = changed > 0 ?
-    'DISTRICT PAINTED. This lot is now ' + district.name + ': ' + district.zonedFor + '. The builders follow its rules from now on.' :
+    'DISTRICT PAINTED. This lot is now ' + district.name + ': ' + district.zonedFor + '. The builders follow its rules from now on.' +
+      ' The zones show while you paint: pick another tool, or Hide zones under Rules, to see the town again.' :
     'This lot is ' + district.name + ' already.';
 };
 

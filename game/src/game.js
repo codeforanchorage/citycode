@@ -56,6 +56,7 @@ import { SettingsWindow } from './settingsWindow.js';
 import { Simulation } from './simulation.js';
 import { Storage } from './storage.js';
 import { Text } from './text.js';
+import { askedFor } from './permits.ts';
 import { TouchWarnWindow } from './touchWarnWindow.js';
 import { TownGoals } from './townGoals.ts';
 import { Towns } from './towns.js';
@@ -275,6 +276,17 @@ function Game(gameMap, tileSet, snowTileSet, spriteSheet, difficulty, name, town
   this.cardsWindow = new CardsWindow(opacityLayerID, 'cardsWindow');
   this.cardsWindow.addEventListener(CARDS_WINDOW_CLOSED, this.handleCardsWindowClosure.bind(this));
   $('#cardsRequest').click(this.handleCardsRequest.bind(this));
+
+  // Zones that painting turned on go off again when the player picks a tool that does not paint
+  this._zonesShownForPainting = false;
+  $('.toolButton').on('click', function(e) {
+    var name = $(e.currentTarget).attr('data-tool') || '';
+    if (this._zonesShownForPainting && name.indexOf('district-') !== 0) {
+      this._zonesShownForPainting = false;
+      this.permitPanel.showZones(false);
+    }
+  }.bind(this));
+  $('#zonesToggle').on('click', function() { this._zonesShownForPainting = false; }.bind(this));
 
   // The district rules window: the board's own changes to a district's rules, within the town's limits
   this.handleRulesRequest = makeWindowOpenHandler('rules', function() {
@@ -839,9 +851,12 @@ Game.prototype.handleTool = function(data) {
       $('#toolOutput').html('Tools');
   }
 
-  // Painting a district: show the districts, so the player sees what they painted
-  if (tool.paintsDistricts && tool.result === tool.TOOLRESULT_OK)
+  // Painting a district: show the districts, so the player sees what they painted. Zones shown this way are
+  // hidden again when the player picks a tool that does not paint
+  if (tool.paintsDistricts && tool.result === tool.TOOLRESULT_OK && !this.zonesView.isVisible()) {
     this.permitPanel.showZones(true);
+    this._zonesShownForPainting = true;
+  }
 
   // Tell the player what the permit office said about their public works
   if (tool.result === tool.TOOLRESULT_PERMIT_DENIED) {
@@ -851,7 +866,17 @@ Game.prototype.handleTool = function(data) {
       message += ' ' + Text.toolMessages.permitCardInPlay(card.name, !!Towns.getCards()[card.id].line);
     else if (card !== null)
       message += ' ' + Text.toolMessages.permitCard(card.name);
-    this.setStatus(message);
+
+    // Say where it may go instead, when its use or size is what was refused
+    var request = tool.permitRequest;
+    var rule = tool.permit.rule;
+    if (request && (rule === 'allows' || rule === 'maxDensity' || rule === 'newBuilding')) {
+      var zoning = this.gameMap.zoning;
+      var names = zoning.districtsAllowing(request.use, request.density)
+        .map(function(key) { return zoning.districtRules(key).name; });
+      message += ' ' + Text.toolMessages.allowedIn(askedFor(request), names, zoning.insideLine(0, 0) !== null);
+    }
+    this.setStatus(message, 14);
   } else if (tool.result === tool.TOOLRESULT_OK && tool.permit !== null) {
     this.setStatus(Text.toolMessages.permitApproved);
 

@@ -86,6 +86,14 @@ var toolMessages = {
     return 'That rule comes from the card "' + cardName + '", which is in play. ' +
       (hasLine ? 'Redraw the line or take the card back to change it.' : 'Take the card back to change it.');
   },
+  // After a refusal of public works: the districts where what was asked for would be allowed. names is a list
+  // of district names; insideLine is true when a growth line keeps new building inside it
+  allowedIn: function(what, names, insideLine) {
+    if (names.length === 0)
+      return 'No district in this town allows ' + what + ' now.';
+    return 'Here ' + what + ' is allowed only in ' + listOf(names) + (insideLine ? ', inside the growth line' : '') +
+      '. Paint lots as ' + names[0] + ' to build it where you want it, or find room there.';
+  },
   lineTakenIn: 'GROWTH LINE REDRAWN. This land is now inside the line. Building is allowed here, one step denser.',
   lineLeftOut: 'GROWTH LINE REDRAWN. This land is now outside the line. Nothing new gets built here.',
   lineUnchangedIn: 'This land is already inside the growth line.',

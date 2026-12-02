@@ -8,6 +8,7 @@
 import $ from "jquery";
 
 import { ModalWindow } from './modalWindow.js';
+import { Text } from './text.js';
 
 /*
  *
@@ -140,7 +141,7 @@ var fillList = function(id, lines) {
 
 // goals is the town's TownGoals; districts are the town's districts, by key; cards are the names of the cards
 // the player has in play, which they may take to another town
-EndReportWindow.prototype.open = function(townName, goals, districts, cards) {
+EndReportWindow.prototype.open = function(townName, goals, districts, cards, edits) {
   this._choice = KEEP_PLAYING;
 
   var end = goals.measure();
@@ -174,6 +175,9 @@ EndReportWindow.prototype.open = function(townName, goals, districts, cards) {
   cards = cards || [];
   $('#endReportCards').text(cards.length === 0 ? '' : 'Your cards in play: ' + cards.join(', ') + '.')
     .toggleClass('hidden', cards.length === 0);
+  edits = edits || [];
+  $('#endReportEdits').text(edits.length === 0 ? '' : Text.districtRules.report(edits))
+    .toggleClass('hidden', edits.length === 0);
   $('#endReportCarry').toggleClass('hidden', cards.length === 0)
     .text(cards.length === 1 ? 'Take this card to another town' : 'Take these cards to another town');
 

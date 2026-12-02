@@ -61,7 +61,33 @@ export interface DistrictRules {
   // Filled in by setOrdinances, never written in a town file: for each rule that a card in play has set, the
   // id of that card
   imposedBy?: { [rule: string]: string };
+
+  // Optional: what the planning board may change in this district's own rules, and how far (see
+  // DistrictEditLimits). A district without it cannot be edited
+  edit?: DistrictEditLimits;
+
+  // Filled in by setOrdinances, never written in a town file: the rules the planning board has changed here
+  editedByBoard?: string[];
 }
+
+// How far the planning board may change one district's rules, written in the town file. The limits are the
+// town's: they keep the board's hand on the rules short of what the cards do across the whole town.
+export interface DistrictEditLimits {
+  // The lowest and highest density the board may set, e.g. [1, 2]
+  maxDensity?: number[];
+
+  // If true, the board may turn preservation on or off here
+  replaceExisting?: boolean;
+}
+
+// One district's rules as the planning board has set them, where they differ from the town file
+export interface DistrictEdit {
+  maxDensity?: number;
+  replaceExisting?: boolean;
+}
+
+// The rules the planning board may edit
+export const EDITABLE_RULES = ["maxDensity", "replaceExisting"];
 
 // Districts are painted on to the map in order: later shapes cover earlier ones.
 export interface DistrictShape {
@@ -116,6 +142,10 @@ export interface GoalData {
 
 export interface ProofStep {
   tax?: number;
+  // Edits a district's rules: {"edit": "H", "maxDensity": 2}
+  edit?: string;
+  maxDensity?: number;
+  replaceExisting?: boolean;
   card?: string;
   paint?: string;
   from?: string;
@@ -221,19 +251,27 @@ export const GHOST_YEARS = 10;
 
 const MAX_DENSITY = 3;
 
-// What a district is zoned for, in the words of a refusal, once a card has changed how dense it may be.
-// Districts that mix in industry keep the words their town file gave them.
+// What a district is zoned for, in the words of a refusal, once a card or the planning board has changed how
+// dense it may be. Districts of industry alone keep the words their town file gave them.
 const ZONED_FOR: { [uses: string]: string[] } = {
   "commercial": ["", "small shops", "shops and offices", "shops and offices of any height"],
   "residential": ["", "houses only", "houses and apartments", "homes of any height"],
   "residential,commercial": ["", "houses and small shops", "apartments, shops and offices",
                              "homes, shops and offices of any height"],
+  "residential,commercial,industrial": ["", "houses, small shops and workshops",
+                                        "apartments, offices and workshops",
+                                        "homes, shops and workshops of any height"],
 };
 
 function zonedForAtDensity(rules: DistrictRules): string {
   const uses = ["residential", "commercial", "industrial"].filter((use) => rules.allows.indexOf(use) !== -1);
   const words = ZONED_FOR[uses.join(",")];
   return words !== undefined && words[rules.maxDensity] ? words[rules.maxDensity] : rules.zonedFor;
+}
+
+// What a district would be zoned for at the given density, in the words of a refusal
+export function zonedForAt(rules: DistrictRules, density: number): string {
+  return zonedForAtDensity({ ...rules, maxDensity: density });
 }
 
 // Returns the rules as they stand once a card's change has been made to them
@@ -258,6 +296,24 @@ function applyChange(rules: DistrictRules, change: CardChange, cardId: string): 
       rulesByName[rule] = set[rule];
       imposedBy[rule] = cardId;
     }
+  }
+
+  return changed;
+}
+
+// The town file's rules for a district, with the planning board's edits made to them
+function withEdits(rules: DistrictRules, edit: DistrictEdit | undefined): DistrictRules {
+  if (edit === undefined || Object.keys(edit).length === 0) {
+    return rules;
+  }
+
+  const changed: DistrictRules = { ...rules, editedByBoard: Object.keys(edit) };
+  if (edit.maxDensity !== undefined) {
+    changed.maxDensity = edit.maxDensity;
+    changed.zonedFor = zonedForAtDensity(changed);
+  }
+  if (edit.replaceExisting !== undefined) {
+    changed.replaceExisting = edit.replaceExisting;
   }
 
   return changed;
@@ -297,6 +353,9 @@ export class TownZoning {
 
   // The lots the player has painted into another district, by lot, with the key of the district
   private painted: { [lot: string]: string } = {};
+
+  // The districts whose rules the player has edited, by district key, with the rules as they set them
+  private edits: { [key: string]: DistrictEdit } = {};
 
   // Goes up whenever the rules in force anywhere may have changed: a card played or taken back, or a
   // district painted
@@ -349,7 +408,7 @@ export class TownZoning {
     this.outside = {};
 
     for (const key of this.keys) {
-      let plain = this.town.districts[key];
+      let plain = withEdits(this.town.districts[key], this.edits[key]);
       if (this.openingRunning && !plain.replaceExisting) {
         plain = { ...plain, replaceExisting: true };
       }
@@ -513,6 +572,106 @@ export class TownZoning {
     }
 
     return changed;
+  }
+
+  // Which values of a rule the planning board may give a district: the town file's own value and those within
+  // the district's limits. Empty if the board may not edit this rule here.
+  public editChoices(key: string, rule: string): Array<number | boolean> {
+    const district = this.town.districts[key];
+    const limits = district !== undefined ? district.edit : undefined;
+    if (limits === undefined) {
+      return [];
+    }
+
+    if (rule === "maxDensity" && limits.maxDensity !== undefined && limits.maxDensity.length === 2) {
+      const low = Math.max(0, Math.min(limits.maxDensity[0], district.maxDensity));
+      const high = Math.min(MAX_DENSITY, Math.max(limits.maxDensity[1], district.maxDensity));
+      const choices = [];
+      for (let density = low; density <= high; density++) {
+        choices.push(density);
+      }
+      return choices.length > 1 ? choices : [];
+    }
+
+    if (rule === "replaceExisting" && limits.replaceExisting === true) {
+      return [true, false];
+    }
+
+    return [];
+  }
+
+  // The districts the planning board may edit, in the order the town file lists them
+  public editableDistricts(): string[] {
+    return this.keys.filter((key) => EDITABLE_RULES.some((rule) => this.editChoices(key, rule).length > 0));
+  }
+
+  // The district's rules as the town file gives them, before the board or any card changed them
+  public townRules(key: string): DistrictRules {
+    return this.town.districts[key];
+  }
+
+  // The planning board sets one of a district's rules. A value outside the district's limits is refused.
+  // Setting the town file's own value undoes the edit. Returns whether the rule was set.
+  public editDistrict(key: string, rule: string, value: number | boolean): boolean {
+    if (this.editChoices(key, rule).indexOf(value) === -1) {
+      return false;
+    }
+
+    const edit: { [rule: string]: number | boolean } = { ...this.edits[key] };
+    if ((this.town.districts[key] as unknown as { [rule: string]: unknown })[rule] === value) {
+      delete edit[rule];
+    } else {
+      edit[rule] = value;
+    }
+
+    if (Object.keys(edit).length > 0) {
+      this.edits[key] = edit as DistrictEdit;
+    } else {
+      delete this.edits[key];
+    }
+
+    this.setOrdinances(this.inPlay, this.line);
+    return true;
+  }
+
+  // Could the planning board, by editing the rules of the district this lot is in, let through what the given
+  // rule refused? For a ghost's story. density is what the builders wanted.
+  public editWouldAllow(x: number, y: number, rule: string, density: number): boolean {
+    const key = this.districtKeyAt(x, y);
+    const district = key === null ? null : this.districtAt(x, y);
+    if (key === null || district === null) {
+      return false;
+    }
+
+    const choices = this.editChoices(key, rule);
+    if (rule === "maxDensity") {
+      return choices.some((choice) => (choice as number) >= density && (choice as number) > district.maxDensity);
+    }
+
+    return rule === "replaceExisting" && !district.replaceExisting && choices.indexOf(true) !== -1;
+  }
+
+  // The rules the player has changed, district by district, in the order the town file lists them
+  public districtEdits(): Array<{ key: string, edit: DistrictEdit }> {
+    return this.keys.filter((key) => this.edits.hasOwnProperty(key))
+      .map((key) => ({ key, edit: { ...this.edits[key] } }));
+  }
+
+  // The player's edits, for saving with a game
+  public getDistrictEdits(): { [key: string]: DistrictEdit } {
+    return JSON.parse(JSON.stringify(this.edits));
+  }
+
+  // Takes what getDistrictEdits gave. An edit this version of the town does not allow is left out
+  public setDistrictEdits(edits: { [key: string]: DistrictEdit }): void {
+    for (const key of Object.keys(edits || {})) {
+      const edit = edits[key] as { [rule: string]: number | boolean };
+      for (const rule of EDITABLE_RULES) {
+        if (edit.hasOwnProperty(rule)) {
+          this.editDistrict(key, rule, edit[rule]);
+        }
+      }
+    }
   }
 
   // The lots the player has painted, for saving with a game

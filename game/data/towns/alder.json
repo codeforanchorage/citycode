@@ -176,7 +176,11 @@
       ],
       "maxDensity": 1,
       "replaceExisting": true,
-      "newBuilding": true
+      "newBuilding": true,
+      "edit": {
+        "maxDensity": [1, 2],
+        "replaceExisting": true
+      }
     },
     "D": {
       "name": "Downtown",
@@ -193,7 +197,10 @@
       ],
       "maxDensity": 3,
       "replaceExisting": true,
-      "newBuilding": true
+      "newBuilding": true,
+      "edit": {
+        "maxDensity": [2, 3]
+      }
     },
     "I": {
       "name": "Mill yards",

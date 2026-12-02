@@ -15,7 +15,8 @@
  * Modified for CityCode (Brendan Babb, December 2026): the Ghosts view, and the year that the zoning's ghosts are dated by;
  * the district tools; the town's builders carry on platting lots after the opening; no count of the player's permits;
  * the town's goals, shown in the panel, and the end report at the deadline; the cards the player had in play can
- * be taken from the end report to another town, and go into play when the turn begins there.
+ * be taken from the end report to another town, and go into play when the turn begins there; the district rules
+ * window, where the board changes a district's own rules within the limits its town file sets.
  *
  */
 
@@ -24,6 +25,7 @@ import $ from "jquery";
 import { BaseTool } from './baseTool.js';
 import { BudgetWindow } from './budgetWindow.js';
 import { CardsWindow, CARDS_WINDOW_CLOSED } from './cardsWindow.js';
+import { RulesWindow, RULES_WINDOW_CLOSED, editedLines } from './rulesWindow.js';
 import { CompareWindow, COMPARE_WINDOW_CLOSED } from './compareWindow.js';
 import { Config } from './config.js';
 import { CongratsWindow } from './congratsWindow.js';
@@ -83,6 +85,8 @@ function Game(gameMap, tileSet, snowTileSet, spriteSheet, difficulty, name, town
   this.gameMap.zoning = Towns.getZoning(this.townId, this.gameMap);
   if (savedGame && savedGame.districts)
     this.gameMap.zoning.setPaintedDistricts(savedGame.districts);
+  if (savedGame && savedGame.districtEdits)
+    this.gameMap.zoning.setDistrictEdits(savedGame.districtEdits);
 
   this.tileSet = tileSet;
   this.snowTileSet = snowTileSet;
@@ -272,6 +276,16 @@ function Game(gameMap, tileSet, snowTileSet, spriteSheet, difficulty, name, town
   this.cardsWindow.addEventListener(CARDS_WINDOW_CLOSED, this.handleCardsWindowClosure.bind(this));
   $('#cardsRequest').click(this.handleCardsRequest.bind(this));
 
+  // The district rules window: the board's own changes to a district's rules, within the town's limits
+  this.handleRulesRequest = makeWindowOpenHandler('rules', function() {
+    return [this.gameMap.zoning];
+  }.bind(this));
+  this.rulesWindow = new RulesWindow(opacityLayerID, 'rulesWindow');
+  this.rulesWindow.addEventListener(RULES_WINDOW_CLOSED, this.handleRulesWindowClosure.bind(this));
+  $('#rulesIntro').text(Text.districtRules.intro);
+  $('#rulesRequest').click(this.handleRulesRequest.bind(this))
+    .toggleClass('hidden', this.gameMap.zoning.editableDistricts().length === 0);
+
   // The "same card, different town" window
   this.handleCompareRequest = makeWindowOpenHandler('compare', function() {
     return [Towns.list(), Towns.getComparisons(), this.ordinances.cards(), this.townId];
@@ -332,7 +346,7 @@ function Game(gameMap, tileSet, snowTileSet, spriteSheet, difficulty, name, town
 }
 
 
-var lockedDuringOpening = '.toolButton, #budgetRequest, #disasterRequest, #saveRequest, #settingsRequest, #cardsRequest, #compareRequest';
+var lockedDuringOpening = '.toolButton, #budgetRequest, #disasterRequest, #saveRequest, #settingsRequest, #cardsRequest, #rulesRequest, #compareRequest';
 
 
 // Locks or unlocks the player's tools, and the buttons that could change the course of the town
@@ -400,6 +414,18 @@ Game.prototype.handleCardsWindowClosure = function(message) {
     this.setStatus(message);
 
   this.showOrdinances();
+};
+
+
+Game.prototype.handleRulesWindowClosure = function(message) {
+  this.dialogOpen = false;
+  this._openWindow = null;
+
+  if (message) {
+    this.setStatus(message);
+    this.zonesView.refresh();
+    this.permitPanel.refresh();
+  }
 };
 
 
@@ -576,6 +602,7 @@ Game.prototype.save = function() {
   this.permitPanel.save(saveData);
   saveData.ghosts = this.gameMap.zoning.getGhostLog();
   saveData.districts = this.gameMap.zoning.getPaintedDistricts();
+  saveData.districtEdits = this.gameMap.zoning.getDistrictEdits();
   this.goals.save(saveData);
   this.ordinances.save(saveData);
   this.simulation.save(saveData);
@@ -1071,7 +1098,7 @@ var tick = function() {
     var cards = this.playerCards();
     this._reportCards = cards.map(function(card) { return card.id; });
     this.endReportWindow.open(this.name, this.goals, Towns.getTown(this.townId).districts,
-                              cards.map(function(card) { return card.name; }));
+                              cards.map(function(card) { return card.name; }), editedLines(this.gameMap.zoning));
   }
 
   // Run this even when paused: you can still build when paused

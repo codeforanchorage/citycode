@@ -153,7 +153,10 @@
       ],
       "maxDensity": 3,
       "replaceExisting": true,
-      "newBuilding": true
+      "newBuilding": true,
+      "edit": {
+        "maxDensity": [2, 3]
+      }
     },
     "N": {
       "name": "Old neighbourhoods",
@@ -172,6 +175,9 @@
       "newBuilding": true,
       "cards": {
         "maxDensity": "end-one-house-per-lot"
+      },
+      "edit": {
+        "maxDensity": [1, 2]
       }
     },
     "D": {
@@ -189,7 +195,10 @@
       ],
       "maxDensity": 3,
       "replaceExisting": true,
-      "newBuilding": true
+      "newBuilding": true,
+      "edit": {
+        "maxDensity": [2, 3]
+      }
     },
     "I": {
       "name": "Rail yards",

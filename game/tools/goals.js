@@ -16,7 +16,8 @@
 // For each town it runs the opening, then plays to the deadline several ways, as the game does after the
 // opening: the builders following on, the cards doing their yearly work. It checks that:
 //   - doing nothing does not meet both goals;
-//   - no single card meets both goals;
+//   - no single card meets both goals, and no single edit the town file lets the planning board make to a
+//     district's rules;
 //   - the steps named in the town file ("proof") meet both, and leaving out any one of them does not.
 // Exits with status 1 if any check fails.
 //
@@ -27,6 +28,7 @@
 
 import { foundTown, isExtra, isExtraCard, readCards, readTown, townIds } from './data.js';
 import { zoneOfCentreTile } from '../src/permits.ts';
+import { EDITABLE_RULES } from '../src/zoning.ts';
 import { Random } from '../src/random.ts';
 import { makeSeededSource } from '../src/seededRandom.ts';
 import { TownGoals } from '../src/townGoals.ts';
@@ -88,6 +90,13 @@ var takeStep = function(game, town, step) {
       game.ordinances.play(step.card);
   }
 
+  if (step.edit !== undefined) {
+    EDITABLE_RULES.forEach(function(rule) {
+      if (step[rule] !== undefined && !game.map.zoning.editDistrict(step.edit, rule, step[rule]))
+        throw new Error(town.id + ': the town file does not allow ' + rule + ' ' + step[rule] + ' in ' + step.edit);
+    });
+  }
+
   if (step.paint !== undefined) {
     lotsNearestCentre(game, town, step.from).slice(0, step.lots).forEach(function(lot) {
       game.map.zoning.paintDistrict(lot.x - 1, lot.y - 1, lot.x + 1, lot.y + 1, step.paint);
@@ -96,11 +105,41 @@ var takeStep = function(game, town, step) {
 };
 
 
+var describeEdit = function(town, step) {
+  var name = town.districts[step.edit].name;
+  if (step.maxDensity !== undefined)
+    return 'set the density of ' + name + ' to ' + step.maxDensity;
+  return (step.replaceExisting ? 'end preservation in ' : 'preserve ') + name;
+};
+
+
+// Every single edit the town file allows: each district, each rule, each value other than the town's own
+var singleEdits = function(town) {
+  var game = foundTown(town, cards);
+  var zoning = game.map.zoning;
+  var edits = [];
+  zoning.editableDistricts().forEach(function(key) {
+    EDITABLE_RULES.forEach(function(rule) {
+      zoning.editChoices(key, rule).forEach(function(value) {
+        if (value !== town.districts[key][rule]) {
+          var step = {edit: key};
+          step[rule] = value;
+          edits.push(step);
+        }
+      });
+    });
+  });
+  return edits;
+};
+
+
 var describe = function(town, step) {
   if (step.tax !== undefined)
     return 'set the tax to ' + step.tax + '%';
   if (step.card !== undefined)
     return ((town.startingCards || []).indexOf(step.card) !== -1 ? 'take back "' : 'play "') + cards[step.card].name + '"';
+  if (step.edit !== undefined)
+    return describeEdit(town, step);
   return 'paint the ' + step.lots + ' lots of ' + town.districts[step.from].name + ' nearest the middle as ' +
          town.districts[step.paint].name;
 };
@@ -152,6 +191,11 @@ var checkTown = function(town) {
   Object.keys(cards).sort().filter(function(id) { return isExtra(town.id) || !isExtraCard(id); }).forEach(function(id) {
     check('The card "' + cards[id].name + '" alone does not meet all the goals',
           !play(town, cards[id].name, [{card: id}]));
+  });
+
+  singleEdits(town).forEach(function(step) {
+    check('Only "' + describeEdit(town, step) + '" does not meet all the goals',
+          !play(town, describeEdit(town, step), [step]));
   });
 
   var name = proof.map(function(step) { return describe(town, step); }).join(', then ');

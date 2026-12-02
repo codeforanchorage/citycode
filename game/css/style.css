@@ -1060,7 +1060,7 @@ nav li {
   opacity: 0.5;
 }
 
-#cardsRequest {
+#cardsRequest, #rulesRequest {
   background-color: black;
   color: white;
   margin-top: 4px;
@@ -1168,6 +1168,78 @@ nav li {
 
 .cardButton:disabled {
   opacity: 0.5;
+}
+
+/* The district rules window: laid out as the cards window is. A district the board has changed gets the
+   heavier border of a card in play; so does the choice in force. */
+#rulesWindow {
+  width: 1000px;
+  max-width: calc(100% - 40px);
+  max-height: calc(100% - 40px);
+  overflow-y: auto;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+#rulesHeader {
+  background-color: black;
+}
+
+#rulesIntro {
+  margin: 0 0 8px 0;
+}
+
+#rulesList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 8px;
+}
+
+.districtRulesCard h4 {
+  margin: 8px 0 4px 0;
+  font-size: 13px;
+}
+
+.rulesSwatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 1px solid black;
+  margin-right: 6px;
+}
+
+.rulesChoices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.rulesChoice {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  background-color: white;
+  color: black;
+  border: 1px solid black;
+  padding: 3px 8px;
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: left;
+}
+
+.rulesChoice.inForce {
+  border-width: 3px;
+  padding: 1px 6px;
+  font-weight: bold;
+}
+
+.rulesChangeHeading {
+  font-style: italic;
+  margin: 6px 0 0 0;
+}
+
+#rulesFixed {
+  margin: 8px 0 0 0;
 }
 
 #cardsRecordHeading {

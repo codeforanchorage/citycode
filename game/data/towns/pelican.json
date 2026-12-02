@@ -124,6 +124,10 @@
       "newBuilding": true,
       "cards": {
         "housesPerBlock": "smaller-minimum-lots"
+      },
+      "edit": {
+        "maxDensity": [1, 3],
+        "replaceExisting": true
       }
     }
   },

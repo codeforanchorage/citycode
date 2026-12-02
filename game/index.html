@@ -156,6 +156,7 @@
           </div>
           <h2 class="chunk alignCenter">Rules</h2>
           <button id="cardsRequest" class="miscButton">Ordinance cards</button>
+          <button id="rulesRequest" class="miscButton">District rules</button>
           <button id="zonesToggle" class="miscButton" aria-pressed="false">Show zones</button>
           <button id="ghostsToggle" class="miscButton" aria-pressed="true" title="Faint buildings show what the town's builders wanted and the rules held back. Point at one to see why.">Hide ghosts</button>
           <button id="compareRequest" class="miscButton">Same card, different town</button>
@@ -378,6 +379,19 @@
           </form>
         </div>
       </div>
+      <div class="hidden modal shadow" id="rulesWindow">
+        <header id="rulesHeader" class="cardsHeader white padding10 chunk alignCenter">
+           District rules
+        </header>
+        <div id="rulesContainer" class="padding10 open">
+          <p id="rulesIntro"></p>
+          <div id="rulesList"></div>
+          <p id="rulesFixed"></p>
+          <form id="rulesForm" class="alignCenter margin10">
+            <input type="submit" id="rulesOK" class="cancel width140" value="Back to the map">
+          </form>
+        </div>
+      </div>
       <div class="hidden modal shadow" id="cardsWindow">
         <header id="cardsHeader" class="cardsHeader white padding10 chunk alignCenter">
            Ordinance cards
@@ -406,6 +420,7 @@
           <ul id="endReportPaid"></ul>
           <p class="endReportToy">A toy, not a forecast. The town is made up, and so are its numbers.</p>
           <p id="endReportCards"></p>
+          <p id="endReportEdits"></p>
           <form id="endReportForm" class="alignCenter margin10">
             <button type="button" id="endReportAgain" class="cancel width140">Try this town again</button>
             <button type="button" id="endReportCarry" class="cancel hidden">Take these cards to another town</button>

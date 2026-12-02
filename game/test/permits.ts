@@ -393,6 +393,70 @@ describe("the district map", () => {
   });
 });
 
+describe("the planning board's own changes to a district's rules", () => {
+
+  it("should change a district's density within the town file's limits, and no further", () => {
+    const town = new TownZoning(millData, { [card.id]: card });
+    const apartments = { use: "residential", density: 2 };
+    expect(checkPermit(town, SHOP_STREET, apartments).ok).toBe(false);
+
+    expect(town.editChoices("S", "maxDensity")).toEqual([1, 2]);
+    expect(town.editDistrict("S", "maxDensity", 3)).toBe(false);
+    expect(town.editDistrict("S", "maxDensity", 2)).toBe(true);
+    expect(checkPermit(town, SHOP_STREET, apartments).ok).toBe(true);
+    expect(town.districtRules("S").zonedFor).toBe("apartments, shops and offices");
+    expect(town.districtRules("S").editedByBoard).toEqual(["maxDensity"]);
+
+    // Setting the town's own rule again undoes the change
+    expect(town.editDistrict("S", "maxDensity", 1)).toBe(true);
+    expect(town.districtEdits()).toEqual([]);
+    expect(checkPermit(town, SHOP_STREET, apartments).ok).toBe(false);
+  });
+
+  it("should leave alone a district the town file does not open to the board", () => {
+    const town = new TownZoning(millData);
+    expect(town.editChoices("H", "maxDensity")).toEqual([]);
+    expect(town.editChoices("S", "replaceExisting")).toEqual([]);
+    expect(town.editDistrict("H", "maxDensity", 2)).toBe(false);
+    expect(town.editableDistricts()).toEqual(["S", "D"]);
+  });
+
+  it("should let a card raise the density on top of the board's change", () => {
+    const town = new TownZoning(millData, { [card.id]: card });
+    town.editDistrict("S", "maxDensity", 2);
+    town.setOrdinances([card.id], null);
+    expect(town.districtRules("S").maxDensity).toBe(3);
+  });
+
+  it("should turn preservation on and off where the town file allows it", () => {
+    const town = makeTown({ edit: { replaceExisting: true } });
+    const rebuild = { use: "residential", density: 1, replaces: true };
+    expect(checkPermit(town, { x: 1, y: 1 }, rebuild).ok).toBe(true);
+    expect(town.editDistrict("T", "replaceExisting", false)).toBe(true);
+    expect(checkPermit(town, { x: 1, y: 1 }, rebuild).rule).toBe("replaceExisting");
+    expect(town.editWouldAllow(1, 1, "replaceExisting", 1)).toBe(true);
+  });
+
+  it("should tell a ghost's story when a change to the district's rules would let the building go up", () => {
+    const town = new TownZoning(millData);
+    expect(town.editWouldAllow(SHOP_STREET.x, SHOP_STREET.y, "maxDensity", 2)).toBe(true);
+    expect(town.editWouldAllow(SHOP_STREET.x, SHOP_STREET.y, "maxDensity", 3)).toBe(false);
+    expect(town.editWouldAllow(HOUSE_LOT.x, HOUSE_LOT.y, "maxDensity", 2)).toBe(false);
+  });
+
+  it("should save and load the board's changes, leaving out any the town no longer allows", () => {
+    const town = new TownZoning(millData);
+    town.editDistrict("S", "maxDensity", 2);
+    town.editDistrict("D", "maxDensity", 2);
+
+    const loaded = new TownZoning(millData);
+    loaded.setDistrictEdits({ ...JSON.parse(JSON.stringify(town.getDistrictEdits())), H: { maxDensity: 3 } });
+    expect(loaded.districtRules("S").maxDensity).toBe(2);
+    expect(loaded.districtRules("D").maxDensity).toBe(2);
+    expect(loaded.districtRules("H").maxDensity).toBe(1);
+  });
+});
+
 describe("translating the engine's tiles", () => {
 
   it("should recognise empty zones and their densest forms", () => {

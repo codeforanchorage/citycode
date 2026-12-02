@@ -22,6 +22,7 @@ import $ from 'jquery';
 import * as TileValues from './tileValues.ts';
 import { askedFor, zoneOfCentreTile } from './permits.ts';
 import { GHOST_YEARS } from './zoning.ts';
+import { Text } from './text.js';
 
 // Ghosts change as the town grows. While only they have changed, repaint no more often than this
 var REPAINT_MS = 300;
@@ -321,6 +322,10 @@ GhostsView.prototype.story = function(ghost) {
   if (ghost.card !== null)
     card = ghost.card.inPlay ? ' Taking back the card ' + ghost.card.name + ' would change this.' :
       ' The card that would change this: ' + ghost.card.name + '.';
+
+  // The board may be able to change this district's own rules instead (see rulesWindow.js)
+  if (this._zoning.editWouldAllow(ghost.x, ghost.y, ghost.rule, ghost.density))
+    card += Text.districtRules.ghost(ghost.card !== null);
 
   return 'In ' + ghost.year + ' builders asked to put up ' + wanted + ' here. ' + reason + card;
 };

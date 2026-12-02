@@ -169,7 +169,11 @@
       ],
       "maxDensity": 2,
       "replaceExisting": true,
-      "newBuilding": true
+      "newBuilding": true,
+      "edit": {
+        "maxDensity": [1, 2],
+        "replaceExisting": true
+      }
     },
     "P": {
       "name": "The old port",
@@ -226,6 +230,9 @@
       "newBuilding": true,
       "cards": {
         "maxDensity": "end-one-house-per-lot"
+      },
+      "edit": {
+        "maxDensity": [1, 2]
       }
     }
   },

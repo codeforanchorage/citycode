@@ -149,6 +149,87 @@ var carriedCards = {
 };
 
 
+// The planning board's own changes to a district's rules (see rulesWindow.js). Every change says who gains,
+// who pays and when, as a card does. district is the district's name.
+var districtRules = {
+  intro: "The planning board may change some of a district's own rules, as far as the town allows. A card " +
+    'changes the rules across the town; these change one district. A toy, not a forecast.',
+  // names: the districts the board may not change; byCard: those of them a card would change
+  fixed: function(names, byCard) {
+    return 'Here the board may not change the rules of ' + listOf(names) + '.' +
+      (byCard.length > 0 ? ' A card can change ' + listOf(byCard) + '.' : '');
+  },
+  zonedFor: function(words) {
+    return 'Zoned for ' + words + '.';
+  },
+  densityHeading: 'What may be built',
+  preservationHeading: 'What stands',
+  mayReplace: 'Owners may rebuild',
+  preserved: 'Preserved: nothing may be replaced',
+  townsRule: "the town's rule",
+  ifChanged: 'If you change it',
+  yourChange: 'Your change',
+  raise: {
+    gains: function(district) {
+      return 'Owners who want to build more on their lot. People looking for a home or a shop in ' + district + '.';
+    },
+    pays: function() {
+      return 'Neighbours who chose these streets for what they were. The streets and parks that serve more people on the same blocks.';
+    },
+    when: 'Slowly, a lot at a time, as owners rebuild.'
+  },
+  lower: {
+    gains: function(district) {
+      return 'Neighbours who want ' + district + ' to stay as it is.';
+    },
+    pays: function() {
+      return 'People who would have lived or worked in what can no longer be built here. Owners who planned to build more.';
+    },
+    when: 'At once for new building. What stands now stays.'
+  },
+  preserve: {
+    gains: function(district) {
+      return 'Everyone who values ' + district + ' as it stands.';
+    },
+    pays: function() {
+      return 'Owners who want to rebuild. People who would have lived or worked in what would have gone up.';
+    },
+    when: 'At once. Nothing standing here may be knocked down or built over.'
+  },
+  unpreserve: {
+    gains: function() {
+      return 'Owners who want to rebuild. People who would live or work in what gets built.';
+    },
+    pays: function(district) {
+      return 'Everyone who valued ' + district + ' as it stood. What comes down does not come back.';
+    },
+    when: 'At once for the rule, a building at a time for the streets.'
+  },
+  // One district's rules as the board has set them, for the status line and the end report
+  edited: function(district, words, preserved) {
+    var parts = [];
+    if (words !== null)
+      parts.push(words);
+    if (preserved !== null)
+      parts.push(preserved ? 'preserved' : 'owners may rebuild');
+    return district + ': ' + parts.join(', ');
+  },
+  changed: function(line) {
+    return 'RULES CHANGED. ' + line + '. The builders follow the new rules from now on.';
+  },
+  restored: function(district) {
+    return 'RULES CHANGED. ' + district + " is back to the town's own rules.";
+  },
+  report: function(lines) {
+    return 'Your changes to district rules: ' + lines.join('; ') + '.';
+  },
+  // Added to a ghost's story when the board could let it be built
+  ghost: function(hasCard) {
+    return hasCard ? " So would a change to this district's rules." : " A change to this district's rules would change this.";
+  }
+};
+
+
 // Message strings
 var neutralMessages = {};
 neutralMessages[Messages.FIRE_STATION_NEEDS_FUNDING] = true;
@@ -242,6 +323,7 @@ var Text = {
   cityClass: cityClass,
   goalLine: goalLine,
   crimeStrings: crimeStrings,
+  districtRules: districtRules,
   densityStrings: densityStrings,
   gameLevel: gameLevel,
   goodMessages: goodMessages,

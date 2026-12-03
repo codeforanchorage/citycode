@@ -62,6 +62,8 @@ The comparison is worked out ahead of time by `npm run compare` and kept in `gam
 
 ![The ordinance cards window: the cards side by side, one of them in play, each with who gains, who pays and when.](docs/cards.jpg)
 
+![The District rules window for Mill Lakes: the shop streets changed to allow apartments, shops and offices, and downtown as the town set it, each with who gains, who pays and when.](docs/rules.jpg)
+
 ### How the penny works in this toy
 
 The numbers are in `game/data/cards/a-penny-for-projects.json`, and they are made up.
